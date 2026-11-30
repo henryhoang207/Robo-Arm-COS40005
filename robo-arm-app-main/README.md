@@ -1,16 +1,20 @@
-# Robo Arm App — SO-101 Monitor
+# Robo Arm App — Multi-Arm Robot Monitor (SO-101 & Franka Panda)
 
-Ứng dụng web giao diện tiếng Việt/Anh để theo dõi và trình diễn quy trình gắp vật của cánh tay robot SO-101: **chọn vật, gắp và bỏ vào hộp**.
+Ứng dụng web song ngữ Việt/Anh (React 18 + TypeScript + Three.js + FastAPI backend) để theo dõi và điều khiển hai mô phỏng robot chạy AI trên NPU của bo **Arduino VENTUNO Q**:
+- **SO-101 (6 khớp):** chọn vật, gắp và bỏ vào hộp trong `so101sim` (MuJoCo), điều khiển bởi **SmolVLA W8A16 All-NPU** (`so101_board/smolvla_server.py`, `:8767`) hoặc controller tham chiếu.
+- **Franka Panda (7 khớp, LIBERO):** nhập câu lệnh tự do (free-text) trong `demo_bridge` (`:8002`), điều khiển bởi **X-VLA LIBERO W8A16 All-NPU** (`user:xvla-libero-npu`).
 
-## Về robot SO-101
+Khi chạy backend ở chế độ thống nhất (`SO101_MULTI_ARM=true`, dùng `backend/multi-arm.env.example`), thanh đầu trang có nút **SO-101 | Franka Panda** cho phép chuyển đổi trực tiếp giữa hai tay robot ngay trong một trang web (không cần tải lại trang hay sửa `.env`, tự khóa khi robot đang chạy).
 
-SO-101 là cánh tay robot gồm các khớp chuyển động như `shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `wrist_roll` và kẹp `gripper`. Ứng dụng hiển thị mô hình 3D từ URDF, trạng thái từng khớp và đường đi dự kiến hoặc đã di chuyển. Dữ liệu khớp hiện dùng để minh họa; cần hiệu chỉnh góc và chiều khớp với phần cứng thật trước khi tích hợp.
+## Mô hình 3D và dữ liệu khớp
 
-## Về ứng dụng web
+- **SO-101:** hiển thị URDF 6 khớp (`shoulder_pan`, `shoulder_lift`, `elbow_flex`, `wrist_flex`, `wrist_roll`, `gripper`), bóng lệnh (Command ghost), bảng khớp (đo / lệnh / sai số), biểu đồ quỹ đạo, và 2 camera (`overhead`, `wrist`).
+- **Franka Panda:** hiển thị mô hình 3D 7 khớp từ visual STL (`public/robot/panda/panda.urdf`), quỹ đạo đầu kẹp dự kiến nét đứt (`planned_eef_pos_m`) và vị trí đầu kẹp đo được, bảng 7 khớp, biểu đồ đầu kẹp, và 2 camera (`agentview`, `wrist`).
 
-Trang **Monitoring** tập trung vào trạng thái kết nối và robot, quy trình xử lý, mô hình 3D, camera, bảng khớp, biểu đồ chuyển động, lịch sử tác vụ và bảng gửi lệnh. Trang **Tutorial** giải thích cách đọc giao diện và xử lý các trạng thái thường gặp. Có thể đổi ngôn ngữ VI/EN trên thanh đầu trang.
+## Chế độ vận hành
 
-Hiện đây là **frontend chạy bằng dữ liệu giả lập trong trình duyệt** (`MockTransport`); chưa kết nối backend hoặc điều khiển robot thật. Các lệnh và nút STOP chỉ tác động lên phiên giả lập. Không dùng giao diện này thay cho nút dừng khẩn cấp vật lý.
+- **Chế độ kết nối backend thật (`WebSocketTransport`, mặc định khi phục vụ từ `:8001`):** kết nối tới FastAPI backend (`backend/`), hỗ trợ đầy đủ 5 cấu hình: toàn giả lập, SO-101 local reference, SO-101 SmolVLA All-NPU trên VENTUNO Q, Franka Panda LIBERO X-VLA NPU, và **chế độ 2 tay thống nhất (`multi-arm.env.example`)**. Xem chi tiết ở [`backend/README.md`](./backend/README.md).
+- **Chế độ giả lập trong trình duyệt (`MockTransport`):** dùng khi chạy `npm start` độc lập hoặc thêm `?scenario=<tên>` vào URL để kiểm thử các tình huống lỗi mà không cần backend. Không dùng giao diện này thay cho nút dừng khẩn cấp vật lý.
 
 ## Cài đặt và chạy
 
@@ -57,4 +61,4 @@ http://localhost:5173/?scenario=robot-error
 - [`docs/tutorial/`](./docs/tutorial/00-bat-dau.md) — hướng dẫn tự xây lại dự án từ đầu, từng bước (10 chương).
 - [`docs/backend-spec.md`](./docs/backend-spec.md) — đặc tả backend (Spec v2).
 - [`docs/run-on-one-machine.md`](./docs/run-on-one-machine.md) — chạy simulator và web trên một máy bằng một lệnh (`scripts/demo.sh`), mở từ iPad.
-- [`backend/`](./backend/README.md) — backend FastAPI: cách chạy với MuJoCo giả, hoặc với MuJoCo thật của repo Robo-Arm-COS40005 (local mode), test, các quyết định khi code.
+- [`backend/`](./backend/README.md) — backend FastAPI: chạy với MuJoCo giả, SO-101 local reference, SO-101 SmolVLA All-NPU (`so101-board.env.example`), Franka Panda LIBERO X-VLA (`libero.env.example`), hoặc chế độ 2 tay thống nhất (`multi-arm.env.example`), test (`181` BE / `83` FE).

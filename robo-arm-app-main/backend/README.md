@@ -5,7 +5,9 @@ Backend FastAPI đứng giữa web, MuJoCo và board. Đặc tả đầy đủ: 
 **Trạng thái:**
 - **Phase 1 xong.** Lõi BE chạy với MuJoCo giả và board giả nằm ngay trong BE.
 - **Phase 2 xong ở local mode.** `app/sim_client.py` nối MuJoCo thật (`so101sim/board_server/app.py` của repo Robo-Arm-COS40005, schema v2). Đã chạy thật: Gửi → RESET → gắp bóng đỏ → `success`; STOP → HOLD → Sẵn sàng.
-- **Board mode và Phase 3 còn chờ IoT/AI.** Ở board mode, MuJoCo trả 403 cho mọi lệnh của BE (Chung, câu 1). `app/board_link.py` vẫn là khung (Q1).
+- **Phase 3 (SO-101 SmolVLA All-NPU) xong cho Milestone A.** `app/board_link.py` (`SO101_BOARD_LINK=real`) nối trực tiếp tới server suy luận **SmolVLA W8A16 All-NPU** trên bo VENTUNO Q (`so101_board/smolvla_server.py`, `:8767`, ~0,50 s/chunk, 0 CPU fallback) qua cáp USB-C (`so101_board/usb_tunnel.py`) hoặc LAN, gửi action chunk xuống `so101sim` và hiển thị thời gian `Pipeline AI <ms>` trực tiếp. Lưu ý: `so101sim --mode board` vẫn trả 403 cho lệnh BE nên Milestone A dùng `so101sim --mode local`.
+- **X-VLA LIBERO (Franka Panda) xong.** `app/libero_link.py` nối `demo_bridge` (`:8002`) với X-VLA NPU qua LAN hoặc USB-C (`--board-host 127.0.0.1`), kèm mô hình 3D Franka Panda thật và đường quỹ đạo đầu kẹp dự kiến (`planned_eef_pos_m`).
+- **Chế độ 2 tay thống nhất (`SO-101 ↔ Franka Panda`) xong.** `app/arm_manager.py` (`SO101_MULTI_ARM=true`, `multi-arm.env.example`) cho phép chuyển trực tiếp giữa SO-101 và Franka Panda trên cùng một giao diện web `:8001` (`GET /api/v1/arms`, `POST /api/v1/arm`, sự kiện WS `arm_changed`, trả HTTP `409` khi có lượt đang chạy).
 
 ## Chạy nhanh (cách A: toàn đồ giả)
 
@@ -112,11 +114,14 @@ Cách này cho AI thật chạy trên board: model X-VLA (LIBERO, W8A16) chạy 
 
 Cần ba thứ chạy, theo thứ tự:
 
-1. **Board.** Mở App Lab, chạy app **X-VLA LIBERO NPU**. Kiểm tra `http://10.1.0.119:8080/api/status` có trả lời.
+1. **Board.** Mở App Lab, chạy app **X-VLA LIBERO NPU**. Dùng qua LAN (`http://<board IP>:8080/api/status`) hoặc qua thuần USB-C bằng `python3 so101_board/usb_tunnel.py --all` rồi truyền `--board-host 127.0.0.1` cho bridge.
 2. **Bridge** (WSL, venv `~/libero`), từ gốc repo. Chờ log in `scene libero_goal/8 ready` (khoảng 1 phút). Bridge chạy ở cổng 8002.
 
    ```bash
-   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 10.1.0.119
+   # Qua thuần USB-C (khuyên dùng cùng usb_tunnel.py --all):
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1
+   # Hoặc qua LAN:
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host <board IP>
    ```
 
 3. **BE** ở chế độ LIBERO, cổng 8001 (build FE trước như cách A):
@@ -135,28 +140,65 @@ Mở `http://localhost:8001`, chọn profile X-VLA (LIBERO), gõ câu lệnh, b�
 | Lệnh | Câu cố định theo mẫu + vật | Ô nhập câu lệnh tự do (protocol `free_text`), có gợi ý |
 | Ai điều khiển | Board giả hoặc controller tham chiếu | X-VLA trên NPU của board |
 | Kết quả | MuJoCo chấm | Bridge chấm theo mục tiêu của câu lệnh: 10 nhiệm vụ LIBERO Goal, hoặc câu đơn giản kiểu "put X on Y". Câu không hiểu được thì không chấm (`failure`, mã `unscored`) |
-| Web | 3D SO-101, bảng khớp, biểu đồ | Cùng bố cục. Ô 3D báo SO-101 không áp dụng; bảng khớp và biểu đồ của Panda (7 khớp đo được, kẹp mở/đóng theo lệnh, vị trí đầu kẹp) từ tin `arm_state` |
-| Profile | 9 profile (`config/profiles.json`) | 1 profile `xvla-libero-w8a16` (`config/profiles.libero.json`) |
-| Dữ liệu | `./data` | `./data-libero` |
+| Web | 3D SO-101 + bóng lệnh, bảng khớp, biểu đồ | Cùng bố cục: mô hình 3D Franka Panda 7 khớp (`public/robot/panda/`) kèm đường quỹ đạo dự kiến nét đứt (`planned_eef_pos_m`), bảng 7 khớp và biểu đồ đầu kẹp từ tin `arm_state` |
+| Profile | 9 profile (`config/profiles.json`) hoặc `smolvla-w8a16` (`config/profiles.so101-board.json`) | 1 profile `xvla-libero-w8a16` (`config/profiles.libero.json`) |
+| Dữ liệu | `./data` hoặc `./data-so101-board` | `./data-libero` (hoặc `./data-multi-arm` khi chạy 2 tay) |
 
 Kết quả bridge → BE: success → success; failure (hết 400 bước) → timeout; unscored → failure (`unscored`); stopped → aborted; error → error, kèm mã lỗi của bridge.
 
-Đã chạy thật ngày 26/11 qua trang web: "put the bowl on the stove" thành công (92 bước, 34 s); STOP dừng sau 0,86 s, bấm **Sẵn sàng** thì chạy tiếp được.
+Đã chạy thật qua trang web: "put the bowl on the stove" thành công (92 bước, 34 s qua LAN ngày 26/11; 33 s qua thuần USB-C ngày 30/11); STOP dừng sau 0,86 s, bấm **Sẵn sàng** thì chạy tiếp được.
 
 Hạn chế:
 - App trên board có lúc tự tắt (3 lần ngày 26/11, chưa rõ lý do). Khi đó web báo board mất kết nối; mở lại app trong App Lab.
-- Sau mỗi lượt, bridge đặt lại cảnh và trong 1–3 s không trả lời. `libero.env.example` vì thế cho phép MuJoCo im lặng lâu hơn (offline sau 8 s, dữ liệu cũ sau 6 s thay vì 2 s và 1,5 s). Giữ hai giá trị này, nếu không thì lượt bắt đầu ngay sau lượt trước có thể bị dừng với `sim_offline` hoặc `telemetry_stale`.
+- Sau mỗi lượt, bridge đặt lại cảnh và trong 1–3 s không trả lời. `libero.env.example` và `multi-arm.env.example` cho phép MuJoCo im lặng lâu hơn (offline sau 8 s, dữ liệu cũ sau 6 s thay vì 2 s và 1,5 s). Giữ hai giá trị này, nếu không thì lượt bắt đầu ngay sau lượt trước có thể bị dừng với `sim_offline` hoặc `telemetry_stale`.
 - Khi chưa chạy, camera hiện cảnh ban đầu của bàn; trong lúc chạy là hình trực tiếp.
-- Không có dữ liệu khớp SO-101: ở chế độ này BE không gửi `telemetry`. Khớp Panda đi bằng tin `arm_state` (`app/adapter.py::to_arm_state`), lấy từ khung hình mới nhất của lượt chạy này trong `GET /api/state` của bridge: 7 góc khớp đo được (độ), kẹp `open`/`closed` (lấy từ action, là lệnh chứ không phải giá trị đo), vị trí đầu kẹp (mm). Không có lệnh theo từng khớp, nên bảng không có cột Lệnh/Sai số.
-- Quỹ đạo đầu kẹp dự kiến (`planned_eef_pos_m`) chỉ có trong WebSocket của bridge, không có trong `/api/state`, nên biểu đồ đầu kẹp chỉ có đường đo được.
+- Không có dữ liệu khớp SO-101: ở chế độ này BE không gửi `telemetry`. Khớp Panda đi bằng tin `arm_state` (`app/adapter.py::to_arm_state`), lấy từ khung hình mới nhất của lượt chạy này trong `GET /api/state` của bridge: 7 góc khớp đo được (độ), kẹp `open`/`closed` (lấy từ action, là lệnh chứ không phải giá trị đo), vị trí đầu kẹp đo được (mm), và 30 điểm quỹ đạo dự kiến `planned_eef_pos_m` (mm) cho cả mô hình 3D và biểu đồ đầu kẹp. Không có lệnh theo từng khớp, nên bảng không có cột Lệnh/Sai số.
 
 Test không cần board: `pytest tests/test_libero_link.py` (bridge giả).
+
+## Chạy SO-101 với SmolVLA All-NPU trên bo VENTUNO Q (cách D, Milestone A)
+
+`app/board_link.py` (`SO101_BOARD_LINK=real`) gọi trực tiếp server suy luận **SmolVLA W8A16 All-NPU** (`so101_board/smolvla_server.py`, `:8767`, chạy 100% trên Hexagon HTP v75 NPU: Stage 1A SigLIP + Stage 1B SmolLM 16 lớp + Stage 2 Denoise Core, khởi động ~0,8 s, ~0,50 s/chunk E2E) và đẩy chuỗi action (`k = 25` bước) xuống `so101sim/board_server` (`:8000`).
+
+1. **Board VENTUNO Q:** chạy `smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767` (xem [`so101_board/README.md`](../../so101_board/README.md)).
+2. **WSL USB-C tunnel:** `python3 so101_board/usb_tunnel.py --port 8767` (hoặc `--all`). Kiểm tra `curl http://127.0.0.1:8767/api/status` phải thấy `"all_on_npu": true`.
+3. **WSL SO-101 MuJoCo (`:8000`):** `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer`.
+4. **WSL BE (`:8001`):**
+
+   ```bash
+   cd backend
+   cp so101-board.env.example .env
+   echo "SO101_FE_DIST_DIR=/mnt/c/Robo-Arm-COS40005/robo-arm-app-main/dist" >> .env
+   uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
+   ```
+
+> **Phạm vi Milestone A:** checkpoint `smolvla_so101` được huấn luyện trên ảnh robot thật (Project-IRA), chưa huấn luyện trên cảnh 4 bóng MuJoCo nên tay di chuyển liên tục và bám lệnh mượt nhưng chưa gắp trúng bóng ổn định (xem Milestone B trong `handover/future-work.md`).
+
+Test không cần board: `pytest tests/test_board_link.py`.
+
+## Chạy thống nhất cả 2 tay trong một giao diện web (cách E, SO-101 ↔ Franka Panda)
+
+Bật `SO101_MULTI_ARM=true` (`multi-arm.env.example`) để gắn `app/arm_manager.py`, giữ đồng thời cả 2 simulator (`so101sim :8000` và `demo_bridge :8002`) và 2 server NPU trên VENTUNO Q qua thuần USB-C (`so101_board/usb_tunnel.py --all` chuyển tiếp `:8767`, `:8080`, `:8766`).
+
+```bash
+cd backend
+cp multi-arm.env.example .env
+echo "SO101_FE_DIST_DIR=/mnt/c/Robo-Arm-COS40005/robo-arm-app-main/dist" >> .env
+uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
+```
+
+API chuyển tay robot:
+- `GET /api/v1/arms` — trả về `{active, arms: [{id, label, ready, sim_online, board_online}]}` để thanh đầu trang hiển thị bộ chuyển **SO-101 | Franka Panda**.
+- `POST /api/v1/arm` với `{"arm": "so101" | "panda"}` — đổi arm đang hoạt động ngay lập tức, phát tin WebSocket `arm_changed` tới mọi trình duyệt để cập nhật 3D viewer, camera, bảng khớp, danh sách profile và protocol mà không cần tải lại trang. Trả **HTTP `409 Conflict`** nếu một lượt đang chạy.
+
+Test bộ chuyển arm: `pytest tests/test_arm_switcher.py`.
 
 ## Kiểm tra
 
 ```bash
-cd backend && pytest          # 172 test (+1 bỏ qua): đơn vị, hợp đồng (16 mẫu MuJoCo thật), toàn tuyến
-cd .. && npm test             # FE, gồm src/transport/contract.test.ts
+cd backend && pytest          # 181 test (+1 bỏ qua): đơn vị, hợp đồng (16 mẫu MuJoCo thật), board_link, libero_link, arm_switcher, toàn tuyến
+cd .. && npm test             # 83 test FE (13 file), gồm src/transport/contract.test.ts và src/config/arms.test.tsx
+cd ../../so101_board && pytest  # 11 test server SmolVLA + HTTP worker pool + binary TCP USB-C tunnel
 ```
 
 Bộ test toàn tuyến chạy một BE thật trên cổng tạm, nối WebSocket như trình duyệt, và kiểm mọi tin BE gửi theo khuôn trong `app/models_web.py`.
@@ -205,13 +247,23 @@ backend/
     api.py          REST
     sim_client.py   MuJoCo thật qua HTTP (board_server, schema v2)
     reference_driver.py  "board" ở local mode: controller tham chiếu của MuJoCo, không phải AI
-    board_link.py   KHUNG, Phase 3
+    board_link.py   SO-101 SmolVLA All-NPU trên VENTUNO Q qua HTTP :8767 (Milestone A)
+    libero_link.py  adapter tới LIBERO demo_bridge (:8002) cho Franka Panda + X-VLA NPU
+    arm_manager.py  bộ quản lý 2 tay robot (SO-101 <-> Franka Panda) khi SO101_MULTI_ARM=true
   tools/
     mock_sim.py         MuJoCo giả, cùng khuôn với board_server (trong BE hoặc HTTP :8000)
     mock_board.py       board giả, chỉ nhận prompt
     import_board_log.py nhập file T0–T3 của board sau mỗi run (D18)
     run_campaign.py     chạy cả đợt qua REST
-  config/  profiles.json (9 profile theo ma trận của nhóm AI, tạm), protocol.dev.json (bóng đỏ)
+  config/
+    profiles.json               9 profile theo ma trận của nhóm AI
+    profiles.so101-board.json   profile smolvla-w8a16 (All-NPU HTP v75)
+    profiles.libero.json        profile xvla-libero-w8a16 (All-NPU HTP v75)
+    protocol.dev.json           protocol bóng đỏ cho SO-101
+    protocol.libero.json        protocol free_text cho LIBERO Franka Panda
+  so101-board.env.example       preset SO-101 SmolVLA All-NPU (cách D)
+  libero.env.example            preset Franka Panda LIBERO X-VLA (cách C)
+  multi-arm.env.example         preset 2 tay thống nhất SO-101 <-> Franka Panda (cách E)
   tests/
 contracts/  web_examples.json (pytest và vitest cùng đọc), sim_examples_real/ (16 câu trả lời thật của MuJoCo)
 ```

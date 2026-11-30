@@ -4,10 +4,10 @@ The bridge is the only backend the web app talks to. It runs the LIBERO simulati
 
 ```
 Browser ──WS──▶ Web backend (robo-arm-app-main, :8001) ──HTTP──▶ Bridge (WSL, :8002) ──TCP 8766──▶ VENTUNO Q board
-                SO101_SIM_LINK=libero, SO101_BOARD_LINK=libero     runs the LIBERO sim         (X-VLA on the NPU)
+                LIBERO or unified multi-arm mode                 runs the LIBERO sim               (X-VLA on the NPU, LAN or USB-C)
 ```
 
-**The web app reaches the bridge through its own backend.** Run that backend in LIBERO mode: `robo-arm-app-main/backend/libero.env.example` and the "X-VLA LIBERO" section of `robo-arm-app-main/backend/README.md`. Its adapter, `backend/app/libero_link.py`, polls `GET /api/state` and `GET /api/camera/{agentview|wrist}` (§4). The page then shows a prompt box, both cameras and the run's result. Verified live on 26 Nov 2026: "put the bowl on the stove" succeeded in 92 steps, and STOP and Ready worked through the web page.
+**The web app reaches the bridge through its own backend.** Run that backend in LIBERO mode (`robo-arm-app-main/backend/libero.env.example`) or unified multi-arm mode (`robo-arm-app-main/backend/multi-arm.env.example`, live header toggle between **SO-101** and **Franka Panda**) — see [`robo-arm-app-main/backend/README.md`](../robo-arm-app-main/backend/README.md). Its adapter, `backend/app/libero_link.py`, polls `GET /api/state` and `GET /api/camera/{agentview|wrist}` (§4). The page shows a prompt box, both cameras, a live **3D Franka Panda viewer** with the dashed planned end-effector trajectory (`planned_eef_pos_m`), the 7-joint table, and the run's result. Verified live on 26 Nov 2026 (LAN, 92 steps / 34 s) and 30 Nov 2026 (pure USB-C via `so101_board/usb_tunnel.py --all`, 33 s, coexisting with all-NPU SmolVLA on the same VENTUNO Q).
 
 The rest of this README is the bridge's own API. Use it for direct clients, or to change the adapter.
 
@@ -21,11 +21,16 @@ The original design doc is "X-VLA Board Demo — Web Integration Spec" (https://
 
 Do these in order on the demo laptop.
 
-1. **Board.** In Arduino App Lab, start **X-VLA LIBERO NPU** (`user:xvla-libero-npu`). Check that `http://10.1.0.119:8080/api/status` answers. The board's IP has changed before, so check it on the day.
+1. **Board.** In Arduino App Lab, start **X-VLA LIBERO NPU** (`user:xvla-libero-npu`).
+   - **Pure USB-C (recommended with multi-arm mode, zero Wi-Fi/IP changes):** run `python3 so101_board/usb_tunnel.py --all` in WSL, check `curl http://127.0.0.1:8080/api/status`, and pass `--board-host 127.0.0.1` to the bridge below.
+   - **LAN:** find the board's current IP (`ping -4 -n 1 ventunoQ.local`), check `http://<board IP>:8080/api/status`, and pass `--board-host <board IP>`.
 2. **Bridge.** In WSL, from the folder that contains `demo_bridge/` (the repo root), run the command below. It needs the `~/libero` venv: LeRobot 0.6.1 with LIBERO, FastAPI 0.165.0 and Uvicorn 0.54.0.
 
    ```bash
-   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 10.1.0.119
+   # Pure USB-C (with so101_board/usb_tunnel.py --all):
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1
+   # Or over LAN:
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host <board IP>
    ```
 
    Wait about a minute, until the log shows `scene libero_goal/8 ready`. At startup the bridge builds Spatial task 0 as a backup, then the Goal demo scene, leaving the Goal scene reset and ready to start at once.
@@ -310,7 +315,7 @@ NPU time alone is `vision_2v_ms + bart_ms + core10_ms`, about 315 ms. Don't labe
 | camera meta | `started.cameras`, `started.image_size` |
 | pipeline timings | `chunk.board`, `chunk.rtt_ms` |
 
-The demo arm is LIBERO's 7-joint Franka Panda, not the SO-101. Hide the SO-101 3D viewer, or replace it with a static image. Plot the end-effector x, y and z (measured as a solid line, planned as dashed) instead of per-joint command against state.
+The demo arm is LIBERO's 7-joint Franka Panda, not the SO-101. The web console (`robo-arm-app-main/src/components/RobotViewer3D.tsx`) renders the articulated 7-DOF Franka Panda URDF + visual STLs (`public/robot/panda/`) with a dashed planned end-effector trajectory (`planned_eef_pos_m`), and plots end-effector x, y, and z (measured solid, planned dashed) instead of per-joint command against state.
 
 Types for `src/types/messages.ts`:
 
