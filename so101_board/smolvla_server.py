@@ -126,7 +126,9 @@ class ServerState:
         return {
             "ok": True,
             "model": self.model_name,
+            "prefix_provider": getattr(self.runner, "prefix_provider", self.description.get("prefix_provider")),
             "core_provider": getattr(self.runner, "core_provider", self.description.get("core_provider")),
+            "all_on_npu": bool(self.description.get("all_on_npu")),
             "chunks_served": self.chunks_served,
             "started_at": self.started_at,
             "last_task": self.last_task,
@@ -258,6 +260,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--port", type=int, default=8767)
     parser.add_argument("--model-root", type=Path, default=None, help="Directory holding smolvla_prefix/ and smolvla_w8a16/")
     parser.add_argument("--prefix-dir", type=Path, default=None)
+    parser.add_argument("--prefix-npu-dir", type=Path, default=None)
     parser.add_argument("--core-dir", type=Path, default=None)
     parser.add_argument("--config", type=Path, default=HERE / "smolvla_config.json")
     parser.add_argument("--core-provider", choices=("qnn", "cpu"), default="qnn")
@@ -276,6 +279,7 @@ def main(argv: list[str] | None = None) -> None:
         prefix_dir,
         core_dir,
         core_provider=args.core_provider,
+        prefix_npu_dir=args.prefix_npu_dir,
         config=Config.load(args.config),
         seed=args.seed,
         threads=args.threads,

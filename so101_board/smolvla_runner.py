@@ -159,20 +159,64 @@ def to_unit_rgb(frame, height, width):
     return np.ascontiguousarray(out.transpose(2, 0, 1)[None])
 
 
+def to_siglip_512(frame):
+    """JPEG/PNG bytes or uint8 HxWx3 RGB -> float32 [1, 3, 512, 512] in [-1, 1] (aspect-preserving, top-padded)."""
+    from PIL import Image
+
+    if isinstance(frame, (bytes, bytearray)):
+        img = Image.open(io.BytesIO(frame)).convert("RGB")
+    else:
+        arr = np.asarray(frame)
+        if arr.dtype != np.uint8 or arr.ndim != 3 or arr.shape[2] != 3:
+            raise ValueError(f"Expected a uint8 HxWx3 RGB frame, got {arr.dtype} {arr.shape}")
+        img = Image.fromarray(arr)
+    w, h = img.size
+    scale = min(512.0 / w, 512.0 / h)
+    nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+    if (w, h) != (nw, nh):
+        img = img.resize((nw, nh), Image.BILINEAR)
+    arr = np.asarray(img, dtype=np.float32) / 255.0
+    padded = np.zeros((1, 3, 512, 512), dtype=np.float32)
+    padded[0, :, 512 - nh :, 512 - nw :] = arr.transpose(2, 0, 1)
+    return np.ascontiguousarray(padded * 2.0 - 1.0)
+
+
+def _resize_chw_to_512(img_chw):
+    """Exact numpy match to prefix_fp32 nodes 0..3 for pre-decoded [1, 3, H, W] float32 in [0, 1]."""
+    _, c, h, w = img_chw.shape
+    scale = min(512.0 / w, 512.0 / h)
+    oh, ow = max(1, int(round(h * scale))), max(1, int(round(w * scale)))
+    yc = np.clip((np.arange(oh, dtype=np.float32) + 0.5) * (h / oh) - 0.5, 0.0, h - 1.0)
+    xc = np.clip((np.arange(ow, dtype=np.float32) + 0.5) * (w / ow) - 0.5, 0.0, w - 1.0)
+    y0, x0 = np.floor(yc).astype(np.int64), np.floor(xc).astype(np.int64)
+    y1, x1 = np.minimum(y0 + 1, h - 1), np.minimum(x0 + 1, w - 1)
+    wy, wx = (yc - y0)[:, None], (xc - x0)[None, :]
+    res = np.empty((1, c, oh, ow), dtype=np.float32)
+    for ch in range(c):
+        p = img_chw[0, ch]
+        res[0, ch] = (p[y0][:, x0] * (1.0 - wx) + p[y0][:, x1] * wx) * (1.0 - wy) + (
+            p[y1][:, x0] * (1.0 - wx) + p[y1][:, x1] * wx
+        ) * wy
+    pad = np.zeros((1, c, 512, 512), dtype=np.float32)
+    pad[:, :, 512 - oh :, 512 - ow :] = res
+    return pad * 2.0 - 1.0
+
+
 class SmolVLARunner:
     def __init__(self, prefix_dir=DEFAULT_PREFIX_DIR, core_dir=DEFAULT_CORE_DIR, *, core_provider="qnn",
-                 config=None, seed=0, threads=0, qnn_backend=QNN_BACKEND):
+                 prefix_npu_dir=None, config=None, seed=0, threads=0, qnn_backend=QNN_BACKEND):
         prefix_dir, core_dir = Path(prefix_dir), Path(core_dir)
         self.cfg = config if config is not None else Config.load()
-        prefix_path = prefix_dir / "prefix_fp16.onnx"
-        cores = sorted(core_dir.glob("denoise_core_*.onnx"))
-        if not prefix_path.is_file():
-            raise FileNotFoundError(prefix_path)
-        if not cores:
-            raise FileNotFoundError(f"No denoise_core_*.onnx in {core_dir}")
-        self.prefix_path, self.core_path = prefix_path, cores[0]
         self.tokenizer_path = prefix_dir / "tokenizer" / "tokenizer.json"
         self.projector = ActionTimeProjector(core_dir / "io_projector_weights.npz")
+
+        # Auto-detect split HTP NPU prefix bundle (`smolvla_prefix_npu/`) next to `smolvla_prefix/`.
+        if prefix_npu_dir is None and core_provider == "qnn":
+            cand = prefix_dir.parent / "smolvla_prefix_npu"
+            if (cand / "prefix_host_weights.npz").is_file():
+                prefix_npu_dir = cand
+        elif prefix_npu_dir is not None:
+            prefix_npu_dir = Path(prefix_npu_dir)
 
         def options():
             so = ort.SessionOptions()
@@ -181,27 +225,86 @@ class SmolVLARunner:
                 so.intra_op_num_threads = threads
             return so
 
-        self.prefix = ort.InferenceSession(str(prefix_path), sess_options=options(),
-                                           providers=["CPUExecutionProvider"])
-        core_options = options()
-        if core_provider == "qnn":
+        qnn_opts = {
+            "backend_path": qnn_backend,
+            "htp_performance_mode": "sustained_high_performance",
+            "enable_htp_fp16_precision": "1",
+        }
+
+        def make_qnn_session(model_path):
             if "QNNExecutionProvider" not in ort.get_available_providers():
                 raise RuntimeError("QNNExecutionProvider is not available in this onnxruntime "
                                    "(use the board venv, or --core-provider cpu on the laptop)")
-            core_options.add_session_config_entry("session.disable_cpu_ep_fallback", "1")
-            providers = [("QNNExecutionProvider", {"backend_path": qnn_backend, "htp_performance_mode": "burst",
-                                                   "enable_htp_fp16_precision": "1"})]
+            so = options()
+            so.add_session_config_entry("session.disable_cpu_ep_fallback", "1")
+            return ort.InferenceSession(str(model_path), sess_options=so,
+                                        providers=[("QNNExecutionProvider", qnn_opts)])
+
+        self._npu_prefix = False
+        self._vis_sess = None
+        self._llm_sessions = []
+        self._host_weights = None
+        self.prefix = None
+
+        if prefix_npu_dir is not None and (prefix_npu_dir / "prefix_host_weights.npz").is_file():
+            vis_model = prefix_npu_dir / "siglip_vision_w8a16_ctx.onnx"
+            if not vis_model.is_file():
+                vis_model = prefix_npu_dir / "siglip_vision_w8a16.onnx"
+            llm_models = [prefix_npu_dir / "smollm_prefix_w8a16_ctx.onnx"]
+            if not llm_models[0].is_file():
+                llm_models = [prefix_npu_dir / "smollm_prefix_w8a16.onnx"]
+            if not llm_models[0].is_file():
+                llm_models = sorted(prefix_npu_dir.glob("smollm_part*_w8a16_ctx.onnx")) or sorted(
+                    prefix_npu_dir.glob("smollm_part*_w8a16.onnx")
+                )
+            if vis_model.is_file() and llm_models and all(p.is_file() for p in llm_models):
+                self._npu_prefix = True
+                self.prefix_path = vis_model
+                self._host_weights = dict(np.load(prefix_npu_dir / "prefix_host_weights.npz"))
+                if core_provider == "qnn":
+                    self._vis_sess = make_qnn_session(vis_model)
+                    self._llm_sessions = [make_qnn_session(p) for p in llm_models]
+                else:
+                    self._vis_sess = ort.InferenceSession(str(vis_model), sess_options=options(),
+                                                          providers=["CPUExecutionProvider"])
+                    self._llm_sessions = [
+                        ort.InferenceSession(str(p), sess_options=options(), providers=["CPUExecutionProvider"])
+                        for p in llm_models
+                    ]
+                self.prefix_provider = self._vis_sess.get_providers()[0]
+                self.image1_hw = (600, 800)
+                self.image2_hw = (480, 640)
+                self.prefix_outputs = ["prefix_mask", *(f"{k}{i}" for i in range(16) for k in ("k", "v"))]
+
+        if not self._npu_prefix:
+            prefix_path = prefix_dir / "prefix_fp16.onnx"
+            if not prefix_path.is_file():
+                raise FileNotFoundError(prefix_path)
+            self.prefix_path = prefix_path
+            self.prefix = ort.InferenceSession(str(prefix_path), sess_options=options(),
+                                               providers=["CPUExecutionProvider"])
+            self.prefix_provider = self.prefix.get_providers()[0]
+            shapes = {i.name: i.shape for i in self.prefix.get_inputs()}
+            self.image1_hw = tuple(shapes["image1"][2:])
+            self.image2_hw = tuple(shapes["image2"][2:])
+            self.prefix_outputs = [o.name for o in self.prefix.get_outputs()]
+
+        # Prefer cached HTP context binary for denoise core when present alongside NPU prefix.
+        cached_cores = sorted(prefix_npu_dir.glob("denoise_core_*_ctx.onnx")) if (prefix_npu_dir and core_provider == "qnn") else []
+        cores = cached_cores or sorted(core_dir.glob("denoise_core_*.onnx"))
+        if not cores:
+            raise FileNotFoundError(f"No denoise_core_*.onnx in {core_dir}")
+        self.core_path = cores[0]
+
+        if core_provider == "qnn":
+            self.core = make_qnn_session(self.core_path)
         elif core_provider == "cpu":
-            providers = ["CPUExecutionProvider"]
+            self.core = ort.InferenceSession(str(self.core_path), sess_options=options(),
+                                             providers=["CPUExecutionProvider"])
         else:
             raise ValueError("core_provider must be 'qnn' or 'cpu'")
-        self.core = ort.InferenceSession(str(self.core_path), sess_options=core_options, providers=providers)
         self.core_provider = self.core.get_providers()[0]
 
-        shapes = {i.name: i.shape for i in self.prefix.get_inputs()}
-        self.image1_hw = tuple(shapes["image1"][2:])   # 600x800 = dataset desk_view (config image_inputs)
-        self.image2_hw = tuple(shapes["image2"][2:])   # 480x640 = dataset wrist_left
-        self.prefix_outputs = [o.name for o in self.prefix.get_outputs()]
         self.core_inputs = {i.name: i.type for i in self.core.get_inputs()}
         missing = set(self.core_inputs) - {"x"} - set(self.prefix_outputs)
         if missing:
@@ -211,7 +314,9 @@ class SmolVLARunner:
         self._tokens = {}
 
     def describe(self):
-        return {"prefix": self.prefix_path.name, "core": self.core_path.name, "core_provider": self.core_provider,
+        return {"prefix": self.prefix_path.name, "prefix_provider": self.prefix_provider,
+                "core": self.core_path.name, "core_provider": self.core_provider,
+                "all_on_npu": self.prefix_provider == "QNNExecutionProvider" and self.core_provider == "QNNExecutionProvider",
                 "image1_hw": self.image1_hw, "image2_hw": self.image2_hw,
                 "image_inputs": {"image1": self.cfg.image_inputs[0], "image2": self.cfg.image_inputs[1]},
                 "euler_steps": self.cfg.euler_steps, "state_norm_source": self.cfg.sources.get("state_norm", "")}
@@ -249,12 +354,44 @@ class SmolVLARunner:
         tokens, mask = self.tokenize(task)
         frames = {"wrist": wrist, "overhead": overhead}
         cam1, cam2 = self.cfg.image_inputs
+        if self._npu_prefix:
+            return {"pixel_values1": to_siglip_512(frames[cam1]), "pixel_values2": to_siglip_512(frames[cam2]),
+                    "lang_tokens": tokens, "lang_mask": mask, "state": state}
         return {"image1": to_unit_rgb(frames[cam1], *self.image1_hw), "image2": to_unit_rgb(frames[cam2], *self.image2_hw),
                 "lang_tokens": tokens, "lang_mask": mask, "state": state}
 
     # 4b ---------------------------------------------------------------------------------------------
     def run_prefix(self, feed):
-        return dict(zip(self.prefix_outputs, self.prefix.run(None, feed), strict=True))
+        if not self._npu_prefix:
+            return dict(zip(self.prefix_outputs, self.prefix.run(None, feed), strict=True))
+        pv1 = feed["pixel_values1"] if "pixel_values1" in feed else _resize_chw_to_512(feed["image1"])
+        pv2 = feed["pixel_values2"] if "pixel_values2" in feed else _resize_chw_to_512(feed["image2"])
+        e1 = self._vis_sess.run(None, {"pixel_values": pv1})[0]
+        e2 = self._vis_sess.run(None, {"pixel_values": pv2})[0]
+        host = self._host_weights
+        lang_emb = host["embed_tokens"][feed["lang_tokens"].astype(np.int64)].astype(np.float32) * float(host["embed_scale"])
+        state_pad = np.zeros((1, 32), dtype=np.float32)
+        state_pad[:, : feed["state"].shape[-1]] = feed["state"].astype(np.float32)
+        state_emb = (state_pad @ host["state_proj_w"].T + host["state_proj_b"])[:, None, :]
+        cur_h = np.concatenate([e1, e2, lang_emb, state_emb], axis=1).astype(np.float32)
+        pmask = np.concatenate(
+            [np.ones((1, 128), dtype=np.bool_), feed["lang_mask"].astype(np.bool_), np.ones((1, 1), dtype=np.bool_)],
+            axis=1,
+        )
+        att_2d = host["le_mask"] & (pmask[:, None, :] & pmask[:, :, None])
+        bias = np.where(att_2d, 0.0, -100.0).astype(np.float32)[:, None, :, :]
+        pos = (np.cumsum(pmask.astype(np.int64), axis=1) - 1).astype(np.float32)
+        ang = (pos[:, :, None] / host["rope_inv_freq"])[:, :, None, :]
+        rcos, rsin = np.cos(ang).astype(np.float32), np.sin(ang).astype(np.float32)
+        kv = {"prefix_mask": pmask}
+        for sess in self._llm_sessions:
+            outs = sess.run(None, {"hidden_in": cur_h, "attn_bias": bias, "rope_cos": rcos, "rope_sin": rsin})
+            for om, arr in zip(sess.get_outputs(), outs):
+                if om.name == "hidden_out":
+                    cur_h = arr
+                else:
+                    kv[om.name] = arr
+        return kv
 
     # 4c ---------------------------------------------------------------------------------------------
     def run_core(self, kv, noise):
