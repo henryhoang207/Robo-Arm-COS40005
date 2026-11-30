@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""SmolVLA two-stage runner for the SO-101 arm (board-mode pipeline v1, steps 4a-4d).
+
+    4a preprocess  (CPU)      RGB frames -> [0, 1] float at the model's camera size; joints rad -> normalized
+                              state; task text -> 48 tokens
+    4b Stage 1     (CPU EP)   prefix_fp16.onnx -> 177-token KV cache, 16 layers
+    4c Stage 2     (QNN HTP)  denoise_core_*.onnx, N Euler steps, io projector on CPU
+                              (CPU EP when testing on the laptop)
+    4d postprocess (CPU)      x0[:, :6] * std + mean -> degrees / gripper 0-100 -> radians, finite check
+
+Units at the cable: radians, joint order JOINT_NAMES. The same file runs on the laptop (core on CPU), so the
+local-mode test in so101sim exercises exactly the code that is deployed to VENTUNO Q.
+
+Camera order (fixed 11/11/2026): the dataset (Project-IRA meta/info.json) has desk_view 600x800 and wrist_left 480x640,
+and the ONNX inputs are image1 [600, 800] and image2 [480, 640]. So image1 = desk_view (sim: overhead camera) and
+image2 = wrist_left (sim: wrist camera). The comment in ai/smolvla_prefix/run_prefix.py ("Cam 1 wrist") is wrong.
+The mapping lives in smolvla_config.json "image_inputs" so it can be flipped without code changes.
+
+Two facts read from the prefix_fp16.onnx graph (10/11/2026) that differ from the scripts shipped in ai/:
+  * The graph already resizes the images to 512 px, pads, and scales x * 2 - 1. Frames must therefore enter in
+    [0, 1]; ai/smolvla_prefix/run_prefix.py scales to [-1, 1] first, which normalizes twice.
+  * The state goes straight into state_proj with no mean/std step, so it must be normalized here
+    (LeRobot SmolVLA: STATE uses MEAN_STD). The shipped scripts pass raw degrees.
+
+Needs numpy, onnxruntime (with QNNExecutionProvider on the board), tokenizers and Pillow.
+
+CLI:
+    python smolvla_runner.py smoke  [--core-provider qnn|cpu]   black frames + mean pose, prints latency
+    python smolvla_runner.py replay io_chunk000.npz [--core-provider qnn]
+                                     re-runs inputs saved by so101sim/run_smolvla_onnx.py and compares
+"""
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_CONFIG = HERE / "smolvla_config.json"
+# Models bundled with the App Lab app (so101arm/python/ai/) win; otherwise use C:\RobotArm\ai\ on the laptop.
+_AI_DIR = HERE / "ai" if (HERE / "ai" / "smolvla_prefix").is_dir() else HERE.parent.parent / "ai"
+DEFAULT_PREFIX_DIR = _AI_DIR / "smolvla_prefix"
+DEFAULT_CORE_DIR = _AI_DIR / "smolvla_w8a16"
+QNN_BACKEND = "/usr/lib/libQnnHtp.so"
+JOINT_NAMES = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")
+N_TOKENS = 48
+CHUNK = 50
+NOISE_DIM = 32
+
+
+class ActionTimeProjector:
+    """CPU part of Stage 2: action/time embedding in, action projection out (weights from the export)."""
+
+    def __init__(self, npz_path):
+        data = np.load(npz_path)
+        self.time_freq = data["time_freq"].astype(np.float32)
+        self.action_in_w = data["action_in_proj_w"].astype(np.float32)
+        self.action_in_b = data["action_in_proj_b"].astype(np.float32)
+        self.mlp_in_w = data["action_time_mlp_in_w"].astype(np.float32)
+        self.mlp_in_b = data["action_time_mlp_in_b"].astype(np.float32)
+        self.mlp_out_w = data["action_time_mlp_out_w"].astype(np.float32)
+        self.mlp_out_b = data["action_time_mlp_out_b"].astype(np.float32)
+        self.action_out_w = data["action_out_proj_w"].astype(np.float32)
+        self.action_out_b = data["action_out_proj_b"].astype(np.float32)
+
+    def project_in(self, x_t, t):
+        angle = self.time_freq * t
+        time_emb = np.concatenate([np.sin(angle), np.cos(angle)], axis=-1)
+        action_emb = x_t @ self.action_in_w.T + self.action_in_b
+        cat = np.concatenate([action_emb, np.broadcast_to(time_emb, action_emb.shape)], axis=-1)
+        h = cat @ self.mlp_in_w.T + self.mlp_in_b
+        return ((h / (1.0 + np.exp(-h))) @ self.mlp_out_w.T + self.mlp_out_b).astype(np.float32)
+
+    def project_out(self, h_norm):
+        return (h_norm.astype(np.float32) @ self.action_out_w.T + self.action_out_b).astype(np.float32)
+
+
+@dataclass
+class Config:
+    zero_rad: np.ndarray
+    rad_per_unit: np.ndarray
+    action_mean: np.ndarray
+    action_std: np.ndarray
+    state_mean: np.ndarray
+    state_std: np.ndarray
+    task_newline: bool = True
+    euler_steps: int = 10
+    image_inputs: tuple = ("overhead", "wrist")   # camera fed to (image1, image2)
+    sources: dict = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, path=DEFAULT_CONFIG):
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+        if tuple(raw["joint_names"]) != JOINT_NAMES:
+            raise ValueError(f"{path}: joint_names must be {JOINT_NAMES}")
+        vec = lambda section, key: np.asarray(raw[section][key], dtype=np.float64).reshape(6)
+        cfg = cls(vec("calibration", "zero_rad"), vec("calibration", "rad_per_unit"),
+                  vec("action_norm", "mean"), vec("action_norm", "std"),
+                  vec("state_norm", "mean"), vec("state_norm", "std"),
+                  bool(raw.get("task_newline", True)), int(raw.get("euler_steps", 10)),
+                  tuple(raw.get("image_inputs", {}).get(k, d) for k, d in (("image1", "overhead"), ("image2", "wrist"))),
+                  {k: raw[k].get("source", "") for k in ("calibration", "action_norm", "state_norm")})
+        if sorted(cfg.image_inputs) != ["overhead", "wrist"]:
+            raise ValueError(f"{path}: image_inputs must map image1/image2 to 'overhead' and 'wrist' (one each)")
+        if np.any(cfg.rad_per_unit == 0) or np.any(cfg.action_std <= 0) or np.any(cfg.state_std <= 0):
+            raise ValueError(f"{path}: rad_per_unit and std values must be non-zero")
+        if cfg.euler_steps < 1:
+            raise ValueError(f"{path}: euler_steps must be positive")
+        return cfg
+
+    def rad_to_native(self, q_rad):
+        """MuJoCo/servo radians -> dataset units (degrees, gripper 0-100)."""
+        native = (np.asarray(q_rad, dtype=np.float64) - self.zero_rad) / self.rad_per_unit
+        native[..., 5] = np.clip(native[..., 5], 0.0, 100.0)
+        return native
+
+    def native_to_rad(self, native):
+        return self.zero_rad + self.rad_per_unit * np.asarray(native, dtype=np.float64)
+
+
+@dataclass
+class Result:
+    actions_rad: np.ndarray     # [50, 6] joint targets, radians, JOINT_NAMES order
+    actions_native: np.ndarray  # [50, 6] degrees, gripper 0-100
+    timings_ms: dict            # preprocess, prefix, core, postprocess, total
+    io: dict                    # inputs and intermediates (only filled when keep_io=True)
+
+
+def to_unit_rgb(frame, height, width):
+    """uint8 HxWx3 array or encoded JPEG/PNG bytes -> float32 [1, 3, H, W] in [0, 1].
+
+    Keeps the aspect ratio and pads black on the left/top (LeRobot resize_with_pad). A 640x480 sim frame
+    scales exactly x1.25 to 800x600, so no padding happens for the overhead (desk_view) camera.
+    """
+    from PIL import Image
+
+    if isinstance(frame, (bytes, bytearray)):
+        img = Image.open(io.BytesIO(frame)).convert("RGB")
+    else:
+        arr = np.asarray(frame)
+        if arr.dtype != np.uint8 or arr.ndim != 3 or arr.shape[2] != 3:
+            raise ValueError(f"Expected a uint8 HxWx3 RGB frame, got {arr.dtype} {arr.shape}")
+        img = Image.fromarray(arr)
+    w, h = img.size
+    if (w, h) != (width, height):
+        scale = min(width / w, height / h)
+        nw, nh = max(1, int(w * scale)), max(1, int(h * scale))
+        canvas = Image.new("RGB", (width, height))
+        canvas.paste(img.resize((nw, nh), Image.BILINEAR), (width - nw, height - nh))
+        img = canvas
+    out = np.asarray(img, dtype=np.float32) / 255.0
+    return np.ascontiguousarray(out.transpose(2, 0, 1)[None])
+
+
+class SmolVLARunner:
+    def __init__(self, prefix_dir=DEFAULT_PREFIX_DIR, core_dir=DEFAULT_CORE_DIR, *, core_provider="qnn",
+                 config=None, seed=0, threads=0, qnn_backend=QNN_BACKEND):
+        prefix_dir, core_dir = Path(prefix_dir), Path(core_dir)
+        self.cfg = config if config is not None else Config.load()
+        prefix_path = prefix_dir / "prefix_fp16.onnx"
+        cores = sorted(core_dir.glob("denoise_core_*.onnx"))
+        if not prefix_path.is_file():
+            raise FileNotFoundError(prefix_path)
+        if not cores:
+            raise FileNotFoundError(f"No denoise_core_*.onnx in {core_dir}")
+        self.prefix_path, self.core_path = prefix_path, cores[0]
+        self.tokenizer_path = prefix_dir / "tokenizer" / "tokenizer.json"
+        self.projector = ActionTimeProjector(core_dir / "io_projector_weights.npz")
+
+        def options():
+            so = ort.SessionOptions()
+            so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+            if threads:
+                so.intra_op_num_threads = threads
+            return so
+
+        self.prefix = ort.InferenceSession(str(prefix_path), sess_options=options(),
+                                           providers=["CPUExecutionProvider"])
+        core_options = options()
+        if core_provider == "qnn":
+            if "QNNExecutionProvider" not in ort.get_available_providers():
+                raise RuntimeError("QNNExecutionProvider is not available in this onnxruntime "
+                                   "(use the board venv, or --core-provider cpu on the laptop)")
+            core_options.add_session_config_entry("session.disable_cpu_ep_fallback", "1")
+            providers = [("QNNExecutionProvider", {"backend_path": qnn_backend, "htp_performance_mode": "burst",
+                                                   "enable_htp_fp16_precision": "1"})]
+        elif core_provider == "cpu":
+            providers = ["CPUExecutionProvider"]
+        else:
+            raise ValueError("core_provider must be 'qnn' or 'cpu'")
+        self.core = ort.InferenceSession(str(self.core_path), sess_options=core_options, providers=providers)
+        self.core_provider = self.core.get_providers()[0]
+
+        shapes = {i.name: i.shape for i in self.prefix.get_inputs()}
+        self.image1_hw = tuple(shapes["image1"][2:])   # 600x800 = dataset desk_view (config image_inputs)
+        self.image2_hw = tuple(shapes["image2"][2:])   # 480x640 = dataset wrist_left
+        self.prefix_outputs = [o.name for o in self.prefix.get_outputs()]
+        self.core_inputs = {i.name: i.type for i in self.core.get_inputs()}
+        missing = set(self.core_inputs) - {"x"} - set(self.prefix_outputs)
+        if missing:
+            raise RuntimeError(f"Core inputs not produced by the prefix: {sorted(missing)}")
+        self.rng = np.random.default_rng(seed)
+        self._tokenizer = None
+        self._tokens = {}
+
+    def describe(self):
+        return {"prefix": self.prefix_path.name, "core": self.core_path.name, "core_provider": self.core_provider,
+                "image1_hw": self.image1_hw, "image2_hw": self.image2_hw,
+                "image_inputs": {"image1": self.cfg.image_inputs[0], "image2": self.cfg.image_inputs[1]},
+                "euler_steps": self.cfg.euler_steps, "state_norm_source": self.cfg.sources.get("state_norm", "")}
+
+    # 4a ---------------------------------------------------------------------------------------------
+    def tokenize(self, task):
+        text = task.strip()
+        if not text:
+            raise ValueError("Task text is empty")
+        if self.cfg.task_newline:
+            text += "\n"
+        if text not in self._tokens:
+            if self._tokenizer is None:
+                try:
+                    from tokenizers import Tokenizer
+                except ImportError as exc:
+                    raise RuntimeError("pip install tokenizers") from exc
+                self._tokenizer = Tokenizer.from_file(str(self.tokenizer_path))
+            ids = self._tokenizer.encode(text).ids
+            if len(ids) > N_TOKENS:
+                print(f"WARNING: task has {len(ids)} tokens, truncated to {N_TOKENS}", file=sys.stderr)
+            tokens = np.zeros((1, N_TOKENS), dtype=np.int64)
+            mask = np.zeros((1, N_TOKENS), dtype=bool)
+            n = min(len(ids), N_TOKENS)
+            tokens[0, :n], mask[0, :n] = ids[:n], True
+            self._tokens[text] = (tokens, mask)
+        return self._tokens[text]
+
+    def preprocess(self, wrist, overhead, joints_rad, task):
+        joints = np.asarray(joints_rad, dtype=np.float64).reshape(6)
+        if not np.isfinite(joints).all():
+            raise ValueError("Non-finite joint position")
+        native = self.cfg.rad_to_native(joints)
+        state = ((native - self.cfg.state_mean) / self.cfg.state_std).astype(np.float32)[None]
+        tokens, mask = self.tokenize(task)
+        frames = {"wrist": wrist, "overhead": overhead}
+        cam1, cam2 = self.cfg.image_inputs
+        return {"image1": to_unit_rgb(frames[cam1], *self.image1_hw), "image2": to_unit_rgb(frames[cam2], *self.image2_hw),
+                "lang_tokens": tokens, "lang_mask": mask, "state": state}
+
+    # 4b ---------------------------------------------------------------------------------------------
+    def run_prefix(self, feed):
+        return dict(zip(self.prefix_outputs, self.prefix.run(None, feed), strict=True))
+
+    # 4c ---------------------------------------------------------------------------------------------
+    def run_core(self, kv, noise):
+        feed = {}
+        for name, kind in self.core_inputs.items():
+            if name == "x":
+                continue
+            value = kv[name]
+            if kind != "tensor(bool)":
+                value = value.astype(np.float16 if "float16" in kind else np.float32)
+            feed[name] = value
+        x_dtype = np.float16 if "float16" in self.core_inputs["x"] else np.float32
+        x_t = np.array(noise, dtype=np.float32).reshape(1, CHUNK, NOISE_DIM)
+        dt = -1.0 / self.cfg.euler_steps
+        for step in range(self.cfg.euler_steps):
+            t = np.float32(1.0 + step * dt)
+            feed["x"] = self.projector.project_in(x_t, t).astype(x_dtype)
+            x_t += dt * self.projector.project_out(self.core.run(None, feed)[0])
+        return x_t
+
+    # 4d ---------------------------------------------------------------------------------------------
+    def postprocess(self, x0):
+        native = x0[0, :, :6].astype(np.float64) * self.cfg.action_std + self.cfg.action_mean
+        if not np.isfinite(native).all():
+            raise RuntimeError("Model produced a non-finite action chunk")
+        native[:, 5] = np.clip(native[:, 5], 0.0, 100.0)
+        return native, self.cfg.native_to_rad(native)
+
+    def infer(self, wrist, overhead, joints_rad, task, *, noise=None, keep_io=False):
+        t0 = time.perf_counter()
+        feed = self.preprocess(wrist, overhead, joints_rad, task)
+        t1 = time.perf_counter()
+        kv = self.run_prefix(feed)
+        t2a = time.perf_counter()
+        if noise is None:
+            noise = self.rng.standard_normal((1, CHUNK, NOISE_DIM)).astype(np.float32)
+        x0 = self.run_core(kv, noise)
+        t2b = time.perf_counter()
+        native, rad = self.postprocess(x0)
+        t3 = time.perf_counter()
+        ms = lambda a, b: round((b - a) * 1000, 1)
+        timings = {"preprocess": ms(t0, t1), "prefix": ms(t1, t2a), "core": ms(t2a, t2b),
+                   "postprocess": ms(t2b, t3), "total": ms(t0, t3)}
+        record = {}
+        if keep_io:
+            record = {**feed, **{f"kv_{k}": v for k, v in kv.items()}, "joints_rad": np.asarray(joints_rad),
+                      "noise": np.asarray(noise, dtype=np.float32), "x0": x0,
+                      "actions_native": native, "actions_rad": rad}
+        return Result(rad, native, timings, record)
+
+
+def save_io(path, result, meta):
+    """Save one chunk's inputs/outputs so the board can replay them on the NPU (see `replay`)."""
+    np.savez_compressed(path, **result.io, meta=np.array(json.dumps(meta)))
+
+
+def _compare(label, ours, ref):
+    err = np.abs(np.asarray(ours, dtype=np.float64) - np.asarray(ref, dtype=np.float64))
+    per_joint = " ".join(f"{n}={e:.3f}" for n, e in zip(JOINT_NAMES, err.mean(axis=0)))
+    print(f"{label}: MAE {err.mean():.4f}  max {err.max():.4f}  (deg / gripper units)\n    per joint MAE: {per_joint}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("smoke", "replay"))
+    parser.add_argument("io_file", nargs="?", type=Path, help="replay: npz saved by so101sim/run_smolvla_onnx.py")
+    parser.add_argument("--core-provider", choices=("qnn", "cpu"), default="qnn")
+    parser.add_argument("--prefix-dir", type=Path, default=DEFAULT_PREFIX_DIR)
+    parser.add_argument("--core-dir", type=Path, default=DEFAULT_CORE_DIR)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    parser.add_argument("--qnn-backend", default=QNN_BACKEND)
+    parser.add_argument("--task", default="Place the ball into the bowl to clear the desk")
+    parser.add_argument("--repeat", type=int, default=3, help="smoke: number of timed inferences")
+    args = parser.parse_args()
+
+    t = time.perf_counter()
+    runner = SmolVLARunner(args.prefix_dir, args.core_dir, core_provider=args.core_provider,
+                           config=Config.load(args.config), qnn_backend=args.qnn_backend)
+    print(f"Loaded in {(time.perf_counter() - t) * 1000:.0f} ms: {json.dumps(runner.describe())}")
+
+    if args.command == "smoke":
+        size = dict(zip(runner.cfg.image_inputs, (runner.image1_hw, runner.image2_hw)))
+        wrist = np.zeros((*size["wrist"], 3), dtype=np.uint8)
+        overhead = np.zeros((*size["overhead"], 3), dtype=np.uint8)
+        joints = runner.cfg.native_to_rad(runner.cfg.state_mean)
+        for i in range(max(1, args.repeat)):
+            res = runner.infer(wrist, overhead, joints, args.task)
+            print(f"[{i + 1}] {res.timings_ms}  chunk {res.actions_rad.shape} "
+                  f"native min {res.actions_native.min():.1f} max {res.actions_native.max():.1f}")
+        print("SMOKE OK")
+        return
+
+    if args.io_file is None:
+        parser.error("replay needs the npz file")
+    saved = np.load(args.io_file)
+    meta = json.loads(str(saved["meta"]))
+    print(f"Replaying {args.io_file.name}: saved with {meta.get('core_provider')} on {meta.get('host', '?')}")
+    feed = {k: saved[k] for k in ("image1", "image2", "lang_tokens", "lang_mask", "state")}
+    kv_saved = {k[3:]: saved[k] for k in saved.files if k.startswith("kv_")}
+
+    # 1) Core only, from the saved KV cache: isolates Stage 2 (e.g. NPU w8a16 vs laptop CPU).
+    native_core, _ = runner.postprocess(runner.run_core(kv_saved, saved["noise"]))
+    _compare("Stage 2 only (saved KV -> core)", native_core, saved["actions_native"])
+    # 2) Full pipeline from the saved model inputs: adds Stage 1 on this CPU.
+    t = time.perf_counter()
+    kv = runner.run_prefix(feed)
+    prefix_ms = (time.perf_counter() - t) * 1000
+    kv_err = max(float(np.abs(kv[k].astype(np.float32) - kv_saved[k].astype(np.float32)).max()) for k in kv_saved)
+    print(f"Stage 1 here: {prefix_ms:.0f} ms, max |KV - saved KV| = {kv_err:.4g}")
+    t = time.perf_counter()
+    native_full, _ = runner.postprocess(runner.run_core(kv, saved["noise"]))
+    core_ms = (time.perf_counter() - t) * 1000
+    print(f"Stage 2 here ({runner.core_provider}): {core_ms:.0f} ms for {runner.cfg.euler_steps} steps")
+    _compare("Full pipeline (saved inputs -> prefix -> core)", native_full, saved["actions_native"])
+
+
+if __name__ == "__main__":
+    main()

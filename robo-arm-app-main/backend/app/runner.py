@@ -11,12 +11,12 @@ import json
 import logging
 import time
 from collections import OrderedDict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Awaitable
 
 from . import adapter
 from .live import Hub
-from .models_web import AckOut, NackOut, StopAckOut, TaskInfoOut, TaskOut, TasksOut
+from .models_web import AckOut, NackOut, PipelineOut, StopAckOut, TaskInfoOut, TaskOut, TasksOut
 from .ports import BoardError, BoardPort, SimBadPayload, SimError, SimPort, SimRejected, SimState
 from .settings import Settings
 from .state import ActiveRun, SystemState, reason_text, task_info
@@ -110,6 +110,23 @@ class Runner:
         hub.hello = self.hello
         hub.on_message = self.on_web_message
         hub.on_stop = self.handle_stop
+        if hasattr(board, "on_timing"):
+            board.on_timing = self._on_board_timing
+
+    def _on_board_timing(self, timings_ms: dict[str, Any]) -> None:
+        total = timings_ms.get("total")
+        if isinstance(total, (int, float)) and not isinstance(total, bool):
+            steps = {"ai": round(float(total))}
+            self.hub.pipeline_steps = steps
+            self.hub.broadcast(PipelineOut(ts=now_ms(), steps=dict(steps)).wire())
+            if self.state.run is not None:
+                self.storage.add_event(self.state.run.run_id, "board_chunk", dict(timings_ms))
+
+    def _cancel_board(self) -> None:
+        self.hub.pipeline_steps = {}
+        cancel = getattr(self.board, "cancel", None)
+        if callable(cancel):
+            cancel()
 
     # --- lifecycle -----------------------------------------------------------
 
@@ -128,6 +145,7 @@ class Runner:
         self.state.last_task = self.recent[0] if self.recent else None
 
     async def shutdown(self) -> None:
+        self._cancel_board()
         jobs = [*self._jobs]
         if self._drive_task is not None:
             jobs.append(self._drive_task)
@@ -462,6 +480,7 @@ class Runner:
         if run is None:
             return
         self.state.run = None
+        self._cancel_board()
         drive = self._drive_task
         self._drive_task = None
         if drive is not None and drive is not asyncio.current_task():
@@ -637,6 +656,11 @@ class Runner:
         except _IO_ERRORS:
             self._on_poll_failure(time.monotonic())
             return
+        is_reachable = getattr(self.board, "is_reachable", None)
+        if callable(is_reachable):
+            board_ok = await is_reachable()
+            if s.board_connected and not board_ok:
+                s = replace(s, board_connected=False)
         self._on_state(s, time.monotonic())
 
     def _on_poll_failure(self, now: float) -> None:
@@ -781,6 +805,7 @@ class Runner:
             ids=ids, cause=cause, received=time.monotonic(), run_id=run.run_id if run else None
         )
         self._stop_op = op
+        self._cancel_board()
         self.storage.add_event(op.run_id, "stop_requested", {"cause": cause, "ids": ids})
 
         if run is not None:
@@ -989,7 +1014,9 @@ class Runner:
             return self._nack(
                 command_id, "reconnect_usb", raw, Rejection("sim_offline", "MuJoCo chưa chạy")
             )
-        if not s.board_connected:
+        check_now = getattr(self.board, "check_now", None)
+        board_ok = await check_now() if callable(check_now) else True
+        if not s.board_connected or not board_ok:
             return self._nack(
                 command_id, "reconnect_usb", raw, Rejection("board_offline", "Board chưa kết nối")
             )

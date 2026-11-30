@@ -1,0 +1,199 @@
+"""Unit tests for so101_board.smolvla_server (fake runner, no ONNX/QNN needed)."""
+from __future__ import annotations
+
+import base64
+import json
+import threading
+import time
+from dataclasses import dataclass
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import numpy as np
+import pytest
+
+from so101_board.smolvla_server import create_server
+
+
+@dataclass
+class FakeResult:
+    actions_rad: np.ndarray
+    actions_native: np.ndarray
+    timings_ms: dict[str, float]
+    io: dict
+
+
+class FakeRunner:
+    core_provider = "QNNExecutionProvider"
+
+    def __init__(self, delay_s: float = 0.0) -> None:
+        self.delay_s = delay_s
+        self.calls: list[dict] = []
+        self.active = 0
+        self.max_active = 0
+        self._guard = threading.Lock()
+
+    def describe(self) -> dict:
+        return {"prefix": "prefix_fp16.onnx", "core": "denoise_core_w8a16_htp_v2.onnx", "core_provider": self.core_provider}
+
+    def infer(self, wrist, overhead, joints_rad, task, *, noise=None, keep_io=False):
+        with self._guard:
+            self.active += 1
+            self.max_active = max(self.max_active, self.active)
+        try:
+            if self.delay_s:
+                time.sleep(self.delay_s)
+            self.calls.append({"wrist": wrist, "overhead": overhead, "joints": list(joints_rad), "task": task, "noise": noise})
+            base = np.asarray(joints_rad, dtype=np.float64)[None, :]
+            steps = np.linspace(0.01, 0.5, 50)[:, None] * np.array([[1.0, 0.0, 0.0, 0.0, 0.0, 0.0]])
+            actions = base + steps
+            return FakeResult(
+                actions_rad=actions,
+                actions_native=actions * 10.0,
+                timings_ms={"preprocess": 5.0, "prefix": 120.0, "core": 280.0, "postprocess": 1.0, "total": 406.0},
+                io={},
+            )
+        finally:
+            with self._guard:
+                self.active -= 1
+
+
+@pytest.fixture
+def live_server():
+    runner = FakeRunner()
+    srv = create_server("127.0.0.1", 0, runner)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    yield f"http://127.0.0.1:{port}", runner
+    srv.shutdown()
+    srv.server_close()
+
+
+def _req(url: str, body: dict | None = None):
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    headers = {"Content-Type": "application/json"} if data is not None else {}
+    req = Request(url, data=data, headers=headers, method="POST" if data is not None else "GET")
+    try:
+        with urlopen(req, timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+    except HTTPError as exc:
+        return exc.code, json.loads(exc.read().decode("utf-8"))
+
+
+def _sample_payload(**overrides):
+    jpeg = base64.b64encode(b"\xff\xd8fake\xff\xd9").decode("ascii")
+    payload = {
+        "overhead_jpeg_b64": jpeg,
+        "wrist_jpeg_b64": jpeg,
+        "joint_positions_rad": [0.0, -0.2, 0.3, 0.4, 0.0, 0.1],
+        "task": "pick the red ball and put it in the box",
+        "k": 15,
+        "seed": 7,
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_status_and_infer_happy_path(live_server):
+    base_url, runner = live_server
+    code, status = _req(f"{base_url}/api/status")
+    assert code == 200
+    assert status["ok"] is True
+    assert status["model"] == "smolvla-w8a16"
+    assert status["core_provider"] == "QNNExecutionProvider"
+    assert status["chunks_served"] == 0
+
+    code, reply = _req(f"{base_url}/api/infer", _sample_payload())
+    assert code == 200
+    assert reply["ok"] is True
+    assert len(reply["actions_rad"]) == 15
+    assert len(reply["actions_rad"][0]) == 6
+    assert reply["timings_ms"]["total"] == 406.0
+    assert reply["chunks_served"] == 1
+    assert runner.calls[0]["task"] == "pick the red ball and put it in the box"
+    assert runner.calls[0]["noise"].shape == (1, 50, 32)
+
+    code, status2 = _req(f"{base_url}/api/status")
+    assert code == 200 and status2["chunks_served"] == 1
+    assert status2["last_task"] == "pick the red ball and put it in the box"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"overhead_jpeg_b64": ""},
+        {"wrist_jpeg_b64": "!!!not-base64!!!"},
+        {"joint_positions_rad": [0.0] * 5},
+        {"task": "   "},
+        {"k": 0},
+        {"k": 51},
+        {"seed": -1},
+    ],
+)
+def test_infer_rejects_bad_payloads(live_server, bad):
+    base_url, _ = live_server
+    code, reply = _req(f"{base_url}/api/infer", _sample_payload(**bad))
+    assert code == 400 and reply["ok"] is False
+
+
+def test_concurrent_requests_are_serialized():
+    runner = FakeRunner(delay_s=0.1)
+    srv = create_server("127.0.0.1", 0, runner)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        results = []
+
+        def call():
+            results.append(_req(f"http://127.0.0.1:{port}/api/infer", _sample_payload(k=5)))
+
+        threads = [threading.Thread(target=call) for _ in range(3)]
+        for th in threads:
+            th.start()
+        for th in threads:
+            th.join()
+        assert all(code == 200 for code, _ in results)
+        assert runner.max_active == 1
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_usb_tunnel_status_does_not_block_behind_slow_infer():
+    """WinRelay must serve GET /api/status concurrently while POST /api/infer is in flight."""
+    import sys
+
+    from so101_board.usb_tunnel import WinRelay
+
+    runner = FakeRunner(delay_s=0.5)
+    srv = create_server("127.0.0.1", 0, runner)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    relay = WinRelay(sys.executable, port, max_workers=2)
+    try:
+        infer_out: list[tuple[int, bytes]] = []
+        body = json.dumps(_sample_payload(k=4)).encode("utf-8")
+
+        def run_infer():
+            infer_out.append(relay.forward("POST", "/api/infer", body, timeout=5.0))
+
+        th = threading.Thread(target=run_infer)
+        th.start()
+        time.sleep(0.08)  # let POST /api/infer enter the slow server handler
+
+        t0 = time.monotonic()
+        status_code, status_raw = relay.forward("GET", "/api/status", None, timeout=2.0)
+        elapsed = time.monotonic() - t0
+
+        th.join(timeout=5.0)
+        assert status_code == 200
+        assert json.loads(status_raw.decode("utf-8"))["ok"] is True
+        assert elapsed < 0.35, f"GET /api/status blocked behind POST /api/infer ({elapsed:.2f}s)"
+        assert infer_out and infer_out[0][0] == 200
+    finally:
+        relay.close()
+        srv.shutdown()
+        srv.server_close()
