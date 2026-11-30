@@ -585,17 +585,21 @@ class Runner:
             "sim": {
                 "run_id": run.sim_run_id,
                 "target": self.protocol.object,
-                "randomize": self.settings.sim_randomize if self.settings.sim_link == "real" else None,
+                "randomize": (
+                    self.settings.sim_randomize
+                    if getattr(self.sim, "kind", self.settings.sim_link) == "real"
+                    else None
+                ),
                 "identity": run.sim_identity,
             },
             "setup": {
                 "link": None,
                 "browser_on": None,
                 "camera_preview": self.settings.camera_preview,
-                "sim_link": self.settings.sim_link,
-                "board_link": self.settings.board_link,
+                "sim_link": getattr(self.sim, "kind", self.settings.sim_link),
+                "board_link": getattr(self.board, "kind", self.settings.board_link),
                 # Who drove the arm. "reference" = MuJoCo's ground-truth controller, not AI.
-                "driver": self.settings.board_link,
+                "driver": getattr(self.board, "kind", self.settings.board_link),
                 "laptop": self.versions.get("hostname"),
                 "board": None,
             },

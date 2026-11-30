@@ -16,10 +16,12 @@ export function CameraTile({ camera, stale, large = false }: CameraTileProps) {
   const t = useT();
   const lang = useStore((s) => s.lang);
   const cam = useStore((s) => s.cameras[camera.id]);
+  const armSwitchKey = useStore((s) => s.armSwitchKey);
   const now = useStore((s) => s.now);
   const swapLarge = useStore((s) => s.swapLarge);
   const name = t.camera.names[camera.id];
-  const url = camera.url || cameraStreamUrl(camera.id);
+  const baseUrl = camera.url || cameraStreamUrl(camera.id);
+  const url = baseUrl && armSwitchKey > 0 ? `${baseUrl}?v=${armSwitchKey}` : baseUrl;
 
   const ageMs = cam ? Math.max(0, now - cam.lastFrameChangeAt) : null;
   const frozen =

@@ -159,6 +159,32 @@ Runs the real 6-DOF SO-101 MuJoCo simulation (`so101sim/board_server`, `:8000`) 
 
 4. **Open `http://localhost:8001`**, choose **SmolVLA (SO-101) · W8A16**, and press **Send command**.
 
+### Run both arms in one Web UI (SO-101 ↔ Franka Panda over USB-C)
+
+Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBERO `demo_bridge` + X-VLA) from the header toggle at `http://localhost:8001` without editing `.env` or restarting the backend:
+
+1. **VENTUNO Q board (both servers on the board):**
+   Start **X-VLA LIBERO NPU** (`:8766` / `:8080`) in Arduino App Lab (or `arduino-app-cli app start user:xvla-libero-npu`) and start `smolvla_server.py` (`:8767`) via ADB.
+2. **WSL USB-C tunnel (all 3 board ports over USB-C):**
+
+   ```bash
+   cd ~/Robo-Arm-COS40005 && python3 so101_board/usb_tunnel.py --all
+   ```
+
+3. **WSL simulators (side by side):**
+   - SO-101 (`:8000`): `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer`
+   - Franka Panda (`:8002`): `cd ~/Robo-Arm-COS40005 && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1`
+4. **WSL unified web backend (`:8001`):**
+
+   ```bash
+   cd ~/Robo-Arm-COS40005/robo-arm-app-main/backend
+   cp multi-arm.env.example .env
+   echo "SO101_FE_DIST_DIR=/mnt/c/Robo-Arm-COS40005/robo-arm-app-main/dist" >> .env
+   ~/.venvs/robo-be/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
+   ```
+
+5. **Open `http://localhost:8001`** and use the **SO-101 | Franka Panda** toggle in the header whenever no task is running.
+
 ## Start here
 
 | Guide | Purpose |

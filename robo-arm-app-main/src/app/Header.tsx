@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { config } from '../config';
+import { useArms } from '../config/arms';
+import { useLiberoMode } from '../config/protocol';
 import { Icon } from '../components/Icon';
 import { StopButton } from '../components/StopButton';
 import type { DerivedStatus } from '../state/deriveStatus';
@@ -17,6 +19,9 @@ export function Header({ derived }: { derived: DerivedStatus }) {
   const lang = useStore((s) => s.lang);
   const setLang = useStore((s) => s.setLang);
   const sendReady = useStore((s) => s.sendReady);
+  const libero = useLiberoMode();
+  const { active: activeArm, switchable, arms, switching, switchArm } = useArms();
+  const armBusy = switching || derived.task.state === 'running';
 
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -60,8 +65,32 @@ export function Header({ derived }: { derived: DerivedStatus }) {
       </nav>
       <div className="rb-header__project">
         <div className="rb-header__name">{config.projectName}</div>
-        <div className="rb-header__sub">{t.projectSub}</div>
+        <div className="rb-header__sub">{libero ? t.projectSubPanda : t.projectSub}</div>
       </div>
+      {switchable && arms.length > 1 && (
+        <div
+          className="rb-lang rb-arm-switch"
+          role="group"
+          aria-label={t.arms.label}
+          title={armBusy ? t.arms.busyTip : undefined}
+          data-testid="arm-switcher"
+        >
+          {arms.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              aria-pressed={activeArm === opt.id}
+              disabled={armBusy && activeArm !== opt.id}
+              data-arm={opt.id}
+              onClick={() => {
+                if (!armBusy && activeArm !== opt.id) void switchArm(opt.id);
+              }}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="rb-lang" role="group" aria-label={t.lang.label}>
         {LANGS.map((l) => (
           <button

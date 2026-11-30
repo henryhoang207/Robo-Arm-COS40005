@@ -39,6 +39,14 @@ class CameraProxy:
     def enabled(self) -> bool:
         return self.settings.camera_preview
 
+    def set_sim(self, sim: SimPort) -> None:
+        """Rebind the camera proxy to another simulator and drop stale frames from the old arm."""
+        self.sim = sim
+        self.latest.clear()
+        self.frame_ts.clear()
+        for q in self._stamps.values():
+            q.clear()
+
     def start(self) -> None:
         if not self.enabled:
             return

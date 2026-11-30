@@ -2,6 +2,11 @@ export const vi = {
   appTitle: 'SO-101 Monitor',
   skipToMain: 'Bỏ qua tới nội dung chính',
   projectSub: 'Tay robot SO-101 · gắp vật bỏ vào hộp',
+  projectSubPanda: 'Tay robot Franka Panda · LIBERO Goal',
+  arms: {
+    label: 'Tay robot',
+    busyTip: 'Hãy dừng lượt chạy hiện tại trước khi đổi tay robot.',
+  },
   lang: { label: 'Ngôn ngữ', vi: 'VI', en: 'EN' },
 
   stop: {

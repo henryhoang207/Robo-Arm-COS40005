@@ -4,6 +4,11 @@ export const en: Strings = {
   appTitle: 'SO-101 Monitor',
   skipToMain: 'Skip to main content',
   projectSub: 'SO-101 arm · pick an object, put it in the box',
+  projectSubPanda: 'Franka Panda arm · LIBERO Goal',
+  arms: {
+    label: 'Robot arm',
+    busyTip: 'Stop the active task before switching arms.',
+  },
   lang: { label: 'Language', vi: 'VI', en: 'EN' },
 
   stop: {

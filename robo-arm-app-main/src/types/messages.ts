@@ -157,6 +157,15 @@ export interface ConnectionMsg {
   attempt?: number;
 }
 
+export type ArmId = 'so101' | 'panda';
+
+/** Broadcast by the backend when the active arm switches in multi-arm mode. */
+export interface ArmChangedMsg {
+  type: 'arm_changed';
+  ts: number;
+  arm: ArmId;
+}
+
 export type IncomingMessage =
   | TelemetryMsg
   | ArmStateMsg
@@ -168,7 +177,8 @@ export type IncomingMessage =
   | StopAckMsg
   | CameraMetaMsg
   | PipelineMsg
-  | ConnectionMsg;
+  | ConnectionMsg
+  | ArmChangedMsg;
 
 export type OutgoingMessage =
   | {

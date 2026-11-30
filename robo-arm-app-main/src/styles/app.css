@@ -77,6 +77,16 @@ main:focus {
   min-width: 0;
 }
 
+.rb-arm-switch button {
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+
+.rb-arm-switch button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Banners and hint sit under the sticky top */
 .app-banners {
   display: grid;

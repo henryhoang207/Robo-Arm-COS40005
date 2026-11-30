@@ -3,6 +3,7 @@
 // mock and for when that request fails. From the AI team's comparison_matrix.csv and
 // campaign_20261101_v1_status.json (Robo-Arm-COS40005, 01-02/11). PROVISIONAL until Duc confirms.
 import { useEffect, useState } from 'react';
+import { useStore } from '../state/store';
 import { apiBase } from '../transport';
 
 export interface ProfileDef {
@@ -130,6 +131,7 @@ export function fromRow(row: ProfileRow): ProfileDef | null {
 
 /** Profiles from the BE when the page talks to it; the fallback otherwise or on error. */
 export function useProfiles(): ProfileDef[] {
+  const armSwitchKey = useStore((s) => s.armSwitchKey);
   const [profiles, setProfiles] = useState<ProfileDef[]>(PROFILES_FALLBACK);
   useEffect(() => {
     const base = apiBase();
@@ -146,6 +148,6 @@ export function useProfiles(): ProfileDef[] {
         /* keep the fallback */
       });
     return () => ctrl.abort();
-  }, []);
+  }, [armSwitchKey]);
   return profiles;
 }

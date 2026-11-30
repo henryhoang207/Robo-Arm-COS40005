@@ -66,11 +66,11 @@ export function MonitoringPage({ derived, noUrdf }: { derived: DerivedStatus; no
         {bigCamera ? (
           <CameraTile camera={bigCamera} stale={derived.stale} large />
         ) : (
-          <RobotViewer3D arm={arm} forcePlaceholder={noUrdf} />
+          <RobotViewer3D key={arm} arm={arm} forcePlaceholder={noUrdf} />
         )}
       </div>
       <div className="rb-cams rb-tablet-cams">
-        {bigCamera && <RobotViewer3D arm={arm} compact forcePlaceholder={noUrdf} />}
+        {bigCamera && <RobotViewer3D key={arm} arm={arm} compact forcePlaceholder={noUrdf} />}
         {config.cameras
           .filter((c) => c.id !== bigCamera?.id)
           .map((c) => (
@@ -91,10 +91,10 @@ export function MonitoringPage({ derived, noUrdf }: { derived: DerivedStatus; no
           {bigCamera ? (
             <CameraTile camera={bigCamera} stale={derived.stale} large />
           ) : (
-            <RobotViewer3D arm={arm} forcePlaceholder={noUrdf} />
+            <RobotViewer3D key={arm} arm={arm} forcePlaceholder={noUrdf} />
           )}
           <div className="rb-cams">
-            {bigCamera && <RobotViewer3D arm={arm} compact forcePlaceholder={noUrdf} />}
+            {bigCamera && <RobotViewer3D key={arm} arm={arm} compact forcePlaceholder={noUrdf} />}
             {config.cameras
               .filter((c) => c.id !== bigCamera?.id)
               .map((c) => (

@@ -16,6 +16,7 @@ from fastapi import APIRouter, Body, HTTPException, Query, WebSocket
 from fastapi.responses import JSONResponse, Response, StreamingResponse
 
 from . import pipeline
+from .arm_manager import ArmBusyError, ArmManager
 from .camera import BOUNDARY, CameraProxy
 from .export import export_run
 from .live import Hub
@@ -36,6 +37,7 @@ class Core:
     hub: Hub
     runner: Runner
     camera: CameraProxy
+    arms: ArmManager
 
 
 def _run_view(row: dict[str, Any]) -> dict[str, Any]:
@@ -71,6 +73,7 @@ def build_router(core: Core) -> APIRouter:
             "status": "ok" if ok else "degraded",
             "db": storage.ready,
             "mode": s.mode,
+            "arm": core.arms.active_id,
             "board": {
                 "connected": st.board_connected,
                 "last_board_heartbeat_age_s": (
@@ -79,7 +82,7 @@ def build_router(core: Core) -> APIRouter:
             },
             "sim": {
                 "ok": st.sim_ok is True,
-                "link": s.sim_link,
+                "link": core.arms.active.sim_link,
                 "status": sim.status if sim and st.sim_ok else None,
                 "hold": sim.hold if sim and st.sim_ok else None,
                 "sim_time": sim.sim_time if sim and st.sim_ok else None,
@@ -105,7 +108,7 @@ def build_router(core: Core) -> APIRouter:
     async def profiles() -> dict[str, Any]:
         await storage.flush()
         # Blocked profiles stay visible, with the reason (F5, N6).
-        rows = await storage.list_profiles()
+        rows = [row for row in await storage.list_profiles() if row["profile_id"] in runner.profiles]
         for row in rows:
             p = runner.profiles.get(row["profile_id"])
             row["dev_only"] = bool(p and p.dev_only)
@@ -113,6 +116,25 @@ def build_router(core: Core) -> APIRouter:
                         "server_policy_p50_s", "server_policy_p95_s", "note"):  # fmt: skip
                 row[key] = getattr(p, key, None) if p else None
         return {"profiles": rows}
+
+    @r.get("/api/v1/arms")
+    async def get_arms() -> dict[str, Any]:
+        """Configured robot arms and which one is currently active."""
+        return core.arms.info()
+
+    @r.post("/api/v1/arm")
+    async def set_arm(body: dict[str, Any] = Body(...)) -> dict[str, Any]:
+        """Switch the active robot arm in multi-arm mode (blocked while a run is active)."""
+        arm_id = body.get("arm")
+        if not isinstance(arm_id, str):
+            raise HTTPException(422, "arm must be a string ('so101' or 'panda')")
+        try:
+            await core.arms.switch(arm_id)
+        except KeyError as exc:
+            raise HTTPException(404, f"unknown arm {arm_id!r}") from exc
+        except ArmBusyError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        return {**core.arms.info(), "protocol": await protocol(), "profiles": (await profiles())["profiles"]}
 
     @r.get("/api/v1/protocol")
     async def protocol() -> dict[str, Any]:
