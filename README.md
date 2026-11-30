@@ -126,15 +126,20 @@ Runs the real 6-DOF SO-101 MuJoCo simulation (`so101sim/board_server`, `:8000`) 
 
 > **Scope:** `smolvla_so101` was trained on real-robot footage (Project-IRA desk-cleanup dataset), not on the 4-ball MuJoCo scene. This mode verifies the live end-to-end web → VENTUNO Q NPU → SO-101 MuJoCo pipeline and STOP/Ready controls; reliable grasping in MuJoCo requires sim-trained weights (Milestone B).
 
-1. **VENTUNO Q board (USB-C ADB forward, default):**
-   Ensure `smolvla_prefix/` and `smolvla_w8a16/` are in `/home/arduino/smolvla_so101_models/` and `so101_board/` scripts in `/home/arduino/smolvla_so101/`, then forward port `8767` and start the persistent server:
+1. **VENTUNO Q board (USB-C, default):**
+   Ensure `smolvla_prefix/` and `smolvla_w8a16/` are in `/home/arduino/smolvla_so101_models/` and `so101_board/` scripts in `/home/arduino/smolvla_so101/`, then start the persistent server on the board:
 
    ```powershell
-   adb forward tcp:8767 tcp:8767
    adb shell "/home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767"
    ```
 
-   Check readiness from Windows/WSL: `curl http://127.0.0.1:8767/api/status` (shows `"core_provider": "QNNExecutionProvider"`). To use LAN instead of USB-C, skip `adb forward` and set `SO101_BOARD_URL=http://<board IP>:8767` in `.env`.
+   In a WSL terminal, expose the board over USB-C on WSL `127.0.0.1:8767` (works under WSL2 NAT with zero firewall rules):
+
+   ```bash
+   cd ~/Robo-Arm-COS40005 && python3 so101_board/usb_tunnel.py --port 8767
+   ```
+
+   Check readiness from WSL: `curl http://127.0.0.1:8767/api/status` (shows `"core_provider": "QNNExecutionProvider"`). To use LAN instead of USB-C, skip `usb_tunnel.py` and set `SO101_BOARD_URL=http://<board IP>:8767` in `.env`.
 
 2. **WSL terminal 1: SO-101 MuJoCo (`board_server`, `:8000`):**
 

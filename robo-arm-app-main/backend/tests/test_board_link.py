@@ -334,3 +334,45 @@ def test_stop_cancels_board_loop_with_zero_post_stop_chunks(make_board_be):
     time.sleep(0.4)
     assert len(sim_fake.chunks_received) == chunks_at_stop
     ws.close()
+
+
+def test_slow_inference_exceeding_health_cache_does_not_drop_board(make_board_be, monkeypatch):
+    """Regression: a chunk slower than HEALTH_CACHE_S must not trigger board_lost."""
+    import app.board_link as bl
+
+    monkeypatch.setattr(bl, "HEALTH_CACHE_S", 0.05)
+
+    class BlockingStatusBoard(FakeSmolBoard):
+        def __init__(self) -> None:
+            super().__init__(reachable=True, infer_delay_s=0.35)
+            self.in_infer = False
+            self.status_calls_during_infer = 0
+
+        async def ahandle(self, request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/api/status" and self.in_infer:
+                self.status_calls_during_infer += 1
+                raise httpx.ReadTimeout("simulated status probe timeout", request=request)
+            if request.url.path == "/api/infer":
+                self.in_infer = True
+                try:
+                    return await super().ahandle(request)
+                finally:
+                    self.in_infer = False
+            return await super().ahandle(request)
+
+    board_fake = BlockingStatusBoard()
+    be, sim_fake, _ = make_board_be(
+        FakeBoardServerSim(finish_after_chunks=1),
+        board_fake,
+        board_timeout_ms=100,
+    )
+    ws = be.ws()
+    ws.status(lambda m: m["link"]["usb"] == "plugged")
+    ws.send({**CMD, "id": "c1"})
+    assert ws.reply("c1")["type"] == "ack"
+    ws.task("running")
+    done = ws.task("done", timeout=8)
+    assert done["task"]["outcome"] == "success"
+    assert len(sim_fake.chunks_received) == 1
+    assert board_fake.status_calls_during_infer == 0
+    ws.close()

@@ -133,6 +133,7 @@ class BoardLink:
         self._health_task: asyncio.Task[bool] | None = None
         self._reachable: bool | None = None
         self._checked_at: float = 0.0
+        self._inferring: bool = False
         self.on_timing: Callable[[dict[str, float]], None] | None = None
 
     async def aclose(self) -> None:
@@ -173,6 +174,11 @@ class BoardLink:
         now = time.monotonic()
         if self._reachable is None:
             return await self.check_now()
+        if self._inferring and self._reachable:
+            # An active /api/infer request is already in flight and will detect any transport
+            # failure directly; skip redundant background /api/status probes that could time out
+            # behind long NPU/CPU inference chunks.
+            return True
         if now - self._checked_at >= HEALTH_CACHE_S and (
             self._health_task is None or self._health_task.done()
         ):
@@ -259,6 +265,7 @@ class BoardLink:
                     "k": self.settings.board_chunk_k,
                     "seed": int(seed) + chunk_idx,
                 }
+                self._inferring = True
                 try:
                     resp = await self._http.post("/api/infer", json=payload)
                 except httpx.HTTPError as exc:
@@ -266,6 +273,8 @@ class BoardLink:
                     self._reachable = False
                     self._checked_at = time.monotonic()
                     return
+                finally:
+                    self._inferring = False
                 if resp.status_code != 200:
                     log.warning(
                         "run %s: board /api/infer returned HTTP %s: %s",
@@ -276,6 +285,8 @@ class BoardLink:
                     self._reachable = False
                     self._checked_at = time.monotonic()
                     return
+                self._reachable = True
+                self._checked_at = time.monotonic()
                 data = resp.json()
                 actions = data.get("actions_rad")
                 if not isinstance(actions, list) or not actions:
