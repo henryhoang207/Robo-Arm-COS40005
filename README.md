@@ -9,23 +9,23 @@ Repository structure: **SCAF GitHub Repository Template v1.1**, adapted for this
 ## Current project direction
 
 - **Duration:** eight months across two semesters; actual teaching dates remain to be agreed.
-- **Semester 1:** obtain a suitable trained model, convert/run it on the board, and exchange observations/actions with a simulator on a computer. Build the mobile app in parallel, starting with mock responses.
-- **Semester 2:** integrate and evaluate the physical SO-101 and app when the arm is available.
-- **Team boundary:** AI owns the model and vision; IoT owns embedded control; SoftDev owns the mobile interface and app-side AI/IoT integration.
-- **Open decisions:** checkpoint, simulator, task, shared interface, target mobile device/OS, transport and acceptance thresholds.
+- **Semester 1 (demonstrated in simulation + VENTUNO Q NPU):** both **X-VLA (LIBERO, W8A16)** on Franka Panda and **SmolVLA (SO-101, W8A16)** run end-to-end on the VENTUNO Q Hexagon HTP v75 NPU, connected over USB-C (or LAN) to their MuJoCo/LIBERO simulators and controlled from a single unified web console (`http://localhost:8001`) with live **SO-101 ↔ Franka Panda** arm switching and real-time 3D viewers.
+- **Semester 2:** integrate and evaluate the physical SO-101 arm and sim-trained SO-101 manipulation weights (Milestone B) when the arm is available.
+- **Team boundary:** AI owns the model and vision; IoT owns embedded control; SoftDev owns the web/mobile interface and app-side AI/IoT integration.
+- **Remaining open items:** physical SO-101 embodiment calibration, sim-trained SO-101 grasping checkpoint for `so101sim`, and formal multi-trial acceptance scoring.
 
-These are planned outcomes, not claims that deployment or physical task success has been demonstrated.
+Simulation and board NPU demonstrations do not establish physical-arm task success.
 
 ## Run the X-VLA web demo
 
-The demo is a web page where you type a request, such as "put the bowl on the stove", and watch a simulated robot arm do it. The model is X-VLA (LIBERO, W8A16), and it runs on the VENTUNO Q board's NPU. The LIBERO simulation runs on the laptop. The page shows both cameras, the Franka Panda's joints, the board's timing and whether the request succeeded.
+The demo is a web page where you type a request, such as "put the bowl on the stove", and watch a simulated robot arm do it. The model is X-VLA (LIBERO, W8A16), and it runs on the VENTUNO Q board's NPU. The LIBERO simulation runs on the laptop. The page shows both cameras, a real-time 3D Franka Panda viewer with the live planned end-effector trajectory, the 7-joint table, the board's timing, and whether the request succeeded.
 
 ```text
-Browser ──▶ Web backend (robo-arm-app-main, :8001) ──▶ Demo bridge (demo_bridge, :8002) ──▶ VENTUNO Q board (:8766)
-            LIBERO mode                                  runs the LIBERO simulation          X-VLA on the NPU
+Browser ──▶ Web backend (robo-arm-app-main, :8001) ──▶ Demo bridge (demo_bridge, :8002) ──▶ VENTUNO Q board (:8766 / :8080)
+            LIBERO or multi-arm mode                     runs the LIBERO simulation          X-VLA on the NPU (LAN or USB-C)
 ```
 
-Details: [`demo_bridge/README.md`](demo_bridge/README.md) (bridge API, what to expect) and the "X-VLA LIBERO" section of [`robo-arm-app-main/backend/README.md`](robo-arm-app-main/backend/README.md).
+Details: [`demo_bridge/README.md`](demo_bridge/README.md) (bridge API, what to expect), [`so101_board/README.md`](so101_board/README.md) (all-NPU SmolVLA server & pure USB-C tunnel), and [`robo-arm-app-main/backend/README.md`](robo-arm-app-main/backend/README.md) (all backend modes including unified multi-arm).
 
 ### One-time setup (demo laptop: Windows with WSL2 Ubuntu)
 
@@ -189,15 +189,17 @@ Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBE
 
 | Guide | Purpose |
 | --- | --- |
-| [Run the X-VLA web demo](#run-the-x-vla-web-demo) | Step-by-step demo runbook: board, bridge, web backend, page |
-| [Folder guide](FOLDER_GUIDE.md) | Where each kind of work belongs |
-| [Google Drive index](GOOGLE_DRIVE_INDEX.md) | Formal plans, reports and official logs |
-| [Contributing](CONTRIBUTING.md) | Issues, branches, pull requests and review |
+| [Run both arms in one Web UI](#run-both-arms-in-one-web-ui-so-101--franka-panda-over-usb-c) | Unified live **SO-101 ↔ Franka Panda** demo over pure USB-C |
+| [Run the X-VLA web demo](#run-the-x-vla-web-demo) | Franka Panda LIBERO + X-VLA NPU demo runbook |
+| [Run the SO-101 SmolVLA board demo](#run-the-so-101-smolvla-board-demo-milestone-a-pipeline) | SO-101 MuJoCo + All-NPU SmolVLA demo runbook |
+| [SO-101 board server & USB-C tunnel](so101_board/README.md) | VENTUNO Q all-NPU SmolVLA server, QNN HTP prefix compiler, and multi-port USB-C tunnel |
+| [SmolVLA Prefix HTP benchmark report](docs/technical/benchmarks/SmolVLA_Prefix_VentunoQ_HTP_Report.md) | All-NPU Stage 1 prefix compilation, parity, and latency benchmarks (`~0.37 s` NPU / `~0.50 s` E2E) |
+| [Web console & FastAPI backend](robo-arm-app-main/README.md) | React/Three.js UI (SO-101 & Panda 3D viewers, arm switcher) and [backend modes](robo-arm-app-main/backend/README.md) |
+| [LIBERO demo bridge](demo_bridge/README.md) | Bridge API, goal scoring, and 14-prompt recording |
 | [Evidence policy](EVIDENCE_POLICY.md) | How to record and link evidence |
-| [GitHub setup checklist](GITHUB_SETUP_CHECKLIST.md) | Repository settings to configure |
-| [Handover](handover/README.md) | Setup, deployment, issues and future work |
+| [Handover](handover/README.md) | Verified setup, deployment, known issues and future work |
 | [Project plans and Jira records](docs/project-management/README.md) | Uploaded plans, schedules, templates and backlog exports |
-| [Technical records](docs/technical/README.md) | Requirements, decisions, assumptions and condensed reports |
+| [Technical records](docs/technical/README.md) | Requirements, decisions, benchmarks, assumptions and condensed reports |
 | [Experiments](research/experiments/README.md) and [results](research/results/README.md) | Runnable research and recorded measurements |
 | [Literature](research/literature/README.md) | References and earlier source notes |
 
@@ -206,17 +208,16 @@ Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBE
 ```text
 Robo-Arm_sedoitensau/
 ├── README.md
-├── FOLDER_GUIDE.md
-├── GOOGLE_DRIVE_INDEX.md
-├── CONTRIBUTING.md
 ├── EVIDENCE_POLICY.md
-├── GITHUB_SETUP_CHECKLIST.md
-├── CLAUDE.md
 ├── .gitignore
 ├── .github/
 │   ├── ISSUE_TEMPLATE/
 │   ├── pull_request_template.md
 │   └── workflows/
+├── robo-arm-app-main/    # unified React/Three.js web console + FastAPI backend (:8001)
+├── so101_board/          # VENTUNO Q all-NPU SmolVLA server (:8767), HTP compiler & USB-C tunnel
+├── so101sim/             # SO-101 MuJoCo simulator & board_server (:8000)
+├── demo_bridge/          # Franka Panda LIBERO simulator bridge (:8002) -> X-VLA NPU (:8766/:8080)
 ├── src/
 ├── tests/
 ├── research/
@@ -226,6 +227,7 @@ Robo-Arm_sedoitensau/
 │   └── results/
 ├── docs/
 │   ├── technical/
+│   │   ├── benchmarks/
 │   │   ├── decisions/
 │   │   ├── reports/
 │   │   ├── requirements/
@@ -251,22 +253,24 @@ Folder READMEs link to the current records and retain templates for future work.
 
 | Folder | Use |
 | --- | --- |
-| [src](src/README.md) and [tests](tests/README.md) | Implementation, testing and validation code |
+| [robo-arm-app-main](robo-arm-app-main/README.md) | Unified web console (SO-101 + Franka Panda 3D viewers, arm switcher) and [FastAPI backend](robo-arm-app-main/backend/README.md) |
+| [so101_board](so101_board/README.md) | VENTUNO Q all-NPU SmolVLA HTTP server, Stage 1 HTP compiler tools, and pure USB-C multi-port tunnel |
+| [so101sim](so101sim/README_VI.md) | SO-101 MuJoCo 4-ball pick-and-place simulator and schema-v2 HTTP `board_server` |
+| [demo_bridge](demo_bridge/README.md) | LIBERO Franka Panda simulation bridge, prompt goal parser, and X-VLA NPU TCP client |
+| [src](src/README.md) and [tests](tests/README.md) | Shared implementation scaffolding and standalone smoke-test scenes |
 | [research](research/methodology/README.md) | Literature, methods, experiments, notebooks and results |
-| [docs/technical](docs/technical/README.md) | Requirements, architecture, interfaces and technical decisions |
+| [docs/technical](docs/technical/README.md) | Requirements, architecture, benchmarks, interfaces and technical decisions |
 | [docs/project-management](docs/project-management/README.md) | Working plans, decisions, risks and actions |
 | [evidence](EVIDENCE_POLICY.md) | Product, research, process and individual evidence indexes |
 | [data](data/README.md) | Data and model descriptions, versions and external storage links |
-| [handover](handover/README.md) | Setup, deployment, known issues and future work |
+| [handover](handover/README.md) | Verified setup, deployment, known issues and future work |
 
 ## Using the template
 
-1. Add the missing document links and owners in [the Google Drive index](GOOGLE_DRIVE_INDEX.md).
-2. Follow [the GitHub setup checklist](GITHUB_SETUP_CHECKLIST.md) to agree access, review rules and repository settings.
-3. Start work with a [task](.github/ISSUE_TEMPLATE/task.yml), [bug report](.github/ISSUE_TEMPLATE/bug_report.yml) or [research experiment](.github/ISSUE_TEMPLATE/research_experiment.yml). Link the assigned Jira issue when available.
-4. Add code, tests or research records in the appropriate folder and link the resulting evidence from its evidence index.
-5. Submit changes using [the pull request template](.github/pull_request_template.md), recording the checks actually performed and any AI assistance.
-6. Update the handover guides with verified instructions as the project becomes runnable.
+1. Start work with a [task](.github/ISSUE_TEMPLATE/task.yml), [bug report](.github/ISSUE_TEMPLATE/bug_report.yml) or [research experiment](.github/ISSUE_TEMPLATE/research_experiment.yml). Link the assigned Jira issue when available.
+2. Add code, tests or research records in the appropriate folder and link the resulting evidence from its evidence index.
+3. Submit changes using [the pull request template](.github/pull_request_template.md), recording the checks actually performed and any AI assistance.
+4. Update the handover guides with verified instructions as the project becomes runnable.
 
 Starter entries marked TBD need team input or measured results. Replace them when the supporting information is available.
 

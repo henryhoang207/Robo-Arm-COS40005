@@ -74,7 +74,9 @@ IP của WSL đổi sau mỗi lần khởi động lại máy. Khi đó chạy l
 - [ ] Gửi lần nữa, bấm **STOP** giữa chừng: nút hiện "Đã dừng"; bấm **Sẵn sàng** thì robot về "Sẵn sàng".
 - [ ] iPad mở được `http://<IP>:8001`.
 
-## Chưa làm được trên máy này
+## AI thật trên VENTUNO Q và các giới hạn còn lại
 
-- **AI trên board lái tay robot:** ở board mode, MuJoCo trả 403 cho mọi lệnh của BE, nên BE không gửi được STOP/RESET. Chờ IoT mở một đường điều khiển cho BE (Chung, câu 1).
+- **Đã hoạt động với AI thật trên VENTUNO Q (USB-C hoặc LAN):** dùng `backend/so101-board.env.example` (SO-101 với **SmolVLA W8A16 All-NPU**, ~0,50 s/chunk) hoặc `backend/multi-arm.env.example` (chuyển trực tiếp giữa **SO-101** và **Franka Panda LIBERO X-VLA** trên cùng trang `:8001`). Cả hai giữ `so101sim/board_server/app.py --mode local` để BE vẫn gửi được `RESET` / `STOP` / `RESUME` và đẩy action chunk từ bo qua `app/board_link.py`. Xem chi tiết tại [`README.md`](../../README.md) và [`backend/README.md`](../backend/README.md).
+- **`so101sim --mode board`:** ở mode này MuJoCo vẫn trả HTTP 403 cho lệnh từ BE; do đó đường tích hợp AI hiện chạy qua `--mode local` + `SO101_BOARD_LINK=real`.
 - **Cảnh bóng vào bát** (quyết định 0009): chưa có API.
+- **Trọng số SO-101 cho mô phỏng (Milestone B):** `smolvla_so101` hiện dùng trọng số huấn luyện từ dữ liệu robot thật Project-IRA nên cần checkpoint huấn luyện trên mô phỏng để gắp bóng ổn định trong `so101sim`.
