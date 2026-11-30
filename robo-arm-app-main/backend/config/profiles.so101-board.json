@@ -1,0 +1,23 @@
+{
+  "_note": "SO-101 SmolVLA W8A16 board pipeline profile (Milestone A). Stage 1 prefix_fp16 runs on the VENTUNO Q ARM CPU and Stage 2 denoise_core_w8a16 runs on the Hexagon HTP v75 NPU via so101_board/smolvla_server.py.",
+  "profiles": [
+    {
+      "profile_id": "smolvla-w8a16",
+      "ai_id": "smolvla/w8a16",
+      "model": "SmolVLA (SO-101)",
+      "precision": "W8A16",
+      "runtime": "onnxruntime-qnn (HTP v75)",
+      "runtime_version": "onnxruntime 1.23.0",
+      "checkpoint_id": "smolvla_so101/selected_100000",
+      "artifact_hash": null,
+      "status": "not_attempted",
+      "blocked_reason": null,
+      "validation": "server-validated",
+      "board_verified": true,
+      "package_mb": 684,
+      "server_policy_p50_s": null,
+      "server_policy_p95_s": null,
+      "note": "SmolVLA SO-101 W8A16 running live on VENTUNO Q (prefix CPU + denoise core Hexagon NPU). Trained on real Project-IRA robot footage: Milestone A proves the end-to-end web -> board -> SO-101 MuJoCo pipeline."
+    }
+  ]
+}

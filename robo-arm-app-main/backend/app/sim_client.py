@@ -77,6 +77,25 @@ class SimClient:
     async def get_evaluation(self) -> Evaluation | None:
         return parse_evaluation(await self._get_json("/api/evaluation"))
 
+    async def get_observation(self) -> dict[str, Any] | None:
+        """Synchronized camera pair + 6 joint positions from `/api/observation`.
+        Returns None on 503 while the first paired frame is not ready yet."""
+        try:
+            resp = await self._http.get("/api/observation")
+        except httpx.HTTPError as exc:
+            raise SimError(f"MuJoCo unreachable on /api/observation: {exc.__class__.__name__}") from exc
+        if resp.status_code == 503:
+            return None
+        if resp.status_code != 200:
+            raise SimError(f"GET /api/observation returned HTTP {resp.status_code}")
+        try:
+            data = resp.json()
+        except ValueError as exc:
+            raise SimBadPayload("GET /api/observation: not JSON", resp.text[:200]) from exc
+        if not isinstance(data, dict):
+            raise SimBadPayload("GET /api/observation: expected object", data)
+        return data
+
     async def identity(self) -> dict[str, Any]:
         """Hashes of the model, settings, pose and STL files. Fixed while MuJoCo runs."""
         if self._identity is None:
@@ -167,3 +186,25 @@ class SimClient:
     async def start_reference(self) -> dict[str, Any]:
         """Local mode only: queue the ground-truth reference pick (not AI)."""
         return await self._command("/api/reference")
+
+    async def send_action_chunk(
+        self,
+        sequence_id: int,
+        points: list[dict[str, Any]],
+        timeout: float,
+        *,
+        valid_for_s: float = 2.0,
+        allow_gripper_contact: bool = True,
+    ) -> dict[str, Any]:
+        """Queue one validated ACTION_CHUNK on `so101sim/board_server` (local mode)."""
+        return await self._command(
+            "/api/action",
+            {
+                "type": "ACTION_CHUNK",
+                "sequence_id": sequence_id,
+                "points": points,
+                "timeout": timeout,
+                "valid_for_s": valid_for_s,
+                "allow_gripper_contact": allow_gripper_contact,
+            },
+        )

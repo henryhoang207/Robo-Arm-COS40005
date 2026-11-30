@@ -120,6 +120,40 @@ Which requests to use (recorded 26 Nov 2026, one try each; [`demo_bridge/recordi
 
 To stop: Ctrl+C in both WSL terminals. The board app can stay running.
 
+### Run the SO-101 SmolVLA board demo (Milestone A pipeline)
+
+Runs the real 6-DOF SO-101 MuJoCo simulation (`so101sim/board_server`, `:8000`) driven live by **SmolVLA SO-101 W8A16** on the VENTUNO Q board (`so101_board/smolvla_server.py`, `:8767`) through the same web console (`:8001`, showing the SO-101 3D URDF, Command ghost, 6-joint table, and both cameras).
+
+> **Scope:** `smolvla_so101` was trained on real-robot footage (Project-IRA desk-cleanup dataset), not on the 4-ball MuJoCo scene. This mode verifies the live end-to-end web → VENTUNO Q NPU → SO-101 MuJoCo pipeline and STOP/Ready controls; reliable grasping in MuJoCo requires sim-trained weights (Milestone B).
+
+1. **VENTUNO Q board (USB-C ADB forward, default):**
+   Ensure `smolvla_prefix/` and `smolvla_w8a16/` are in `/home/arduino/smolvla_so101_models/` and `so101_board/` scripts in `/home/arduino/smolvla_so101/`, then forward port `8767` and start the persistent server:
+
+   ```powershell
+   adb forward tcp:8767 tcp:8767
+   adb shell "/home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767"
+   ```
+
+   Check readiness from Windows/WSL: `curl http://127.0.0.1:8767/api/status` (shows `"core_provider": "QNNExecutionProvider"`). To use LAN instead of USB-C, skip `adb forward` and set `SO101_BOARD_URL=http://<board IP>:8767` in `.env`.
+
+2. **WSL terminal 1: SO-101 MuJoCo (`board_server`, `:8000`):**
+
+   ```bash
+   cd ~/Robo-Arm-COS40005/so101sim/board_server
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer
+   ```
+
+3. **WSL terminal 2: web backend (`:8001`):**
+
+   ```bash
+   cd ~/Robo-Arm-COS40005/robo-arm-app-main/backend
+   cp so101-board.env.example .env
+   echo "SO101_FE_DIST_DIR=/mnt/c/Robo-Arm-COS40005/robo-arm-app-main/dist" >> .env
+   ~/.venvs/robo-be/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
+   ```
+
+4. **Open `http://localhost:8001`**, choose **SmolVLA (SO-101) · W8A16**, and press **Send command**.
+
 ## Start here
 
 | Guide | Purpose |

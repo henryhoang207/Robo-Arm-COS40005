@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     #               LIBERO and calls X-VLA on the board itself (app/libero_link.py).
     board_link: Literal["mock", "reference", "real", "libero"] = "mock"
     board_timeout_ms: int = 2000
+    # Persistent SmolVLA HTTP server on VENTUNO Q (SO101_BOARD_LINK=real).
+    # Default uses USB-C ADB port forward (`adb forward tcp:8767 tcp:8767`);
+    # set to http://<board IP>:8767 to run over LAN instead.
+    board_url: str = "http://127.0.0.1:8767"
+    board_infer_timeout_s: float = 30.0
+    board_chunk_k: int = 25
 
     data_dir: Path = Path("./data")
     profiles_file: Path = BACKEND_DIR / "config" / "profiles.json"

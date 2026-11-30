@@ -97,7 +97,7 @@ def build_ports(settings: Settings) -> tuple[SimPort, BoardPort]:
     else:
         from .board_link import BoardLink
 
-        board = BoardLink(settings)
+        board = BoardLink(settings, sim)
     return sim, board
 
 
@@ -142,6 +142,9 @@ def create_app(
             close = getattr(sim, "aclose", None)
             if close is not None:
                 await close()
+            close_board = getattr(board, "aclose", None)
+            if close_board is not None:
+                await close_board()
 
     app = FastAPI(title="SO-101 Backend", version="2.0", lifespan=lifespan)
     app.state.core = core
