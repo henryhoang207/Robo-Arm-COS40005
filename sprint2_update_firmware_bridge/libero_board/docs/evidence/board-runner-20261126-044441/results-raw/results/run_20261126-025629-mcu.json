@@ -1,0 +1,113 @@
+{
+ "policy": "xvla-npu-w8a16",
+ "path": "mcu",
+ "started": "2026-11-26 02:56:45",
+ "engine_init_ms": {
+  "vision": 770.9814939998978,
+  "bart": 248.44167700030084,
+  "core": 473.38607700021385
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 1,
+   "points": 30,
+   "obs_ms": 30,
+   "infer_ms": 356,
+   "send_ms": 118,
+   "exec_ms": 2233,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": -1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 112.82,
+   "npu": {
+    "pre_ms": 22.98,
+    "vision_2v_ms": 84.08,
+    "bart_ms": 6.53,
+    "proj_ms": 19.51,
+    "core10_ms": 222.19,
+    "total_ms": 355.29
+   }
+  },
+  {
+   "cycle": 1,
+   "sequence_id": 1,
+   "obs_id": 31,
+   "points": 30,
+   "obs_ms": 53,
+   "infer_ms": 508,
+   "send_ms": 109,
+   "exec_ms": 2539,
+   "status": "RUNNING",
+   "step": 60,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 102.78,
+   "npu": {
+    "pre_ms": 66.58,
+    "vision_2v_ms": 84.59,
+    "bart_ms": 7.16,
+    "proj_ms": 77.01,
+    "core10_ms": 272.38,
+    "total_ms": 507.71
+   }
+  },
+  {
+   "cycle": 2,
+   "sequence_id": 2,
+   "obs_id": 61,
+   "points": 30,
+   "obs_ms": 36,
+   "infer_ms": 332,
+   "send_ms": 102,
+   "exec_ms": 1250,
+   "status": "SUCCESS",
+   "step": 75,
+   "gripper_cmd_last": -1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 98.33,
+   "npu": {
+    "pre_ms": 7.34,
+    "vision_2v_ms": 83.0,
+    "bart_ms": 5.84,
+    "proj_ms": 12.78,
+    "core10_ms": 222.85,
+    "total_ms": 331.8
+   }
+  }
+ ],
+ "config": {
+  "suite": "libero_spatial",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 30,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-025629-mcu"
+ },
+ "run_id": "a0fc549c5f2c5f66",
+ "final": {
+  "status": "SUCCESS",
+  "end_reason": "TASK_SUCCESS",
+  "step": 75,
+  "hold_reason": "",
+  "code": null
+ },
+ "mcu": {
+  "forwarded_setpoints": 85,
+  "error": null,
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 85,
+   "median_ms": 7.14,
+   "p95_ms": 14.12,
+   "max_ms": 22.29,
+   "max_queue": 1
+  }
+ }
+}

@@ -1,0 +1,9 @@
+{"t_wall": 1795664577.7648, "event": "run_start", "run_id": "b6580031d6d52ab7", "step": 0, "reason": "RESET", "task": {"suite": "libero_object", "task_id": 0, "init_state": 0, "seed": 1000, "description": "pick up the alphabet soup and place it in the basket"}, "base_pos": [-0.6, 0.0, 0.0], "max_steps": 800, "mode": "lockstep", "limits": {"workspace_min_m": [0.05, -0.6, -0.15], "workspace_max_m": [0.9, 0.6, 0.95], "max_reach_m": 0.95, "max_step_pos_m": 0.05, "max_step_rot_rad": 0.35, "max_first_pos_m": 0.15, "max_first_rot_rad": 0.8, "max_obs_age_s": 15.0}, "contract": "franka_ee_v1"}
+{"t_wall": 1795664578.0739, "event": "accepted", "run_id": "b6580031d6d52ab7", "step": 0, "sequence_id": 0, "obs_id": 174, "source": "mcu", "first": [-0.152552, -0.00612, 0.248456, -2.19283, -2.190695, 0.063406, -1.0]}
+{"t_wall": 1795664578.0791, "event": "started", "run_id": "b6580031d6d52ab7", "step": 0, "sequence_id": 0, "source": "mcu"}
+{"t_wall": 1795664579.5719, "event": "completed", "run_id": "b6580031d6d52ab7", "step": 30, "sequence_id": 0, "source": "mcu", "points": 30, "eef_pos": [-0.15243, 0.002524, 0.30628], "gripper_qpos": [0.039307, -0.039322]}
+{"t_wall": 1795664579.7608, "event": "accepted", "run_id": "b6580031d6d52ab7", "step": 30, "sequence_id": 1, "obs_id": 204, "source": "mcu", "first": [-0.152552, -0.009413, 0.308283, -2.19283, -2.190695, 0.063406, 1.0]}
+{"t_wall": 1795664579.7637, "event": "started", "run_id": "b6580031d6d52ab7", "step": 30, "sequence_id": 1, "source": "mcu"}
+{"t_wall": 1795664580.9924, "event": "hold", "run_id": "b6580031d6d52ab7", "step": 54, "reason": "ABORT", "dropped_chunks": 0, "dropped_setpoints": 0}
+{"t_wall": 1795664580.9931, "event": "episode_result", "run_id": "b6580031d6d52ab7", "step": 54, "status": "ABORTED", "reason": "ABORT", "sim_time": 2.7}
+{"t_wall": 1795664581.0197, "event": "session_close", "run_id": "b6580031d6d52ab7", "step": 55, "session_id": "d02b4dea9a416b00", "reason": "CONNECTION_LOST"}

@@ -1,0 +1,192 @@
+{
+ "bench_version": 1,
+ "started": "2026-11-26 02:39:15",
+ "host": "fc3ae26bd4d4",
+ "python": "3.13.18",
+ "platform": "Linux-6.8.0-1089-qcom-aarch64-with-glibc2.41",
+ "clock": {
+  "offset_ms": -1716464.873,
+  "best_rtt_ms": 1.29,
+  "uncertainty_ms": 0.645
+ },
+ "size_sweep": {
+  "rows": [
+   {
+    "ints": 1,
+    "ok": true,
+    "ms": 3.48,
+    "error": ""
+   },
+   {
+    "ints": 2,
+    "ok": true,
+    "ms": 2.983,
+    "error": ""
+   },
+   {
+    "ints": 4,
+    "ok": true,
+    "ms": 2.733,
+    "error": ""
+   },
+   {
+    "ints": 8,
+    "ok": true,
+    "ms": 4.662,
+    "error": ""
+   },
+   {
+    "ints": 12,
+    "ok": true,
+    "ms": 4.622,
+    "error": ""
+   },
+   {
+    "ints": 16,
+    "ok": true,
+    "ms": 5.546,
+    "error": ""
+   },
+   {
+    "ints": 24,
+    "ok": true,
+    "ms": 6.603,
+    "error": ""
+   },
+   {
+    "ints": 32,
+    "ok": true,
+    "ms": 8.19,
+    "error": ""
+   },
+   {
+    "ints": 34,
+    "ok": true,
+    "ms": 9.502,
+    "error": ""
+   },
+   {
+    "ints": 40,
+    "ok": true,
+    "ms": 10.415,
+    "error": ""
+   },
+   {
+    "ints": 41,
+    "ok": true,
+    "ms": 9.154,
+    "error": ""
+   },
+   {
+    "ints": 48,
+    "ok": false,
+    "ms": 1.509,
+    "error": "RpcError: Request 'bench_echo' failed: message size exceeds the limit (6)"
+   },
+   {
+    "ints": 56,
+    "ok": false,
+    "ms": 0.769,
+    "error": "RpcError: Request 'bench_echo' failed: message size exceeds the limit (6)"
+   }
+  ],
+  "max_ok_ints": 41
+ },
+ "latency": {
+  "echo_3": {
+   "ints": 3,
+   "errors": 0,
+   "ms": {
+    "n": 200,
+    "min": 1.697,
+    "median": 3.7,
+    "p95": 5.276,
+    "p99": 5.668,
+    "max": 5.708,
+    "mean": 3.674
+   }
+  },
+  "echo_34": {
+   "ints": 34,
+   "errors": 0,
+   "ms": {
+    "n": 200,
+    "min": 6.313,
+    "median": 9.331,
+    "p95": 10.758,
+    "p99": 11.369,
+    "max": 12.106,
+    "mean": 9.326
+   }
+  },
+  "echo_41": {
+   "ints": 41,
+   "errors": 0,
+   "ms": {
+    "n": 100,
+    "min": 8.059,
+    "median": 10.588,
+    "p95": 12.134,
+    "p99": 12.878,
+    "max": 12.976,
+    "mean": 10.565
+   }
+  }
+ },
+ "throughput": {
+  "calls": 459,
+  "calls_per_s": 229.5
+ },
+ "franka": {
+  "probe": {
+   "state": 0,
+   "firmware": 10100,
+   "uptime_ms": 10029
+  },
+  "open_code": 0,
+  "reject_code_step": 13,
+  "submit": {
+   "code": 0,
+   "rpc_calls": 10,
+   "ms": 72.047
+  },
+  "stream": {
+   "points": 30,
+   "in_order": true,
+   "pull_calls": 347,
+   "mcu_interval_ms": {
+    "n": 29,
+    "min": 50.0,
+    "median": 50.0,
+    "p95": 50.0,
+    "p99": 50.0,
+    "max": 50.0,
+    "mean": 50.0
+   },
+   "arrival_interval_ms": {
+    "n": 29,
+    "min": 44.973,
+    "median": 50.337,
+    "p95": 53.203,
+    "p99": 53.269,
+    "max": 53.269,
+    "mean": 50.003
+   },
+   "lateness_ms": {
+    "n": 30,
+    "min": 2.972,
+    "median": 6.389,
+    "p95": 8.837,
+    "p99": 8.926,
+    "max": 8.926,
+    "mean": 6.328
+   }
+  },
+  "stall_test": {
+   "submit_code": 0,
+   "state": 0,
+   "hold_reason": 4
+  }
+ },
+ "finished": "2026-11-26 02:39:24"
+}

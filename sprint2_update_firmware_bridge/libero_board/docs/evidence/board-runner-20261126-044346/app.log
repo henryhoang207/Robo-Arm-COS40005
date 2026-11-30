@@ -1,0 +1,121 @@
+[main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 75, 'hold_reason': '', 'code': None}
+[main] RUN_DONE 20261126-034406-mcu run_20261126-034406-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}
+[main] 2026-11-26 03:44:34.154 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 04:16:16.503 INFO - [MainThread] App:  App started
+[main] RUNNER policy=wiggle (fault-test mode, no NPU)
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2534, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.4s) run 786a17189a3cfce2
+[main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1555 ms | step  30 | RUNNING
+[main] [runner] cycle  1 seq  1 | infer     3 ms | exec  1567 ms | step  60 | RUNNING
+[main] [runner] cycle  2 seq  2 | infer     3 ms | exec  1564 ms | step  90 | RUNNING
+[main] [runner] cycle  3 seq  3 | infer     1 ms | exec  1529 ms | step 120 | RUNNING
+[main] [runner] cycle  4 seq  4 | infer     3 ms | exec  1515 ms | step 150 | RUNNING
+[main] [runner] cycle  5 seq  5 | infer     3 ms | exec  1562 ms | step 180 | RUNNING
+[main] [runner] cycle  6 seq  6 | infer     0 ms | exec  1548 ms | step 210 | RUNNING
+[main] [runner] cycle  7 seq  7 | infer     3 ms | exec  1547 ms | step 240 | RUNNING
+[main] [runner] cycle  8 seq  8 | infer     3 ms | exec  1525 ms | step 270 | RUNNING
+[main] [runner] cycle  9 seq  9 | infer     3 ms | exec  1544 ms | step 300 | RUNNING
+[main] [runner] cycle 10 seq 10 | infer     1 ms | exec  1530 ms | step 330 | RUNNING
+[main] [runner] cycle 11 seq 11 | infer     0 ms | exec  1598 ms | step 360 | RUNNING
+[main] [runner] cycle 12 seq 12 | infer     1 ms | exec  1547 ms | step 390 | RUNNING
+[main] [runner] cycle 13 seq 13 | infer     1 ms | exec  1563 ms | step 420 | RUNNING
+[main] [runner] cycle 14 seq 14 | infer     1 ms | exec  1545 ms | step 450 | RUNNING
+[main] [runner] cycle 15 seq 15 | infer     3 ms | exec  1557 ms | step 480 | RUNNING
+[main] [runner] cycle 16 seq 16 | infer     3 ms | exec  1539 ms | step 510 | RUNNING
+[main] Traceback (most recent call last):
+[main]   File "/app/python/main.py", line 135, in loop
+[main]     path, log = run_once()
+[main]                 ~~~~~~~~^^
+[main]   File "/app/python/main.py", line 102, in run_once
+[main]     R._run(args, link, policy, log, gateway)
+[main]     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[main]   File "/app/python/runner.py", line 373, in _run
+[main]     state = _wait_done(link, link.sequence, gateway)
+[main]   File "/app/python/runner.py", line 333, in _wait_done
+[main]     s = link.state()
+[main]   File "/app/python/runner.py", line 94, in state
+[main]     return self._exchange({'type': 'GET_STATE'})
+[main]            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+[main]   File "/app/python/runner.py", line 76, in _exchange
+[main]     self.sock.sendall((json.dumps(obj, separators=(',', ':')) + '\n').encode('utf8'))
+[main]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[main] BrokenPipeError: [Errno 32] Broken pipe
+[main] RUN_FAILED 20261126-041558-mcu BrokenPipeError: [Errno 32] Broken pipe
+[main] 2026-11-26 04:17:40.457 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 04:27:01.447 INFO - [MainThread] App:  App started
+[main] RUNNER policy=wiggle (fault-test mode, no NPU)
+[main] Traceback (most recent call last):
+[main] RUN_FAILED 20261126-041558-mcu FileNotFoundError: [Errno 2] No such file or directory
+[main]   File "/app/python/main.py", line 135, in loop
+[main]     path, log = run_once()
+[main]                 ~~~~~~~~^^
+[main]   File "/app/python/main.py", line 85, in run_once
+[main]     link = R.BoardLink(token=cfg['token'], client='iq8-xvla-npu', path=path,
+[main]                        mcu='stm32' if path == 'mcu' else '',
+[main]                        control_unix=APP / 'runtime' / 'control.sock', http_unix=APP / 'runtime' / 'obs.sock')
+[main]   File "/app/python/runner.py", line 52, in __init__
+[main]     self.sock.connect(str(control_unix))
+[main]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+[main] FileNotFoundError: [Errno 2] No such file or directory
+[main] 2026-11-26 04:42:21.397 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 04:42:32.574 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 04:42:32.859824902 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 763.2 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 240.2 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 465.1 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1468.5 ms).
+[main] RUNNER engine ready in 1.8s init_ms={'vision': 763.2242660001793, 'bart': 240.19643499923404, 'core': 465.0652389991592}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 4385, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (6.0s) run 406369699833bb68
+[main] [xvla-app] chunk #1: total=343.5ms (pre=17.1, vis2=84.5, bart=6.1, proj=12.6, core10=223.2)
+[main] [runner] cycle  0 seq  0 | infer   344 ms | exec  2902 ms | step  30 | RUNNING
+[main] [xvla-app] chunk #2: total=442.2ms (pre=56.4, vis2=87.3, bart=7.1, proj=67.5, core10=223.9)
+[main] [runner] cycle  1 seq  1 | infer   442 ms | exec  2635 ms | step  60 | RUNNING
+[main] [xvla-app] chunk #3: total=439.8ms (pre=58.4, vis2=85.2, bart=7.7, proj=65.0, core10=223.5)
+[main] [runner] cycle  2 seq  2 | infer   440 ms | exec  1371 ms | step  75 | SUCCESS
+[main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 75, 'hold_reason': '', 'code': None}
+[main] RUN_DONE 20261126-044219-mcu run_20261126-044219-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}
+[main] ======== App shutdown completed =====================
+[main] 2026-11-26 04:42:49.908 INFO - [MainThread] App:  App is shutting down
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 04:43:59.564 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 04:43:59.840636546 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 768.9 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 248.2 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 453.4 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1470.5 ms).
+[main] RUNNER engine ready in 1.8s init_ms={'vision': 768.8604300001316, 'bart': 248.248734000299, 'core': 453.3966559993132}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 4291, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_spatial:1 "pick up the black bowl next to the ramekin and place it on the plate" (9.9s) run 1221f1bfe985948d
+[main] [xvla-app] chunk #1: total=353.9ms (pre=19.3, vis2=83.8, bart=6.6, proj=20.0, core10=224.2)
+[main] [runner] cycle  0 seq  0 | infer   354 ms | exec  2236 ms | step  30 | RUNNING
+[main] [xvla-app] chunk #2: total=434.9ms (pre=64.2, vis2=84.2, bart=7.0, proj=55.0, core10=224.5)
+[main] [runner] cycle  1 seq  1 | infer   435 ms | exec  2306 ms | step  60 | RUNNING
+[main] [xvla-app] chunk #3: total=335.8ms (pre=7.2, vis2=83.9, bart=6.7, proj=13.5, core10=224.5)
+[main] [runner] cycle  2 seq  2 | infer   336 ms | exec  2557 ms | step  90 | RUNNING
+[main] [xvla-app] chunk #4: total=345.0ms (pre=7.5, vis2=84.1, bart=6.3, proj=12.3, core10=234.8)
+[main] [runner] cycle  3 seq  3 | infer   346 ms | exec  2152 ms | step 117 | SUCCESS
+[main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 117, 'hold_reason': '', 'code': None}
+[main] RUN_DONE 20261126-044346-mcu run_20261126-044346-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 117, "hold_reason": "", "code": null}

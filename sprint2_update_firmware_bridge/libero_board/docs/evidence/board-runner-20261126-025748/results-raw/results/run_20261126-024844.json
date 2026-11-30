@@ -1,0 +1,40 @@
+{
+ "policy": "xvla-npu-w8a16",
+ "path": "mcu",
+ "started": "2026-11-26 02:48:36",
+ "engine_init_ms": {
+  "vision": 2073.7702030000946,
+  "bart": 882.7286349996939,
+  "core": 1547.3429550002038
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "gateway_error": "MCU HOLD (OUTBOX_OVERFLOW)"
+  }
+ ],
+ "config": {
+  "suite": "libero_spatial",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 30,
+  "path": "mcu",
+  "encoding": "png"
+ },
+ "run_id": "edeac3943303531c",
+ "final": {
+  "status": "ABORTED",
+  "end_reason": "ABORT",
+  "step": 10,
+  "hold_reason": "ABORT",
+  "code": null
+ },
+ "mcu": {
+  "forwarded_setpoints": 10,
+  "error": "MCU HOLD (OUTBOX_OVERFLOW)",
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "OUTBOX_OVERFLOW"
+ }
+}

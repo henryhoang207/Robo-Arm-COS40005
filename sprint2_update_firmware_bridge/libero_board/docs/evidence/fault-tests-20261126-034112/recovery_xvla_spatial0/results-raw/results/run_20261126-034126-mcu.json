@@ -1,0 +1,86 @@
+{
+ "policy": "wiggle",
+ "path": "mcu",
+ "started": "2026-11-26 03:41:45",
+ "engine_init_ms": null,
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 1,
+   "points": 30,
+   "obs_ms": 38,
+   "infer_ms": 0,
+   "send_ms": 132,
+   "exec_ms": 1532,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 128.17
+  },
+  {
+   "cycle": 1,
+   "sequence_id": 1,
+   "obs_id": 31,
+   "points": 30,
+   "obs_ms": 65,
+   "infer_ms": 3,
+   "send_ms": 154,
+   "exec_ms": 1542,
+   "status": "RUNNING",
+   "step": 60,
+   "gripper_cmd_last": -1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 145.3
+  },
+  {
+   "cycle": 2,
+   "rejected": "STEP_TOO_LARGE",
+   "reason": "rejected by MCU ({'parts': 8, 'rpc_calls': 10, 'submit_ms': 139.91})"
+  }
+ ],
+ "config": {
+  "suite": "libero_object",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 12,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-034126-mcu",
+  "policy": "wiggle",
+  "fault": "jump",
+  "fault_cycle": 2
+ },
+ "mcu_probe_at_start": {
+  "state": "HOLD",
+  "hold_reason": "BOOT",
+  "firmware": 10100,
+  "uptime_ms": 2686,
+  "emitted": 0,
+  "rejected": 0
+ },
+ "run_id": "2a38bd78e745c7bf",
+ "final": {
+  "status": null,
+  "end_reason": null,
+  "step": null,
+  "hold_reason": null,
+  "code": "STEP_TOO_LARGE"
+ },
+ "mcu": {
+  "forwarded_setpoints": 60,
+  "error": null,
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 60,
+   "median_ms": 7.59,
+   "p95_ms": 13.36,
+   "max_ms": 23.03,
+   "max_queue": 1
+  }
+ }
+}

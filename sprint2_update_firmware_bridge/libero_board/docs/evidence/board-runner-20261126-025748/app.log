@@ -1,0 +1,119 @@
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=4503.8 ms).
+[main] RUNNER engine ready in 5.1s init_ms={'vision': 2073.7702030000946, 'bart': 882.7286349996939, 'core': 1547.3429550002038}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'firmware': 10100, 'uptime_ms': 50613, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (4.5s) run edeac3943303531c
+[main] [xvla-app] chunk #1: total=382.8ms (pre=47.3, vis2=83.2, bart=6.2, proj=23.1, core10=223.0)
+[main] [runner] gateway stopped: MCU HOLD (OUTBOX_OVERFLOW)
+[main] [runner] END {'status': 'ABORTED', 'end_reason': 'ABORT', 'step': 10, 'hold_reason': 'ABORT', 'code': None}
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] RUN_DONE run_20261126-024844.json {"status": "ABORTED", "end_reason": "ABORT", "step": 10, "hold_reason": "ABORT", "code": null}
+[main] 2026-11-26 02:48:45.440 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] 2026-11-26 02:48:45.441 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 02:53:01.740 INFO - [MainThread] App:  App started
+[main] 2026-11-26 02:53:02.098 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 02:54:06.141 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 02:54:06.426694927 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 763.9 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 235.5 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 447.0 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1446.4 ms).
+[main] RUNNER engine ready in 1.8s init_ms={'vision': 763.9099860002716, 'bart': 235.4652460003308, 'core': 447.0254660000137}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'firmware': 10100, 'uptime_ms': 4693, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (6.3s) run 2c3df0c0644d2c0f
+[main] [xvla-app] chunk #1: total=351.1ms (pre=17.8, vis2=84.1, bart=6.3, proj=18.5, core10=224.4)
+[main] [runner] gateway stopped: simulation rejected setpoint (0,26): QUEUE_FULL 10 setpoints already waiting
+[main] [runner] END {'status': 'RUNNING', 'end_reason': '', 'step': 15, 'hold_reason': '', 'code': None}
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] RUN_DONE 20261126-025351-mcu run_20261126-025351-mcu.json {"status": "RUNNING", "end_reason": "", "step": 15, "hold_reason": "", "code": null}
+[main] 2026-11-26 02:54:17.085 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] 2026-11-26 02:54:17.088 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 02:56:43.820 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 02:56:44.099469046 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 771.0 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 248.4 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 473.4 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1492.8 ms).
+[main] RUNNER engine ready in 1.8s init_ms={'vision': 770.9814939998978, 'bart': 248.44167700030084, 'core': 473.38607700021385}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'firmware': 10100, 'uptime_ms': 4477, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (4.8s) run a0fc549c5f2c5f66
+[main] [xvla-app] chunk #1: total=355.3ms (pre=23.0, vis2=84.1, bart=6.5, proj=19.5, core10=222.2)
+[main] [runner] cycle  0 seq  0 | infer   356 ms | exec  2233 ms | step  30 | RUNNING
+[main] [xvla-app] chunk #2: total=507.7ms (pre=66.6, vis2=84.6, bart=7.2, proj=77.0, core10=272.4)
+[main] [runner] cycle  1 seq  1 | infer   508 ms | exec  2539 ms | step  60 | RUNNING
+[main] [xvla-app] chunk #3: total=331.8ms (pre=7.3, vis2=83.0, bart=5.8, proj=12.8, core10=222.8)
+[main] [runner] cycle  2 seq  2 | infer   332 ms | exec  1250 ms | step  75 | SUCCESS
+[main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 75, 'hold_reason': '', 'code': None}
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] RUN_DONE 20261126-025629-mcu run_20261126-025629-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}
+[main] 2026-11-26 02:56:59.045 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] 2026-11-26 02:56:59.048 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 02:57:31.824 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 02:57:32.101046708 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 755.4 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 231.3 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 464.4 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1451.1 ms).
+[main] RUNNER engine ready in 1.8s init_ms={'vision': 755.4171440001483, 'bart': 231.33382400010305, 'core': 464.3513230003009}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'firmware': 10100, 'uptime_ms': 4116, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.9s) run 6312ea333c7a96f0
+[main] [xvla-app] chunk #1: total=365.5ms (pre=26.4, vis2=83.3, bart=6.8, proj=25.4, core10=223.6)
+[main] [runner] cycle  0 seq  0 | infer   366 ms | exec  1561 ms | step  30 | RUNNING
+[main] [xvla-app] chunk #2: total=517.6ms (pre=76.8, vis2=86.2, bart=7.9, proj=76.7, core10=270.1)
+[main] [runner] cycle  1 seq  1 | infer   518 ms | exec  1539 ms | step  60 | RUNNING
+[main] [xvla-app] chunk #3: total=333.6ms (pre=7.8, vis2=84.3, bart=6.8, proj=12.2, core10=222.5)
+[main] [runner] cycle  2 seq  2 | infer   334 ms | exec  1530 ms | step  90 | RUNNING
+[main] [xvla-app] chunk #4: total=455.2ms (pre=62.6, vis2=85.5, bart=7.2, proj=73.7, core10=226.2)
+[main] [runner] cycle  3 seq  3 | infer   456 ms | exec  1556 ms | step 120 | RUNNING
+[main] [xvla-app] chunk #5: total=348.0ms (pre=12.8, vis2=84.2, bart=7.0, proj=22.6, core10=221.4)
+[main] [runner] gateway stopped: MCU HOLD (ABORT)
+[main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 140, 'hold_reason': 'ABORT', 'code': None}
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] RUN_DONE 20261126-025719-mcu run_20261126-025719-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 140, "hold_reason": "ABORT", "code": null}
+[main] 2026-11-26 02:57:48.483 INFO - [MainThread] App:  App is shutting down
+[main] ======== App shutdown completed =====================
+[main] 2026-11-26 02:57:48.484 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+[main] Requirements already installed.
+[main] Clearing cache at: .cache/uv
+[main] No cache entries found
+[main] ======== App is starting ============================
+[main] 2026-11-26 02:58:03.243 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 02:58:03.524992111 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 751.1 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 231.3 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 440.7 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1423.1 ms).
+[main] RUNNER engine ready in 1.8s init_ms={'vision': 751.0593819997666, 'bart': 231.34275300026275, 'core': 440.6554949996462}
+[main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (5.6s) run 4dbe87484650560d
+[main] [xvla-app] chunk #1: total=340.7ms (pre=16.6, vis2=83.1, bart=6.0, proj=13.1, core10=221.8)
+[main] [runner] cycle  0 seq  0 | infer   341 ms | exec  2322 ms | step  30 | RUNNING
+[main] [xvla-app] chunk #2: total=349.8ms (pre=13.4, vis2=83.4, bart=6.4, proj=21.9, core10=224.7)
+[main] [runner] cycle  1 seq  1 | infer   350 ms | exec  2369 ms | step  60 | RUNNING
+[main] [xvla-app] chunk #3: total=330.8ms (pre=6.6, vis2=83.2, bart=6.1, proj=11.1, core10=223.7)
+[main] [runner] cycle  2 seq  2 | infer   331 ms | exec  1280 ms | step  75 | SUCCESS
+[main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 75, 'hold_reason': '', 'code': None}
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] RUN_DONE 20261126-025749-direct run_20261126-025749-direct.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}

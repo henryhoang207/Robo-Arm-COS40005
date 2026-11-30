@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LIBERO board mode</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#667085; --line:#e3e6ea; --ok:#1a7f37; --warn:#b54708; --bad:#b42318; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2229; --ink:#e7eaee; --muted:#98a2b3; --line:#2d333b; } }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 system-ui, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:18px; margin:0 0 4px; } .muted { color:var(--muted); }
+  .cams { display:grid; grid-template-columns:repeat(2, minmax(0, 42vh)); justify-content:center; gap:12px; margin:12px 0; }
+  @media (max-width: 700px) { .cams { grid-template-columns:1fr 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  img { width:100%; image-rendering:pixelated; border-radius:6px; background:#000; aspect-ratio:1; }
+  .flip { transform:rotate(180deg); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .k { color:var(--muted); font-size:12px; } .v { font-size:16px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .RUNNING{color:var(--warn)} .SUCCESS{color:var(--ok)} .ABORTED,.TIMEOUT,.HOLD{color:var(--bad)}
+  pre { overflow:auto; font-size:12px; margin:0; }
+  .stm32 { margin-bottom:12px; border-width:2px; }
+  .stm32.on { border-color:#2563eb; }
+  .stm32 h2 { font-size:15px; margin:0 0 8px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .badge { font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--line); }
+  .badge.on { background:#2563eb; color:#fff; } .badge.HOLD { background:var(--bad); color:#fff; }
+  .badge.EXECUTING { background:var(--ok); color:#fff; } .badge.READY { background:#64748b; color:#fff; }
+  .bars { display:flex; align-items:flex-end; gap:2px; height:44px; margin-top:6px; }
+  .bars div { flex:1; background:#2563eb; border-radius:2px 2px 0 0; min-width:3px; }
+  .bars div.off { background:var(--bad); }
+  .events { margin:8px 0 0; padding-left:18px; font-size:12px; color:var(--muted); }
+  .events li:first-child { color:var(--ink); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>LIBERO / Franka — board mode <span class="muted">(franka_ee_v1, chỉ xem)</span></h1>
+  <div id="task" class="muted">…</div>
+  <div class="cams">
+    <div class="card"><div class="k">agentview (đã xoay 180° để dễ nhìn)</div><img id="agent" class="flip" alt="agentview"></div>
+    <div class="card"><div class="k">wrist (eye_in_hand)</div><img id="wrist" class="flip" alt="wrist"></div>
+  </div>
+  <div class="card stm32" id="stm32">
+    <h2><span>STM32H5F5 trên VENTUNO Q</span><span class="badge" id="mcu-path">…</span><span class="badge" id="mcu-state"></span></h2>
+    <div class="grid" id="mcu-cells"></div>
+    <div class="k" style="margin-top:10px">Khoảng cách giữa các lệnh STM32 phát ra, đo bằng đồng hồ của chính STM32 (30 lệnh gần nhất; vạch chuẩn = 50 ms ⇔ 20 Hz)</div>
+    <div class="bars" id="mcu-bars"></div>
+    <ul class="events" id="mcu-events"></ul>
+  </div>
+  <div class="card grid" id="stats"></div>
+  <div class="card" style="margin-top:12px"><div class="k">pose (world frame) · eef_base_frame = vị trí so với gốc robot</div><pre id="pose"></pre></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let lastObs = -1;
+function cell(k, v, cls='') { return `<div><div class="k">${k}</div><div class="v ${cls}">${v}</div></div>`; }
+async function poll() {
+  try {
+    const s = await (await fetch('/api/state', {cache:'no-store'})).json();
+    $('task').textContent = `${s.task.suite}:${s.task.task_id} — "${s.task.description}" · run ${s.run_id} · mode ${s.mode}`;
+    $('stats').innerHTML = [
+      cell('Episode', s.status + (s.end_reason ? ` (${s.end_reason})` : ''), s.status),
+      cell('HOLD', s.hold_latched ? s.hold_reason : 'không', s.hold_latched ? 'HOLD' : ''),
+      cell('Board', s.session_active ? 'đã nối' : 'chưa nối'),
+      cell('Bước / tối đa', `${s.step} / ${s.max_steps}`),
+      cell('Sim time', s.sim_time.toFixed(2) + ' s'),
+      cell('Chunk nhận / xong', `${s.accepted_sequence} / ${s.completed_sequence}`),
+      cell('Đang chờ', `${s.queue.pending} / ${s.queue.capacity}`),
+      cell('Bị từ chối', s.metrics.rejected),
+    ].join('');
+    $('pose').textContent = JSON.stringify(s.pose, null, 1);
+    drawStm32(s.stm32 || {});
+    if (s.obs_id !== lastObs) {
+      lastObs = s.obs_id;
+      $('agent').src = '/api/camera/agentview?o=' + s.obs_id;
+      $('wrist').src = '/api/camera/wrist?o=' + s.obs_id;
+    }
+  } catch (e) { $('task').textContent = 'Mất kết nối server: ' + e; }
+  setTimeout(poll, 150);
+}
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function drawStm32(m) {
+  const st = m.status || {}, tm = m.timing;
+  const viaMcu = m.path === 'mcu' || (m.path == null && (m.setpoints > 0 || st.state));
+  $('stm32').classList.toggle('on', !!viaMcu);
+  $('mcu-path').className = 'badge' + (viaMcu ? ' on' : '');
+  $('mcu-path').textContent = m.path === 'mcu' ? 'Lệnh đang đi qua STM32' + (m.source === 'emulated' ? ' (MCU giả trên laptop)' : '')
+    : m.path === 'direct' ? 'Gửi thẳng — KHÔNG qua STM32' : (viaMcu ? 'Lượt trước đi qua STM32' : 'Chưa có board nối');
+  const state = st.state || '—';
+  $('mcu-state').className = 'badge ' + state;
+  $('mcu-state').textContent = st.state ? state + (st.hold_reason ? ' · ' + st.hold_reason : '') : '';
+  $('mcu-cells').innerHTML = [
+    cell('Firmware', st.firmware ? 'franka_mcu ' + st.firmware : '—'),
+    cell('Nhịp phát (đồng hồ STM32)', tm ? `${tm.median_ms} ms · ${tm.rate_hz} Hz` : '—', tm && tm.median_ms === 50 ? 'SUCCESS' : ''),
+    cell('Dao động nhịp (min–max)', tm ? `${tm.min_ms}–${tm.max_ms} ms` : '—'),
+    cell('Lệnh STM32 đã phát tới tay', m.setpoints ?? 0),
+    cell('Chunk STM32 nhận / từ chối', `${st.chunks_ok ?? 0} / ${st.chunks_rejected ?? 0}`, (st.chunks_rejected ?? 0) > 0 ? 'HOLD' : ''),
+    cell('Lần từ chối gần nhất', st.last_reject || '—', st.last_reject ? 'HOLD' : ''),
+    cell('Nạp 1 chunk vào STM32', st.submit_ms != null ? `${st.submit_ms} ms · ${st.rpc_calls} RPC` : '—'),
+  ].join('');
+  const rec = (tm && tm.recent_ms) || [];
+  $('mcu-bars').innerHTML = rec.map(g => `<div class="${g === 50 ? '' : 'off'}" title="${g} ms" style="height:${Math.min(100, g / 75 * 100)}%"></div>`).join('');
+  $('mcu-events').innerHTML = (m.events || []).map(e => `<li>${esc(e.t)} — ${esc(e.event)}</li>`).join('');
+}
+poll();
+</script>
+</body>
+</html>

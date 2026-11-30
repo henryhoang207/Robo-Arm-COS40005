@@ -1,0 +1,70 @@
+{
+ "policy": "wiggle",
+ "path": "mcu",
+ "started": "2026-11-26 03:42:54",
+ "engine_init_ms": null,
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 174,
+   "points": 30,
+   "obs_ms": 30,
+   "infer_ms": 0,
+   "send_ms": 127,
+   "exec_ms": 1515,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 122.94
+  },
+  {
+   "cycle": 1,
+   "gateway_error": "RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3)"
+  }
+ ],
+ "config": {
+  "suite": "libero_object",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 12,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-034241-mcu",
+  "policy": "wiggle",
+  "fault": "",
+  "fault_cycle": 2
+ },
+ "mcu_probe_at_start": {
+  "state": "HOLD",
+  "hold_reason": "BOOT",
+  "firmware": 10100,
+  "uptime_ms": 2523,
+  "emitted": 0,
+  "rejected": 0
+ },
+ "run_id": "b6580031d6d52ab7",
+ "final": {
+  "status": "ABORTED",
+  "end_reason": "ABORT",
+  "step": 54,
+  "hold_reason": "ABORT",
+  "code": null
+ },
+ "mcu": {
+  "forwarded_setpoints": 55,
+  "error": "RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3)",
+  "episode_ended_mid_chunk": null,
+  "final_state": "EXECUTING",
+  "hold_reason": "",
+  "forward": {
+   "n": 55,
+   "median_ms": 6.61,
+   "p95_ms": 9.9,
+   "max_ms": 15.2,
+   "max_queue": 1
+  }
+ }
+}

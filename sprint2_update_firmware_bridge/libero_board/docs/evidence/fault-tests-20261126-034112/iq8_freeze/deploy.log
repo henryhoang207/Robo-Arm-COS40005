@@ -1,0 +1,147 @@
+[03:42:17] Chép app lên board: /home/arduino/ArduinoApps/libero-runner
+ENGINE_SHA256 3a615d1c108cb20cbbaf4d3f77aa705d8a8e4a6fe0a98bae6c0d31a50498b5fc
+MODELS 9 files, 928M
+ID STATUS NAME
+  [relay] RELAY_LISTEN /home/arduino/ArduinoApps/libero-runner/runtime/obs.sock -> 127.0.0.1:18000RELAY_LISTEN /home/arduino/ArduinoApps/libero-runner/runtime/control.sock -> 127.0.0.1:5050
+[03:42:18] Khởi động app user:libero-runner (lần đầu: cài gói + nạp firmware, có thể vài phút)...
+  [relay] 
+'Open'
+[INFO] Info : flash size = 4096kbytes
+[INFO] Info : flash mode : dual-bank
+[INFO] Error: Translation from khz to adapter speed not implemented
+[INFO] Error: [stm32h5x.cpu] Execution of event reset-start failed:
+[INFO] /opt/openocd/share/openocd/scripts/target/stm32h5x.cfg:250: Error: 
+[INFO] Traceback (most recent call last):
+[INFO] , in script
+[INFO]     ocd_process_reset halt
+[INFO]   File "embedded:startup.tcl", line 1471, in ocd_process_reset
+[INFO]     ocd_process_reset_inner halt
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 250, in ocd_process_reset_inner
+[INFO]     {adapter speed} 480
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] [stm32h5x.cpu] halted due to debug-request, current mode: Thread 
+[INFO] xPSR: 0xf9000000 pc: 0x08008264 msp: 0x20010fa0
+[INFO] shutdown command invoked
+Progress[sketch updated]: 10%
+[INFO] python provisioning
+Progress[python provisioning]: 10%
+[INFO] python downloading
+[INFO] Container libero-runner-main-1 Starting
+[INFO] Container libero-runner-main-1 Started
+Progress[]: 100%
+✓ App "Libero Runner" started successfully
+The platform requires library Arduino_RPClite@0.3.1, but profile forces version 0.3.0.
+time="2026-11-26T03:42:27Z" level=error msg="Stopped decode loop: EOF" discovery="builtin:serial-discovery"
+time="2026-11-26T03:42:27Z" level=error msg="Stopped decode loop: read |0: file already closed" discovery="builtin:mdns-discovery"
+[03:42:27] App đã chạy sau 9s. Theo dõi log...
+  [app] [main] [xvla-app] chunk #4: total=455.2ms (pre=62.6, vis2=85.5, bart=7.2, proj=73.7, core10=226.2)
+  [app] [main] [runner] cycle  3 seq  3 | infer   456 ms | exec  1556 ms | step 120 | RUNNING
+  [app] [main] [xvla-app] chunk #5: total=348.0ms (pre=12.8, vis2=84.2, bart=7.0, proj=22.6, core10=221.4)
+  [app] [main] [runner] gateway stopped: MCU HOLD (ABORT)
+  [app] [main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 140, 'hold_reason': 'ABORT', 'code': None}
+  [app] [main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+  [app] [main] RUN_DONE 20261126-025719-mcu run_20261126-025719-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 140, "hold_reason": "ABORT", "code": null}
+  [app] [main] 2026-11-26 02:57:48.483 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] 2026-11-26 02:57:48.484 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 02:58:03.243 INFO - [MainThread] App:  App started
+  [app] [main] [0;93m2026-11-26 02:58:03.524992111 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+  [app] [main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+  [app] [main] [xvla-app] Stage1A-DaViT loaded in 751.1 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Stage1B-BART loaded in 231.3 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Stage2-DenoiseCore loaded in 440.7 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1423.1 ms).
+  [app] [main] RUNNER engine ready in 1.8s init_ms={'vision': 751.0593819997666, 'bart': 231.34275300026275, 'core': 440.6554949996462}
+  [app] [main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (5.6s) run 4dbe87484650560d
+  [app] [main] [xvla-app] chunk #1: total=340.7ms (pre=16.6, vis2=83.1, bart=6.0, proj=13.1, core10=221.8)
+  [app] [main] [runner] cycle  0 seq  0 | infer   341 ms | exec  2322 ms | step  30 | RUNNING
+  [app] [main] [xvla-app] chunk #2: total=349.8ms (pre=13.4, vis2=83.4, bart=6.4, proj=21.9, core10=224.7)
+  [app] [main] [runner] cycle  1 seq  1 | infer   350 ms | exec  2369 ms | step  60 | RUNNING
+  [app] [main] [xvla-app] chunk #3: total=330.8ms (pre=6.6, vis2=83.2, bart=6.1, proj=11.1, core10=223.7)
+  [app] [main] [runner] cycle  2 seq  2 | infer   331 ms | exec  1280 ms | step  75 | SUCCESS
+  [app] [main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 75, 'hold_reason': '', 'code': None}
+  [app] [main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+  [app] [main] RUN_DONE 20261126-025749-direct run_20261126-025749-direct.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}
+  [app] [main] 2026-11-26 02:58:18.751 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 02:59:40.728 INFO - [MainThread] App:  App started
+  [app] [main] [0;93m2026-11-26 02:59:41.007197166 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+  [app] [main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+  [app] [main] [xvla-app] Stage1A-DaViT loaded in 760.4 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Stage1B-BART loaded in 237.9 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Stage2-DenoiseCore loaded in 464.0 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1462.3 ms).
+  [app] [main] RUNNER engine ready in 1.8s init_ms={'vision': 760.4346050002277, 'bart': 237.87470999968718, 'core': 463.97215199976927}
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'firmware': 10100, 'uptime_ms': 4412, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.7s) run f96b5ba01074dc24
+  [app] [main] [xvla-app] chunk #1: total=344.8ms (pre=17.9, vis2=83.9, bart=6.5, proj=12.5, core10=223.9)
+  [app] [main] [runner] cycle  0 seq  0 | infer   345 ms | exec  1577 ms | step  30 | RUNNING
+  [app] [main] [xvla-app] chunk #2: total=470.1ms (pre=73.5, vis2=85.8, bart=7.5, proj=80.6, core10=222.8)
+  [app] [main] [runner] cycle  1 seq  1 | infer   470 ms | exec  1519 ms | step  60 | RUNNING
+  [app] [main] [xvla-app] chunk #3: total=505.2ms (pre=65.3, vis2=85.7, bart=7.2, proj=79.5, core10=267.5)
+  [app] [main] [runner] cycle  2 seq  2 | infer   506 ms | exec  1534 ms | step  90 | RUNNING
+  [app] [main] [xvla-app] chunk #4: total=386.4ms (pre=50.9, vis2=83.2, bart=6.5, proj=22.8, core10=223.0)
+  [app] [main] [runner] cycle  3 seq  3 | infer   387 ms | exec  1522 ms | step 120 | RUNNING
+  [app] [main] [xvla-app] chunk #5: total=371.2ms (pre=8.0, vis2=83.3, bart=6.1, proj=13.2, core10=260.6)
+  [app] [main] [runner] cycle  4 seq  4 | infer   372 ms | exec  1070 ms | step 140 | SUCCESS
+  [app] [main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 140, 'hold_reason': '', 'code': None}
+  [app] [main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+  [app] [main] RUN_DONE 20261126-025926-mcu run_20261126-025926-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 140, "hold_reason": "", "code": null}
+  [app] [main] 2026-11-26 02:59:57.426 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] 2026-11-26 02:59:57.427 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:41:45.197 INFO - [MainThread] App:  App started
+  [app] [main] RUNNER policy=wiggle (fault-test mode, no NPU)
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2686, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (4.3s) run 2a38bd78e745c7bf
+  [app] [main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1532 ms | step  30 | RUNNING
+  [app] [main] [runner] cycle  1 seq  1 | infer     3 ms | exec  1542 ms | step  60 | RUNNING
+  [app] [main] RUNNER FAULT_INJECTED jump at cycle 2
+  [app] [main] [runner] chunk 2 REJECTED STEP_TOO_LARGE: rejected by MCU ({'parts': 8, 'rpc_calls': 10, 'submit_ms': 139.91})
+  [app] [main] [runner] END {'status': None, 'end_reason': None, 'step': None, 'hold_reason': None, 'code': 'STEP_TOO_LARGE'}
+  [app] [main] RUN_DONE 20261126-034126-mcu run_20261126-034126-mcu.json {"status": null, "end_reason": null, "step": null, "hold_reason": null, "code": "STEP_TOO_LARGE"}
+  [app] [main] 2026-11-26 03:41:53.989 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:42:07.796 INFO - [MainThread] App:  App started
+  [app] [main] RUNNER policy=wiggle (fault-test mode, no NPU)
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2495, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (4.3s) run ea4f41e235b40fcc
+  [app] [main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1540 ms | step  30 | RUNNING
+  [app] [main] [runner] cycle  1 seq  1 | infer     0 ms | exec  1528 ms | step  60 | RUNNING
+  [app] [main] RUNNER FAULT_INJECTED crc at cycle 2
+  [app] [main] [runner] chunk 2 REJECTED CRC_MISMATCH: rejected by MCU ({'parts': 8, 'rpc_calls': 10, 'submit_ms': 128.4})
+  [app] [main] [runner] END {'status': None, 'end_reason': None, 'step': None, 'hold_reason': None, 'code': 'CRC_MISMATCH'}
+  [app] [main] RUN_DONE 20261126-034154-mcu run_20261126-034154-mcu.json {"status": null, "end_reason": null, "step": null, "hold_reason": null, "code": "CRC_MISMATCH"}
+  [app] [main] 2026-11-26 03:42:16.740 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] 2026-11-26 03:42:16.745 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:42:29.483 INFO - [MainThread] App:  App started
+  [app] [main] RUNNER policy=wiggle (fault-test mode, no NPU)
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2512, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.4s) run cbc79db55803a5d4
+  [app] [main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1549 ms | step  30 | RUNNING
+  [app] [main] Traceback (most recent call last):
+  [app] [main] RUN_FAILED 20261126-034217-mcu BrokenPipeError: [Errno 32] Broken pipe
+[03:42:38] [main] RUN_FAILED 20261126-034217-mcu BrokenPipeError: [Errno 32] Broken pipe
+[03:42:39] Evidence: /mnt/c/RobotArm/libero_board/docs/evidence/fault-tests-20261126-034112/iq8_freeze

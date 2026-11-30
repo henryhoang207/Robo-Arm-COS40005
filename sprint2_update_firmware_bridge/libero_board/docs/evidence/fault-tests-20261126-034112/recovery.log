@@ -1,0 +1,158 @@
+[03:44:06] Chép app lên board: /home/arduino/ArduinoApps/libero-runner
+ENGINE_SHA256 3a615d1c108cb20cbbaf4d3f77aa705d8a8e4a6fe0a98bae6c0d31a50498b5fc
+MODELS 9 files, 928M
+ID STATUS NAME
+[03:44:08] Khởi động app user:libero-runner (lần đầu: cài gói + nạp firmware, có thể vài phút)...
+  [relay] RELAY_LISTEN /home/arduino/ArduinoApps/libero-runner/runtime/control.sock -> 127.0.0.1:5050RELAY_LISTEN /home/arduino/ArduinoApps/libero-runner/runtime/obs.sock -> 127.0.0.1:18000
+  [relay] 
+: Product State = 0xED : 'Open'
+[INFO] Info : flash size = 4096kbytes
+[INFO] Info : flash mode : dual-bank
+[INFO] Error: Translation from khz to adapter speed not implemented
+[INFO] Error: [stm32h5x.cpu] Execution of event reset-start failed:
+[INFO] /opt/openocd/share/openocd/scripts/target/stm32h5x.cfg:250: Error: 
+[INFO] Traceback (most recent call last):
+[INFO] , in script
+[INFO]     ocd_process_reset halt
+[INFO]   File "embedded:startup.tcl", line 1471, in ocd_process_reset
+[INFO]     ocd_process_reset_inner halt
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 250, in ocd_process_reset_inner
+[INFO]     {adapter speed} 480
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] [stm32h5x.cpu] halted due to debug-request, current mode: Thread 
+[INFO] xPSR: 0xf9000000 pc: 0x08008264 msp: 0x20010fa0
+[INFO] shutdown command invoked
+Progress[sketch updated]: 10%
+[INFO] python provisioning
+Progress[python provisioning]: 10%
+[INFO] python downloading
+[INFO] Container libero-runner-main-1 Starting
+[INFO] Container libero-runner-main-1 Started
+Progress[]: 100%
+✓ App "Libero Runner" started successfully
+The platform requires library Arduino_RPClite@0.3.1, but profile forces version 0.3.0.
+time="2026-11-26T03:44:16Z" level=error msg="Stopped decode loop: EOF" discovery="builtin:serial-discovery"
+time="2026-11-26T03:44:16Z" level=error msg="Stopped decode loop: EOF" discovery="builtin:mdns-discovery"
+[03:44:17] App đã chạy sau 9s. Theo dõi log...
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.4s) run cbc79db55803a5d4
+  [app] [main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1549 ms | step  30 | RUNNING
+  [app] [main] Traceback (most recent call last):
+  [app] [main] RUN_FAILED 20261126-034217-mcu BrokenPipeError: [Errno 32] Broken pipe
+  [app] [main]   File "/app/python/main.py", line 135, in loop
+  [app] [main]     path, log = run_once()
+  [app] [main]                 ~~~~~~~~^^
+  [app] [main]   File "/app/python/main.py", line 102, in run_once
+  [app] [main]     R._run(args, link, policy, log, gateway)
+  [app] [main]     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main]   File "/app/python/runner.py", line 373, in _run
+  [app] [main]     state = _wait_done(link, link.sequence, gateway)
+  [app] [main]   File "/app/python/runner.py", line 333, in _wait_done
+  [app] [main]     s = link.state()
+  [app] [main]   File "/app/python/runner.py", line 94, in state
+  [app] [main]     return self._exchange({'type': 'GET_STATE'})
+  [app] [main]            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main]   File "/app/python/runner.py", line 76, in _exchange
+  [app] [main]     self.sock.sendall((json.dumps(obj, separators=(',', ':')) + '\n').encode('utf8'))
+  [app] [main]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main] BrokenPipeError: [Errno 32] Broken pipe
+  [app] [main] 2026-11-26 03:42:39.705 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:42:54.225 INFO - [MainThread] App:  App started
+  [app] [main] RUNNER policy=wiggle (fault-test mode, no NPU)
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2523, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (4.2s) run b6580031d6d52ab7
+  [app] [main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1515 ms | step  30 | RUNNING
+  [app] [main] [runner] gateway stopped: RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3)
+  [app] [main] [runner] END {'status': 'ABORTED', 'end_reason': 'ABORT', 'step': 54, 'hold_reason': 'ABORT', 'code': None}
+  [app] [main] RUN_DONE 20261126-034241-mcu run_20261126-034241-mcu.json {"status": "ABORTED", "end_reason": "ABORT", "step": 54, "hold_reason": "ABORT", "code": null}
+  [app] [main] 2026-11-26 03:43:01.766 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] 2026-11-26 03:43:01.768 INFO - [Bridge.read_loop] Bridge:  Connection closed by router
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:43:20.109 INFO - [MainThread] App:  App started
+  [app] [main] RUNNER policy=wiggle (fault-test mode, no NPU)
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2639, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.9s) run a430a754296b117e
+  [app] [main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1537 ms | step  30 | RUNNING
+  [app] [main] Traceback (most recent call last):
+  [app] [main]   File "/app/python/main.py", line 135, in loop
+  [app] [main]     path, log = run_once()
+  [app] [main]                 ~~~~~~~~^^
+  [app] [main]   File "/app/python/main.py", line 102, in run_once
+  [app] [main]     R._run(args, link, policy, log, gateway)
+  [app] [main]     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main] RUN_FAILED 20261126-034306-mcu BrokenPipeError: [Errno 32] Broken pipe
+  [app] [main]   File "/app/python/runner.py", line 373, in _run
+  [app] [main]     state = _wait_done(link, link.sequence, gateway)
+  [app] [main]   File "/app/python/runner.py", line 330, in _wait_done
+  [app] [main]     s = link.state()
+  [app] [main]   File "/app/python/runner.py", line 94, in state
+  [app] [main]     return self._exchange({'type': 'GET_STATE'})
+  [app] [main]            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main]   File "/app/python/runner.py", line 76, in _exchange
+  [app] [main]     self.sock.sendall((json.dumps(obj, separators=(',', ':')) + '\n').encode('utf8'))
+  [app] [main]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main] BrokenPipeError: [Errno 32] Broken pipe
+  [app] [main] 2026-11-26 03:43:27.826 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:43:45.574 INFO - [MainThread] App:  App started
+  [app] [main] RUNNER policy=wiggle (fault-test mode, no NPU)
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2539, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.6s) run 14f1b022747d7e44
+  [app] [main] [runner] cycle  0 seq  0 | infer     1 ms | exec  1541 ms | step  30 | RUNNING
+  [app] [main] Traceback (most recent call last):
+  [app] [main] RUN_FAILED 20261126-034332-mcu LinkError: Connection closed by simulator
+  [app] [main]   File "/app/python/main.py", line 135, in loop
+  [app] [main]     path, log = run_once()
+  [app] [main]                 ~~~~~~~~^^
+  [app] [main]   File "/app/python/main.py", line 102, in run_once
+  [app] [main]     R._run(args, link, policy, log, gateway)
+  [app] [main]     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main]   File "/app/python/runner.py", line 373, in _run
+  [app] [main]     state = _wait_done(link, link.sequence, gateway)
+  [app] [main]   File "/app/python/runner.py", line 333, in _wait_done
+  [app] [main]     s = link.state()
+  [app] [main]   File "/app/python/runner.py", line 94, in state
+  [app] [main]     return self._exchange({'type': 'GET_STATE'})
+  [app] [main]            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  [app] [main]   File "/app/python/runner.py", line 79, in _exchange
+  [app] [main]     raise LinkError('Connection closed by simulator')
+  [app] [main] runner.LinkError: Connection closed by simulator
+  [app] [main] 2026-11-26 03:43:54.647 INFO - [MainThread] App:  App is shutting down
+  [app] [main] ======== App shutdown completed =====================
+  [app] [main] Requirements already installed.
+  [app] [main] Clearing cache at: .cache/uv
+  [app] [main] No cache entries found
+  [app] [main] ======== App is starting ============================
+  [app] [main] 2026-11-26 03:44:19.238 INFO - [MainThread] App:  App started
+  [app] [main] [0;93m2026-11-26 03:44:19.522864440 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+  [app] [main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+  [app] [main] [xvla-app] Stage1A-DaViT loaded in 772.7 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Stage1B-BART loaded in 244.6 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Stage2-DenoiseCore loaded in 466.0 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+  [app] [main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1483.3 ms).
+  [app] [main] RUNNER engine ready in 1.8s init_ms={'vision': 772.7256239995768, 'bart': 244.63592000029166, 'core': 465.9830640002838}
+  [app] [main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 4525, 'emitted': 0, 'rejected': 0}
+  [app] [main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (5.0s) run b229e2bc03a64afe
+  [app] [main] [xvla-app] chunk #1: total=347.6ms (pre=18.5, vis2=83.4, bart=6.3, proj=14.2, core10=225.3)
+  [app] [main] [runner] cycle  0 seq  0 | infer   348 ms | exec  2103 ms | step  30 | RUNNING
+  [app] [main] [xvla-app] chunk #2: total=459.6ms (pre=66.2, vis2=85.1, bart=6.9, proj=75.8, core10=225.6)
+  [app] [main] [runner] cycle  1 seq  1 | infer   460 ms | exec  2333 ms | step  60 | RUNNING
+  [app] [main] [xvla-app] chunk #3: total=468.6ms (pre=72.6, vis2=85.0, bart=7.2, proj=80.6, core10=223.2)
+  [app] [main] [runner] cycle  2 seq  2 | infer   469 ms | exec  1140 ms | step  75 | SUCCESS
+  [app] [main] [runner] END {'status': 'SUCCESS', 'end_reason': 'TASK_SUCCESS', 'step': 75, 'hold_reason': '', 'code': None}
+  [app] [main] RUN_DONE 20261126-034406-mcu run_20261126-034406-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}
+[03:44:33] [main] RUN_DONE 20261126-034406-mcu run_20261126-034406-mcu.json {"status": "SUCCESS", "end_reason": "TASK_SUCCESS", "step": 75, "hold_reason": "", "code": null}
+[03:44:34] Evidence: /mnt/c/RobotArm/libero_board/docs/evidence/fault-tests-20261126-034112/recovery_xvla_spatial0

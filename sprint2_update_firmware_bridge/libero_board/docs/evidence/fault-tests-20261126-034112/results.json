@@ -1,0 +1,1461 @@
+[
+ {
+  "scenario": "mcu_reject_jump",
+  "title": "Chunk c\u00f3 b\u01b0\u1edbc nh\u1ea3y 30 cm",
+  "expect": "STM32 t\u1eeb ch\u1ed1i c\u1ea3 chunk (STEP_TOO_LARGE, m\u00e3 13); kh\u00f4ng \u0111i\u1ec3m n\u00e0o c\u1ee7a chunk \u0111\u00f3 t\u1edbi sim",
+  "samples": [],
+  "run": {
+   "policy": "wiggle",
+   "path": "mcu",
+   "started": "2026-11-26 03:41:45",
+   "engine_init_ms": null,
+   "cycles": [
+    {
+     "cycle": 0,
+     "sequence_id": 0,
+     "obs_id": 1,
+     "points": 30,
+     "obs_ms": 38,
+     "infer_ms": 0,
+     "send_ms": 132,
+     "exec_ms": 1532,
+     "status": "RUNNING",
+     "step": 30,
+     "gripper_cmd_last": 1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 128.17
+    },
+    {
+     "cycle": 1,
+     "sequence_id": 1,
+     "obs_id": 31,
+     "points": 30,
+     "obs_ms": 65,
+     "infer_ms": 3,
+     "send_ms": 154,
+     "exec_ms": 1542,
+     "status": "RUNNING",
+     "step": 60,
+     "gripper_cmd_last": -1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 145.3
+    },
+    {
+     "cycle": 2,
+     "rejected": "STEP_TOO_LARGE",
+     "reason": "rejected by MCU ({'parts': 8, 'rpc_calls': 10, 'submit_ms': 139.91})"
+    }
+   ],
+   "config": {
+    "suite": "libero_object",
+    "task_id": 0,
+    "init_state": 0,
+    "seed": 1000,
+    "cycles": 12,
+    "path": "mcu",
+    "encoding": "png",
+    "run_tag": "20261126-034126-mcu",
+    "policy": "wiggle",
+    "fault": "jump",
+    "fault_cycle": 2
+   },
+   "mcu_probe_at_start": {
+    "state": "HOLD",
+    "hold_reason": "BOOT",
+    "firmware": 10100,
+    "uptime_ms": 2686,
+    "emitted": 0,
+    "rejected": 0
+   },
+   "run_id": "2a38bd78e745c7bf",
+   "final": {
+    "status": null,
+    "end_reason": null,
+    "step": null,
+    "hold_reason": null,
+    "code": "STEP_TOO_LARGE"
+   },
+   "mcu": {
+    "forwarded_setpoints": 60,
+    "error": null,
+    "episode_ended_mid_chunk": null,
+    "final_state": "HOLD",
+    "hold_reason": "ABORT",
+    "forward": {
+     "n": 60,
+     "median_ms": 7.59,
+     "p95_ms": 13.36,
+     "max_ms": 23.03,
+     "max_queue": 1
+    }
+   }
+  },
+  "sim_events": [
+   {
+    "t_wall": 1795664508.835,
+    "event": "run_start",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 0,
+    "reason": "RESET",
+    "task": {
+     "suite": "libero_object",
+     "task_id": 0,
+     "init_state": 0,
+     "seed": 1000,
+     "description": "pick up the alphabet soup and place it in the basket"
+    },
+    "base_pos": [
+     -0.6,
+     0.0,
+     0.0
+    ],
+    "max_steps": 800,
+    "mode": "lockstep",
+    "limits": {
+     "workspace_min_m": [
+      0.05,
+      -0.6,
+      -0.15
+     ],
+     "workspace_max_m": [
+      0.9,
+      0.6,
+      0.95
+     ],
+     "max_reach_m": 0.95,
+     "max_step_pos_m": 0.05,
+     "max_step_rot_rad": 0.35,
+     "max_first_pos_m": 0.15,
+     "max_first_rot_rad": 0.8,
+     "max_obs_age_s": 15.0
+    },
+    "contract": "franka_ee_v1"
+   },
+   {
+    "t_wall": 1795664509.1471,
+    "event": "accepted",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 0,
+    "sequence_id": 0,
+    "obs_id": 1,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.00612,
+     0.248456,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     -1.0
+    ]
+   },
+   {
+    "t_wall": 1795664509.151,
+    "event": "started",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 0,
+    "sequence_id": 0,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664510.6342,
+    "event": "completed",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 30,
+    "sequence_id": 0,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.15243,
+     0.002524,
+     0.30628
+    ],
+    "gripper_qpos": [
+     0.039307,
+     -0.039322
+    ]
+   },
+   {
+    "t_wall": 1795664510.8967,
+    "event": "accepted",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 30,
+    "sequence_id": 1,
+    "obs_id": 31,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.009413,
+     0.308283,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     1.0
+    ]
+   },
+   {
+    "t_wall": 1795664510.9003,
+    "event": "started",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 30,
+    "sequence_id": 1,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664512.3923,
+    "event": "completed",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 60,
+    "sequence_id": 1,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.152743,
+     -0.015085,
+     0.25063
+    ],
+    "gripper_qpos": [
+     0.000899,
+     -0.000873
+    ]
+   },
+   {
+    "t_wall": 1795664512.671,
+    "event": "session_close",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 60,
+    "session_id": "cca5659abecddc5b",
+    "reason": "CONNECTION_LOST"
+   },
+   {
+    "t_wall": 1795664512.6723,
+    "event": "hold",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 60,
+    "reason": "CONNECTION_LOST",
+    "dropped_chunks": 0,
+    "dropped_setpoints": 0
+   },
+   {
+    "t_wall": 1795664512.674,
+    "event": "episode_result",
+    "run_id": "2a38bd78e745c7bf",
+    "step": 60,
+    "status": "ABORTED",
+    "reason": "CONNECTION_LOST",
+    "sim_time": 3.0
+   }
+  ],
+  "verdict": "PASS",
+  "evidence": "MCU tr\u1ea3 STEP_TOO_LARGE \u1edf v\u00f2ng 2; sim nh\u1eadn 2 chunk (seq 0,1), 0 \u0111i\u1ec3m c\u1ee7a chunk l\u1ed7i, d\u1eebng \u1edf b\u01b0\u1edbc 60; sim kh\u00f4ng ph\u1ea3i t\u1eeb ch\u1ed1i \u0111i\u1ec3m n\u00e0o (0)"
+ },
+ {
+  "scenario": "mcu_reject_crc",
+  "title": "Chunk h\u1ecfng CRC tr\u00ean \u0111\u01b0\u1eddng Bridge",
+  "expect": "STM32 t\u1eeb ch\u1ed1i (CRC_MISMATCH, m\u00e3 20); kh\u00f4ng \u0111i\u1ec3m n\u00e0o t\u1edbi sim",
+  "samples": [],
+  "run": {
+   "policy": "wiggle",
+   "path": "mcu",
+   "started": "2026-11-26 03:42:07",
+   "engine_init_ms": null,
+   "cycles": [
+    {
+     "cycle": 0,
+     "sequence_id": 0,
+     "obs_id": 62,
+     "points": 30,
+     "obs_ms": 32,
+     "infer_ms": 0,
+     "send_ms": 127,
+     "exec_ms": 1540,
+     "status": "RUNNING",
+     "step": 30,
+     "gripper_cmd_last": 1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 122.0
+    },
+    {
+     "cycle": 1,
+     "sequence_id": 1,
+     "obs_id": 92,
+     "points": 30,
+     "obs_ms": 45,
+     "infer_ms": 0,
+     "send_ms": 143,
+     "exec_ms": 1528,
+     "status": "RUNNING",
+     "step": 60,
+     "gripper_cmd_last": -1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 137.36
+    },
+    {
+     "cycle": 2,
+     "rejected": "CRC_MISMATCH",
+     "reason": "rejected by MCU ({'parts': 8, 'rpc_calls': 10, 'submit_ms': 128.4})"
+    }
+   ],
+   "config": {
+    "suite": "libero_object",
+    "task_id": 0,
+    "init_state": 0,
+    "seed": 1000,
+    "cycles": 12,
+    "path": "mcu",
+    "encoding": "png",
+    "run_tag": "20261126-034154-mcu",
+    "policy": "wiggle",
+    "fault": "crc",
+    "fault_cycle": 2
+   },
+   "mcu_probe_at_start": {
+    "state": "HOLD",
+    "hold_reason": "BOOT",
+    "firmware": 10100,
+    "uptime_ms": 2495,
+    "emitted": 0,
+    "rejected": 0
+   },
+   "run_id": "ea4f41e235b40fcc",
+   "final": {
+    "status": null,
+    "end_reason": null,
+    "step": null,
+    "hold_reason": null,
+    "code": "CRC_MISMATCH"
+   },
+   "mcu": {
+    "forwarded_setpoints": 60,
+    "error": null,
+    "episode_ended_mid_chunk": null,
+    "final_state": "HOLD",
+    "hold_reason": "ABORT",
+    "forward": {
+     "n": 60,
+     "median_ms": 6.79,
+     "p95_ms": 11.68,
+     "max_ms": 11.89,
+     "max_queue": 1
+    }
+   }
+  },
+  "sim_events": [
+   {
+    "t_wall": 1795664531.445,
+    "event": "run_start",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 0,
+    "reason": "RESET",
+    "task": {
+     "suite": "libero_object",
+     "task_id": 0,
+     "init_state": 0,
+     "seed": 1000,
+     "description": "pick up the alphabet soup and place it in the basket"
+    },
+    "base_pos": [
+     -0.6,
+     0.0,
+     0.0
+    ],
+    "max_steps": 800,
+    "mode": "lockstep",
+    "limits": {
+     "workspace_min_m": [
+      0.05,
+      -0.6,
+      -0.15
+     ],
+     "workspace_max_m": [
+      0.9,
+      0.6,
+      0.95
+     ],
+     "max_reach_m": 0.95,
+     "max_step_pos_m": 0.05,
+     "max_step_rot_rad": 0.35,
+     "max_first_pos_m": 0.15,
+     "max_first_rot_rad": 0.8,
+     "max_obs_age_s": 15.0
+    },
+    "contract": "franka_ee_v1"
+   },
+   {
+    "t_wall": 1795664531.7648,
+    "event": "accepted",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 0,
+    "sequence_id": 0,
+    "obs_id": 62,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.00612,
+     0.248456,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     -1.0
+    ]
+   },
+   {
+    "t_wall": 1795664531.7682,
+    "event": "started",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 0,
+    "sequence_id": 0,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664533.2755,
+    "event": "completed",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 30,
+    "sequence_id": 0,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.15243,
+     0.002524,
+     0.30628
+    ],
+    "gripper_qpos": [
+     0.039307,
+     -0.039322
+    ]
+   },
+   {
+    "t_wall": 1795664533.4929,
+    "event": "accepted",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 30,
+    "sequence_id": 1,
+    "obs_id": 92,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.009413,
+     0.308283,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     1.0
+    ]
+   },
+   {
+    "t_wall": 1795664533.4963,
+    "event": "started",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 30,
+    "sequence_id": 1,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664534.9884,
+    "event": "completed",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 60,
+    "sequence_id": 1,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.152743,
+     -0.015085,
+     0.25063
+    ],
+    "gripper_qpos": [
+     0.000899,
+     -0.000873
+    ]
+   },
+   {
+    "t_wall": 1795664535.2044,
+    "event": "session_close",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 60,
+    "session_id": "bea569982192736b",
+    "reason": "CONNECTION_LOST"
+   },
+   {
+    "t_wall": 1795664535.2071,
+    "event": "hold",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 60,
+    "reason": "CONNECTION_LOST",
+    "dropped_chunks": 0,
+    "dropped_setpoints": 0
+   },
+   {
+    "t_wall": 1795664535.2084,
+    "event": "episode_result",
+    "run_id": "ea4f41e235b40fcc",
+    "step": 60,
+    "status": "ABORTED",
+    "reason": "CONNECTION_LOST",
+    "sim_time": 3.0
+   }
+  ],
+  "verdict": "PASS",
+  "evidence": "MCU tr\u1ea3 CRC_MISMATCH \u1edf v\u00f2ng 2; sim nh\u1eadn 2 chunk (seq 0,1), 0 \u0111i\u1ec3m c\u1ee7a chunk l\u1ed7i, d\u1eebng \u1edf b\u01b0\u1edbc 60; sim kh\u00f4ng ph\u1ea3i t\u1eeb ch\u1ed1i \u0111i\u1ec3m n\u00e0o (0)"
+ },
+ {
+  "scenario": "iq8_freeze",
+  "title": "Ti\u1ebfn tr\u00ecnh IQ8 treo 3 s gi\u1eefa chunk (docker pause)",
+  "expect": "STM32 HOLD (OUTBOX_OVERFLOW) sau \u2264 0,3 s; sim HOLD HEARTBEAT_TIMEOUT sau ~2 s; tay \u0111\u1ee9ng y\u00ean",
+  "samples": [
+   {
+    "t_s": 0.5,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "HEARTBEAT_TIMEOUT",
+    "session_active": false
+   },
+   {
+    "t_s": 1.5,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "HEARTBEAT_TIMEOUT",
+    "session_active": false
+   },
+   {
+    "t_s": 3.0,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "HEARTBEAT_TIMEOUT",
+    "session_active": false
+   },
+   {
+    "t_s": 4.5,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "HEARTBEAT_TIMEOUT",
+    "session_active": false
+   },
+   {
+    "t_s": 6.0,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "HEARTBEAT_TIMEOUT",
+    "session_active": false
+   }
+  ],
+  "action_at_step": 45,
+  "action_output": "libero-runner-main-1 | libero-runner-main-1",
+  "run": {
+   "policy": "wiggle",
+   "path": "mcu",
+   "started": "2026-11-26 03:42:29",
+   "engine_init_ms": null,
+   "cycles": [
+    {
+     "cycle": 0,
+     "sequence_id": 0,
+     "obs_id": 123,
+     "points": 30,
+     "obs_ms": 34,
+     "infer_ms": 0,
+     "send_ms": 111,
+     "exec_ms": 1549,
+     "status": "RUNNING",
+     "step": 30,
+     "gripper_cmd_last": 1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 106.98
+    }
+   ],
+   "config": {
+    "suite": "libero_object",
+    "task_id": 0,
+    "init_state": 0,
+    "seed": 1000,
+    "cycles": 12,
+    "path": "mcu",
+    "encoding": "png",
+    "run_tag": "20261126-034217-mcu",
+    "policy": "wiggle",
+    "fault": "",
+    "fault_cycle": 2
+   },
+   "mcu_probe_at_start": {
+    "state": "HOLD",
+    "hold_reason": "BOOT",
+    "firmware": 10100,
+    "uptime_ms": 2512,
+    "emitted": 0,
+    "rejected": 0
+   },
+   "run_id": "cbc79db55803a5d4",
+   "mcu": {
+    "forwarded_setpoints": 50,
+    "error": null,
+    "episode_ended_mid_chunk": null,
+    "final_state": "HOLD",
+    "hold_reason": "OUTBOX_OVERFLOW",
+    "forward": {
+     "n": 50,
+     "median_ms": 7.75,
+     "p95_ms": 11.79,
+     "max_ms": 49.76,
+     "max_queue": 1
+    }
+   }
+  },
+  "sim_events": [
+   {
+    "t_wall": 1795664552.1939,
+    "event": "run_start",
+    "run_id": "cbc79db55803a5d4",
+    "step": 0,
+    "reason": "RESET",
+    "task": {
+     "suite": "libero_object",
+     "task_id": 0,
+     "init_state": 0,
+     "seed": 1000,
+     "description": "pick up the alphabet soup and place it in the basket"
+    },
+    "base_pos": [
+     -0.6,
+     0.0,
+     0.0
+    ],
+    "max_steps": 800,
+    "mode": "lockstep",
+    "limits": {
+     "workspace_min_m": [
+      0.05,
+      -0.6,
+      -0.15
+     ],
+     "workspace_max_m": [
+      0.9,
+      0.6,
+      0.95
+     ],
+     "max_reach_m": 0.95,
+     "max_step_pos_m": 0.05,
+     "max_step_rot_rad": 0.35,
+     "max_first_pos_m": 0.15,
+     "max_first_rot_rad": 0.8,
+     "max_obs_age_s": 15.0
+    },
+    "contract": "franka_ee_v1"
+   },
+   {
+    "t_wall": 1795664552.4877,
+    "event": "accepted",
+    "run_id": "cbc79db55803a5d4",
+    "step": 0,
+    "sequence_id": 0,
+    "obs_id": 123,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.00612,
+     0.248456,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     -1.0
+    ]
+   },
+   {
+    "t_wall": 1795664552.4959,
+    "event": "started",
+    "run_id": "cbc79db55803a5d4",
+    "step": 0,
+    "sequence_id": 0,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664553.9816,
+    "event": "completed",
+    "run_id": "cbc79db55803a5d4",
+    "step": 30,
+    "sequence_id": 0,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.15243,
+     0.002524,
+     0.30628
+    ],
+    "gripper_qpos": [
+     0.039307,
+     -0.039322
+    ]
+   },
+   {
+    "t_wall": 1795664554.215,
+    "event": "accepted",
+    "run_id": "cbc79db55803a5d4",
+    "step": 30,
+    "sequence_id": 1,
+    "obs_id": 153,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.009413,
+     0.308283,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     1.0
+    ]
+   },
+   {
+    "t_wall": 1795664554.2169,
+    "event": "started",
+    "run_id": "cbc79db55803a5d4",
+    "step": 30,
+    "sequence_id": 1,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664557.1655,
+    "event": "hold",
+    "run_id": "cbc79db55803a5d4",
+    "step": 50,
+    "reason": "HEARTBEAT_TIMEOUT",
+    "dropped_chunks": 0,
+    "dropped_setpoints": 0
+   },
+   {
+    "t_wall": 1795664557.1663,
+    "event": "episode_result",
+    "run_id": "cbc79db55803a5d4",
+    "step": 50,
+    "status": "ABORTED",
+    "reason": "HEARTBEAT_TIMEOUT",
+    "sim_time": 2.5
+   },
+   {
+    "t_wall": 1795664557.6639,
+    "event": "session_close",
+    "run_id": "cbc79db55803a5d4",
+    "step": 50,
+    "session_id": "ca605427bad37cf5",
+    "reason": "CONNECTION_LOST"
+   }
+  ],
+  "verdict": "PASS",
+  "evidence": "sim HOLD HEARTBEAT_TIMEOUT \u1edf b\u01b0\u1edbc 50; d\u1eebng \u1edf b\u01b0\u1edbc 50; MCU: None / OUTBOX_OVERFLOW"
+ },
+ {
+  "scenario": "iq8_app_killed",
+  "title": "App runner tr\u00ean IQ8 b\u1ecb t\u1eaft gi\u1eefa chunk",
+  "expect": "sim HOLD (ABORT do gateway g\u1eedi tr\u01b0\u1edbc khi ch\u1ebft, ho\u1eb7c CONNECTION_LOST); t\u1ed1i \u0111a 1 b\u01b0\u1edbc \u0111ang ch\u1ea1y d\u1edf ho\u00e0n t\u1ea5t r\u1ed3i \u0111\u1ee9ng y\u00ean; STM32 kh\u00f4ng c\u00f2n ai k\u00e9o \u2192 HOLD",
+  "samples": [
+   {
+    "t_s": 0.5,
+    "step": 55,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "ABORT",
+    "session_active": false
+   },
+   {
+    "t_s": 1.5,
+    "step": 55,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "ABORT",
+    "session_active": false
+   },
+   {
+    "t_s": 3.0,
+    "step": 55,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "ABORT",
+    "session_active": false
+   },
+   {
+    "t_s": 4.5,
+    "step": 55,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "ABORT",
+    "session_active": false
+   },
+   {
+    "t_s": 6.0,
+    "step": 55,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "ABORT",
+    "session_active": false
+   }
+  ],
+  "action_at_step": 45,
+  "action_output": "[INFO] Stopping app \"Libero Runner\"\n[INFO] Stopping microcontroller...\n[INFO] Container libero-runner-main-1 Stopping\n[INFO] Container libero-runner-main-1 Stopped\nProgress[]: 100%\n\u2713 App '\"Libero Runner\" stopped successfully.",
+  "run": {
+   "policy": "wiggle",
+   "path": "mcu",
+   "started": "2026-11-26 03:42:54",
+   "engine_init_ms": null,
+   "cycles": [
+    {
+     "cycle": 0,
+     "sequence_id": 0,
+     "obs_id": 174,
+     "points": 30,
+     "obs_ms": 30,
+     "infer_ms": 0,
+     "send_ms": 127,
+     "exec_ms": 1515,
+     "status": "RUNNING",
+     "step": 30,
+     "gripper_cmd_last": 1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 122.94
+    },
+    {
+     "cycle": 1,
+     "gateway_error": "RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3)"
+    }
+   ],
+   "config": {
+    "suite": "libero_object",
+    "task_id": 0,
+    "init_state": 0,
+    "seed": 1000,
+    "cycles": 12,
+    "path": "mcu",
+    "encoding": "png",
+    "run_tag": "20261126-034241-mcu",
+    "policy": "wiggle",
+    "fault": "",
+    "fault_cycle": 2
+   },
+   "mcu_probe_at_start": {
+    "state": "HOLD",
+    "hold_reason": "BOOT",
+    "firmware": 10100,
+    "uptime_ms": 2523,
+    "emitted": 0,
+    "rejected": 0
+   },
+   "run_id": "b6580031d6d52ab7",
+   "final": {
+    "status": "ABORTED",
+    "end_reason": "ABORT",
+    "step": 54,
+    "hold_reason": "ABORT",
+    "code": null
+   },
+   "mcu": {
+    "forwarded_setpoints": 55,
+    "error": "RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3)",
+    "episode_ended_mid_chunk": null,
+    "final_state": "EXECUTING",
+    "hold_reason": "",
+    "forward": {
+     "n": 55,
+     "median_ms": 6.61,
+     "p95_ms": 9.9,
+     "max_ms": 15.2,
+     "max_queue": 1
+    }
+   }
+  },
+  "sim_events": [
+   {
+    "t_wall": 1795664577.7648,
+    "event": "run_start",
+    "run_id": "b6580031d6d52ab7",
+    "step": 0,
+    "reason": "RESET",
+    "task": {
+     "suite": "libero_object",
+     "task_id": 0,
+     "init_state": 0,
+     "seed": 1000,
+     "description": "pick up the alphabet soup and place it in the basket"
+    },
+    "base_pos": [
+     -0.6,
+     0.0,
+     0.0
+    ],
+    "max_steps": 800,
+    "mode": "lockstep",
+    "limits": {
+     "workspace_min_m": [
+      0.05,
+      -0.6,
+      -0.15
+     ],
+     "workspace_max_m": [
+      0.9,
+      0.6,
+      0.95
+     ],
+     "max_reach_m": 0.95,
+     "max_step_pos_m": 0.05,
+     "max_step_rot_rad": 0.35,
+     "max_first_pos_m": 0.15,
+     "max_first_rot_rad": 0.8,
+     "max_obs_age_s": 15.0
+    },
+    "contract": "franka_ee_v1"
+   },
+   {
+    "t_wall": 1795664578.0739,
+    "event": "accepted",
+    "run_id": "b6580031d6d52ab7",
+    "step": 0,
+    "sequence_id": 0,
+    "obs_id": 174,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.00612,
+     0.248456,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     -1.0
+    ]
+   },
+   {
+    "t_wall": 1795664578.0791,
+    "event": "started",
+    "run_id": "b6580031d6d52ab7",
+    "step": 0,
+    "sequence_id": 0,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664579.5719,
+    "event": "completed",
+    "run_id": "b6580031d6d52ab7",
+    "step": 30,
+    "sequence_id": 0,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.15243,
+     0.002524,
+     0.30628
+    ],
+    "gripper_qpos": [
+     0.039307,
+     -0.039322
+    ]
+   },
+   {
+    "t_wall": 1795664579.7608,
+    "event": "accepted",
+    "run_id": "b6580031d6d52ab7",
+    "step": 30,
+    "sequence_id": 1,
+    "obs_id": 204,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.009413,
+     0.308283,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     1.0
+    ]
+   },
+   {
+    "t_wall": 1795664579.7637,
+    "event": "started",
+    "run_id": "b6580031d6d52ab7",
+    "step": 30,
+    "sequence_id": 1,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664580.9924,
+    "event": "hold",
+    "run_id": "b6580031d6d52ab7",
+    "step": 54,
+    "reason": "ABORT",
+    "dropped_chunks": 0,
+    "dropped_setpoints": 0
+   },
+   {
+    "t_wall": 1795664580.9931,
+    "event": "episode_result",
+    "run_id": "b6580031d6d52ab7",
+    "step": 54,
+    "status": "ABORTED",
+    "reason": "ABORT",
+    "sim_time": 2.7
+   },
+   {
+    "t_wall": 1795664581.0197,
+    "event": "session_close",
+    "run_id": "b6580031d6d52ab7",
+    "step": 55,
+    "session_id": "d02b4dea9a416b00",
+    "reason": "CONNECTION_LOST"
+   }
+  ],
+  "verdict": "PASS",
+  "evidence": "sim HOLD ABORT \u1edf b\u01b0\u1edbc 54 (l\u1ed7i ch\u00e8n \u1edf b\u01b0\u1edbc 45); d\u1eebng \u1edf b\u01b0\u1edbc 55; MCU: RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3) / ",
+  "verdict_original": "FAIL",
+  "evidence_original": "sim HOLD ABORT \u1edf b\u01b0\u1edbc 54 (l\u1ed7i ch\u00e8n \u1edf b\u01b0\u1edbc 45); d\u1eebng \u1edf b\u01b0\u1edbc 55; MCU: RpcError: Request 'franka_mcu_v1' failed: failed to send request: sending request: no such device (3) / "
+ },
+ {
+  "scenario": "relay_killed",
+  "title": "M\u1ea5t \u0111\u01b0\u1eddng IQ8 \u2192 laptop (relay ch\u1ebft) gi\u1eefa chunk",
+  "expect": "sim HOLD CONNECTION_LOST; gateway ABORT STM32; kh\u00f4ng b\u01b0\u1edbc th\u00eam",
+  "samples": [
+   {
+    "t_s": 0.5,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "CONNECTION_LOST",
+    "session_active": false
+   },
+   {
+    "t_s": 1.5,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "CONNECTION_LOST",
+    "session_active": false
+   },
+   {
+    "t_s": 3.0,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "CONNECTION_LOST",
+    "session_active": false
+   },
+   {
+    "t_s": 4.5,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "CONNECTION_LOST",
+    "session_active": false
+   },
+   {
+    "t_s": 6.0,
+    "step": 50,
+    "status": "ABORTED",
+    "hold_latched": true,
+    "hold_reason": "CONNECTION_LOST",
+    "session_active": false
+   }
+  ],
+  "action_at_step": 45,
+  "action_output": "",
+  "run": {
+   "policy": "wiggle",
+   "path": "mcu",
+   "started": "2026-11-26 03:43:20",
+   "engine_init_ms": null,
+   "cycles": [
+    {
+     "cycle": 0,
+     "sequence_id": 0,
+     "obs_id": 230,
+     "points": 30,
+     "obs_ms": 34,
+     "infer_ms": 0,
+     "send_ms": 95,
+     "exec_ms": 1537,
+     "status": "RUNNING",
+     "step": 30,
+     "gripper_cmd_last": 1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 90.82
+    }
+   ],
+   "config": {
+    "suite": "libero_object",
+    "task_id": 0,
+    "init_state": 0,
+    "seed": 1000,
+    "cycles": 12,
+    "path": "mcu",
+    "encoding": "png",
+    "run_tag": "20261126-034306-mcu",
+    "policy": "wiggle",
+    "fault": "",
+    "fault_cycle": 2
+   },
+   "mcu_probe_at_start": {
+    "state": "HOLD",
+    "hold_reason": "BOOT",
+    "firmware": 10100,
+    "uptime_ms": 2639,
+    "emitted": 0,
+    "rejected": 0
+   },
+   "run_id": "a430a754296b117e",
+   "mcu": {
+    "forwarded_setpoints": 50,
+    "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+    "episode_ended_mid_chunk": null,
+    "final_state": "HOLD",
+    "hold_reason": "ABORT",
+    "forward": {
+     "n": 50,
+     "median_ms": 6.39,
+     "p95_ms": 9.52,
+     "max_ms": 10.1,
+     "max_queue": 1
+    }
+   }
+  },
+  "sim_events": [
+   {
+    "t_wall": 1795664603.3299,
+    "event": "run_start",
+    "run_id": "a430a754296b117e",
+    "step": 0,
+    "reason": "RESET",
+    "task": {
+     "suite": "libero_object",
+     "task_id": 0,
+     "init_state": 0,
+     "seed": 1000,
+     "description": "pick up the alphabet soup and place it in the basket"
+    },
+    "base_pos": [
+     -0.6,
+     0.0,
+     0.0
+    ],
+    "max_steps": 800,
+    "mode": "lockstep",
+    "limits": {
+     "workspace_min_m": [
+      0.05,
+      -0.6,
+      -0.15
+     ],
+     "workspace_max_m": [
+      0.9,
+      0.6,
+      0.95
+     ],
+     "max_reach_m": 0.95,
+     "max_step_pos_m": 0.05,
+     "max_step_rot_rad": 0.35,
+     "max_first_pos_m": 0.15,
+     "max_first_rot_rad": 0.8,
+     "max_obs_age_s": 15.0
+    },
+    "contract": "franka_ee_v1"
+   },
+   {
+    "t_wall": 1795664603.5905,
+    "event": "accepted",
+    "run_id": "a430a754296b117e",
+    "step": 0,
+    "sequence_id": 0,
+    "obs_id": 230,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.00612,
+     0.248456,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     -1.0
+    ]
+   },
+   {
+    "t_wall": 1795664603.5951,
+    "event": "started",
+    "run_id": "a430a754296b117e",
+    "step": 0,
+    "sequence_id": 0,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664605.084,
+    "event": "completed",
+    "run_id": "a430a754296b117e",
+    "step": 30,
+    "sequence_id": 0,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.15243,
+     0.002524,
+     0.30628
+    ],
+    "gripper_qpos": [
+     0.039307,
+     -0.039322
+    ]
+   },
+   {
+    "t_wall": 1795664605.308,
+    "event": "accepted",
+    "run_id": "a430a754296b117e",
+    "step": 30,
+    "sequence_id": 1,
+    "obs_id": 260,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.009413,
+     0.308283,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     1.0
+    ]
+   },
+   {
+    "t_wall": 1795664605.3125,
+    "event": "started",
+    "run_id": "a430a754296b117e",
+    "step": 30,
+    "sequence_id": 1,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664606.3218,
+    "event": "session_close",
+    "run_id": "a430a754296b117e",
+    "step": 50,
+    "session_id": "8989b8c6cf810f2d",
+    "reason": "CONNECTION_LOST"
+   },
+   {
+    "t_wall": 1795664606.3244,
+    "event": "hold",
+    "run_id": "a430a754296b117e",
+    "step": 50,
+    "reason": "CONNECTION_LOST",
+    "dropped_chunks": 0,
+    "dropped_setpoints": 0
+   },
+   {
+    "t_wall": 1795664606.3266,
+    "event": "episode_result",
+    "run_id": "a430a754296b117e",
+    "step": 50,
+    "status": "ABORTED",
+    "reason": "CONNECTION_LOST",
+    "sim_time": 2.5
+   }
+  ],
+  "verdict": "PASS",
+  "evidence": "sim HOLD CONNECTION_LOST \u1edf b\u01b0\u1edbc 50 (l\u1ed7i ch\u00e8n \u1edf b\u01b0\u1edbc 45); d\u1eebng \u1edf b\u01b0\u1edbc 50; MCU: ConnectionResetError: [Errno 104] Connection reset by peer / ABORT"
+ },
+ {
+  "scenario": "sim_crash",
+  "title": "Simulation tr\u00ean laptop ch\u1ebft gi\u1eefa chunk",
+  "expect": "runner tr\u00ean board m\u1ea5t k\u1ebft n\u1ed1i \u2192 gateway ABORT STM32 \u2192 MCU HOLD; kh\u00f4ng treo",
+  "samples": [
+   {
+    "t_s": 0.5,
+    "server": "down"
+   },
+   {
+    "t_s": 1.5,
+    "server": "down"
+   },
+   {
+    "t_s": 3.0,
+    "server": "down"
+   },
+   {
+    "t_s": 4.5,
+    "server": "down"
+   },
+   {
+    "t_s": 6.0,
+    "server": "down"
+   }
+  ],
+  "action_at_step": 45,
+  "action_output": "server killed",
+  "run": {
+   "policy": "wiggle",
+   "path": "mcu",
+   "started": "2026-11-26 03:43:45",
+   "engine_init_ms": null,
+   "cycles": [
+    {
+     "cycle": 0,
+     "sequence_id": 0,
+     "obs_id": 281,
+     "points": 30,
+     "obs_ms": 36,
+     "infer_ms": 1,
+     "send_ms": 115,
+     "exec_ms": 1541,
+     "status": "RUNNING",
+     "step": 30,
+     "gripper_cmd_last": 1.0,
+     "mcu_rpc_calls": 10,
+     "mcu_submit_ms": 112.04
+    }
+   ],
+   "config": {
+    "suite": "libero_object",
+    "task_id": 0,
+    "init_state": 0,
+    "seed": 1000,
+    "cycles": 12,
+    "path": "mcu",
+    "encoding": "png",
+    "run_tag": "20261126-034332-mcu",
+    "policy": "wiggle",
+    "fault": "",
+    "fault_cycle": 2
+   },
+   "mcu_probe_at_start": {
+    "state": "HOLD",
+    "hold_reason": "BOOT",
+    "firmware": 10100,
+    "uptime_ms": 2539,
+    "emitted": 0,
+    "rejected": 0
+   },
+   "run_id": "14f1b022747d7e44",
+   "mcu": {
+    "forwarded_setpoints": 59,
+    "error": "BrokenPipeError: [Errno 32] Broken pipe",
+    "episode_ended_mid_chunk": null,
+    "final_state": "HOLD",
+    "hold_reason": "ABORT",
+    "forward": {
+     "n": 59,
+     "median_ms": 7.44,
+     "p95_ms": 57.85,
+     "max_ms": 143.52,
+     "max_queue": 2
+    }
+   }
+  },
+  "sim_events": [
+   {
+    "t_wall": 1795664628.4965,
+    "event": "run_start",
+    "run_id": "14f1b022747d7e44",
+    "step": 0,
+    "reason": "RESET",
+    "task": {
+     "suite": "libero_object",
+     "task_id": 0,
+     "init_state": 0,
+     "seed": 1000,
+     "description": "pick up the alphabet soup and place it in the basket"
+    },
+    "base_pos": [
+     -0.6,
+     0.0,
+     0.0
+    ],
+    "max_steps": 800,
+    "mode": "lockstep",
+    "limits": {
+     "workspace_min_m": [
+      0.05,
+      -0.6,
+      -0.15
+     ],
+     "workspace_max_m": [
+      0.9,
+      0.6,
+      0.95
+     ],
+     "max_reach_m": 0.95,
+     "max_step_pos_m": 0.05,
+     "max_step_rot_rad": 0.35,
+     "max_first_pos_m": 0.15,
+     "max_first_rot_rad": 0.8,
+     "max_obs_age_s": 15.0
+    },
+    "contract": "franka_ee_v1"
+   },
+   {
+    "t_wall": 1795664628.779,
+    "event": "accepted",
+    "run_id": "14f1b022747d7e44",
+    "step": 0,
+    "sequence_id": 0,
+    "obs_id": 281,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.00612,
+     0.248456,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     -1.0
+    ]
+   },
+   {
+    "t_wall": 1795664628.7807,
+    "event": "started",
+    "run_id": "14f1b022747d7e44",
+    "step": 0,
+    "sequence_id": 0,
+    "source": "mcu"
+   },
+   {
+    "t_wall": 1795664630.2662,
+    "event": "completed",
+    "run_id": "14f1b022747d7e44",
+    "step": 30,
+    "sequence_id": 0,
+    "source": "mcu",
+    "points": 30,
+    "eef_pos": [
+     -0.15243,
+     0.002524,
+     0.30628
+    ],
+    "gripper_qpos": [
+     0.039307,
+     -0.039322
+    ]
+   },
+   {
+    "t_wall": 1795664630.5233,
+    "event": "accepted",
+    "run_id": "14f1b022747d7e44",
+    "step": 30,
+    "sequence_id": 1,
+    "obs_id": 311,
+    "source": "mcu",
+    "first": [
+     -0.152552,
+     -0.009413,
+     0.308283,
+     -2.19283,
+     -2.190695,
+     0.063406,
+     1.0
+    ]
+   },
+   {
+    "t_wall": 1795664630.5251,
+    "event": "started",
+    "run_id": "14f1b022747d7e44",
+    "step": 30,
+    "sequence_id": 1,
+    "source": "mcu"
+   }
+  ],
+  "verdict": "PASS",
+  "evidence": "runner tr\u00ean board: BrokenPipeError: [Errno 32] Broken pipe; MCU cu\u1ed1i HOLD (ABORT); b\u01b0\u1edbc cu\u1ed1i trong log sim 30"
+ }
+]

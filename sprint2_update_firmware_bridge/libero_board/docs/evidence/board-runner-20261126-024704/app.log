@@ -1,0 +1,65 @@
+[main] Using CPython 3.13.18 interpreter at: /usr/local/bin/python
+[main] Creating virtual environment at: .cache/.venv
+[main] Using Python 3.13.18 environment at: .cache/.venv
+[main] Resolved 26 packages in 2.20s
+[main] Downloading sympy (6.0MiB)
+[main] Downloading tokenizers (3.4MiB)
+[main] Downloading onnxruntime (22.1MiB)
+[main] Downloading hf-xet (3.9MiB)
+[main] Downloading pillow (6.2MiB)
+[main] Downloading numpy (14.6MiB)
+[main] Downloading onnxruntime-qnn (84.4MiB)
+[main]  Downloaded tokenizers
+[main]  Downloaded hf-xet
+[main]  Downloaded sympy
+[main]  Downloaded pillow
+[main]  Downloaded numpy
+[main]  Downloaded onnxruntime
+[main]  Downloaded onnxruntime-qnn
+[main] Prepared 26 packages in 36.09s
+[main] Installed 26 packages in 60ms
+[main] Bytecode compiled 3075 files in 3.72s
+[main]  + anyio==4.16.0
+[main]  + click==8.5.1
+[main]  + coloredlogs==15.0.1
+[main]  + filelock==4.3.1
+[main]  + flatbuffers==25.12.19
+[main]  + fsspec==2026.9.0
+[main]  + h11==0.16.0
+[main]  + hf-xet==1.8.0
+[main]  + httpcore2==2.16.2
+[main]  + httpx2==2.16.2
+[main]  + huggingface-hub==2.4.0
+[main]  + humanfriendly==10.0
+[main]  + idna==3.20
+[main]  + mpmath==1.3.0
+[main]  + numpy==2.5.5
+[main]  + onnxruntime==1.32.0
+[main]  + onnxruntime-qnn==2.8.0
+[main]  + packaging==26.4
+[main]  + pillow==13.0.0
+[main]  + protobuf==7.36.2
+[main]  + pyyaml==6.0.4
+[main]  + sympy==1.14.0
+[main]  + tokenizers==0.23.3
+[main]  + tqdm==4.70.1
+[main]  + truststore==0.10.5
+[main]  + typing-extensions==4.16.0
+[main] Clearing cache at: .cache/uv
+[main] Removed 3986 files (5.9MiB)
+[main] ======== App is starting ============================
+[main] 2026-11-26 02:48:31.207 INFO - [MainThread] App:  App started
+[main] [0;93m2026-11-26 02:48:31.967762425 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 2073.8 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 882.7 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 1547.3 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=4503.8 ms).
+[main] RUNNER engine ready in 5.1s init_ms={'vision': 2073.7702030000946, 'bart': 882.7286349996939, 'core': 1547.3429550002038}
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'firmware': 10100, 'uptime_ms': 50613, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_spatial:0 "pick up the black bowl between the plate and the ramekin and place it on the plate" (4.5s) run edeac3943303531c
+[main] [xvla-app] chunk #1: total=382.8ms (pre=47.3, vis2=83.2, bart=6.2, proj=23.1, core10=223.0)
+[main] [runner] gateway stopped: MCU HOLD (OUTBOX_OVERFLOW)
+[main] [runner] END {'status': 'ABORTED', 'end_reason': 'ABORT', 'step': 10, 'hold_reason': 'ABORT', 'code': None}
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] RUN_DONE run_20261126-024844.json {"status": "ABORTED", "end_reason": "ABORT", "step": 10, "hold_reason": "ABORT", "code": null}

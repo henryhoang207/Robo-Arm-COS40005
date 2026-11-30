@@ -1,0 +1,18 @@
+# Bí mật: không push
+**/.board-token
+**/.operator-token
+.env
+.env.*
+# Sinh ra khi chạy (evidence chính thức nằm ở libero_board/docs/evidence)
+libero_board/runtime/
+libero_board/fw/host/build/
+__pycache__/
+*.py[cod]
+.venv/
+# File nặng
+*.zip
+*.safetensors
+*.bin
+*.npy
+*.npz
+*.onnx.data
