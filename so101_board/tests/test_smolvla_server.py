@@ -167,32 +167,32 @@ def test_usb_tunnel_status_does_not_block_behind_slow_infer():
 
     from so101_board.usb_tunnel import WinRelay
 
-    runner = FakeRunner(delay_s=0.5)
+    runner = FakeRunner(delay_s=2.0)
     srv = create_server("127.0.0.1", 0, runner)
     port = srv.server_address[1]
     t = threading.Thread(target=srv.serve_forever, daemon=True)
     t.start()
     relay = WinRelay(sys.executable, port, max_workers=2)
     try:
-        infer_out: list[tuple[int, bytes]] = []
+        infer_out: list[tuple[int, bytes, float]] = []
         body = json.dumps(_sample_payload(k=4)).encode("utf-8")
 
         def run_infer():
-            infer_out.append(relay.forward("POST", "/api/infer", body, timeout=5.0))
+            code, raw = relay.forward("POST", "/api/infer", body, timeout=5.0)
+            infer_out.append((code, raw, time.monotonic()))
 
         th = threading.Thread(target=run_infer)
         th.start()
-        time.sleep(0.08)  # let POST /api/infer enter the slow server handler
+        time.sleep(0.15)  # let POST /api/infer enter the slow server handler
 
-        t0 = time.monotonic()
         status_code, status_raw = relay.forward("GET", "/api/status", None, timeout=2.0)
-        elapsed = time.monotonic() - t0
+        status_done_at = time.monotonic()
 
         th.join(timeout=5.0)
         assert status_code == 200
         assert json.loads(status_raw.decode("utf-8"))["ok"] is True
-        assert elapsed < 0.35, f"GET /api/status blocked behind POST /api/infer ({elapsed:.2f}s)"
         assert infer_out and infer_out[0][0] == 200
+        assert status_done_at < infer_out[0][2], "GET /api/status did not complete before slow POST /api/infer"
     finally:
         relay.close()
         srv.shutdown()
