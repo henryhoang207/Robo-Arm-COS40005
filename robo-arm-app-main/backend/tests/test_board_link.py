@@ -296,7 +296,9 @@ def test_so101_board_link_drives_sim_and_streams_telemetry(make_board_be):
     assert len(sim_fake.chunks_received) == 2
     assert board_fake.infer_calls[0]["k"] == 10
     assert any(m["type"] == "telemetry" for m in ws.seen)
-    assert any(m["type"] == "pipeline" and m["steps"].get("ai") == 434.0 for m in ws.seen)
+    assert any(m["type"] == "pipeline" and m["steps"].get("ai") == 434 for m in ws.seen)
+    # After the run finishes, pipeline steps reset cleanly to {} on subsequent heartbeats.
+    assert be.core.hub.pipeline_steps == {}
     ws.close()
 
 
@@ -326,8 +328,10 @@ def test_stop_cancels_board_loop_with_zero_post_stop_chunks(make_board_be):
     assert ws.reply("c1")["type"] == "ack"
     ws.task("running")
     be.wait(lambda: len(sim_fake.chunks_received) >= 1, timeout=5)
+    assert be.core.hub.pipeline_steps == {"ai": 434}
     ws.send({"type": "stop", "id": "s1"})
     ws.until(lambda m: m["type"] == "stop_ack", timeout=5)
+    assert be.core.hub.pipeline_steps == {}
     chunks_at_stop = len(sim_fake.chunks_received)
     import time
 

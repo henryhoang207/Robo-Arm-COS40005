@@ -116,13 +116,14 @@ class Runner:
     def _on_board_timing(self, timings_ms: dict[str, Any]) -> None:
         total = timings_ms.get("total")
         if isinstance(total, (int, float)) and not isinstance(total, bool):
-            self.hub.broadcast(
-                PipelineOut(ts=now_ms(), steps={"ai": round(float(total), 1)}).wire()
-            )
+            steps = {"ai": round(float(total))}
+            self.hub.pipeline_steps = steps
+            self.hub.broadcast(PipelineOut(ts=now_ms(), steps=dict(steps)).wire())
             if self.state.run is not None:
                 self.storage.add_event(self.state.run.run_id, "board_chunk", dict(timings_ms))
 
     def _cancel_board(self) -> None:
+        self.hub.pipeline_steps = {}
         cancel = getattr(self.board, "cancel", None)
         if callable(cancel):
             cancel()
