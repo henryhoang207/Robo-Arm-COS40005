@@ -68,6 +68,15 @@ class Settings(BaseSettings):
     protocol_file: Path = BACKEND_DIR / "config" / "protocol.dev.json"
     fe_dist_dir: Path = BACKEND_DIR.parent / "dist"
 
+    # Unified multi-arm mode: keep both SO-101 and Franka Panda (LIBERO) wired so the user
+    # can switch arms live in the Web UI (`POST /api/v1/arm`) without restarting the backend.
+    multi_arm: bool = False
+    default_arm: Literal["so101", "panda"] = "so101"
+    so101_profiles_file: Path = BACKEND_DIR / "config" / "profiles.so101-board.json"
+    so101_protocol_file: Path = BACKEND_DIR / "config" / "protocol.dev.json"
+    panda_profiles_file: Path = BACKEND_DIR / "config" / "profiles.libero.json"
+    panda_protocol_file: Path = BACKEND_DIR / "config" / "protocol.libero.json"
+
     mode: Literal["dev", "scored"] = "dev"
     evidence_class: str = "laptop"
     # Vite dev server. The page the BE serves itself is always allowed (same origin).

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { ALL_JOINTS, config, type AngleUnit, type ViewPreset } from '../config';
 import type { Transport } from '../transport/Transport';
 import type {
+  ArmId,
   ArmStateMsg,
   IncomingMessage,
   JointName,
@@ -54,6 +55,8 @@ export interface Actions {
   swapLarge: (slot: LargeSlot) => void;
   pauseCharts: (at: number | null) => void;
   setRobot: (source: UiState['robotSource'], limits: UiState['robotLimits']) => void;
+  setActiveArm: (arm: ArmId) => void;
+  applyArmSwitch: (arm: ArmId) => void;
   reset: () => void;
 }
 
@@ -100,6 +103,8 @@ export function initialUi(): UiState {
     chartPausedAt: null,
     robotLimits: {},
     robotSource: 'loading',
+    activeArm: null,
+    armSwitchKey: 0,
   };
 }
 
@@ -315,6 +320,20 @@ export function applyMessage(
     }
     case 'pipeline':
       return { ...base, pipeline: msg };
+    case 'arm_changed':
+      return {
+        ...base,
+        samples: [],
+        arm: [],
+        cameras: {},
+        pipeline: null,
+        tracking: initialTracking,
+        robotError: null,
+        awaitingReady: false,
+        stop: { phase: 'idle', id: null, requestedAt: null },
+        task: { id: null, state: 'idle' },
+        events: logEvent(s, 'arm_changed', msg, at),
+      };
   }
 }
 
@@ -363,7 +382,20 @@ export const useStore = create<StoreState>()((set, get) => {
       };
     },
 
-    receive: (msg, at = Date.now()) => set((s) => applyMessage(s, msg, at)),
+    receive: (msg, at = Date.now()) =>
+      set((s) => {
+        if (msg.type === 'arm_changed') {
+          if (s.activeArm === msg.arm) return { lastMessageAt: at };
+          return {
+            ...applyMessage(s, msg, at),
+            activeArm: msg.arm,
+            armSwitchKey: s.armSwitchKey + 1,
+            selectedJoint: null,
+            chartPausedAt: null,
+          };
+        }
+        return applyMessage(s, msg, at);
+      }),
 
     tick: (now = Date.now()) => set({ now }),
 
@@ -429,6 +461,26 @@ export const useStore = create<StoreState>()((set, get) => {
     swapLarge: (slot) => set((s) => ({ largeSlot: s.largeSlot === slot ? 'viewer' : slot })),
     pauseCharts: (chartPausedAt) => set({ chartPausedAt }),
     setRobot: (robotSource, robotLimits) => set({ robotSource, robotLimits }),
+    setActiveArm: (activeArm) => set((s) => (s.activeArm === activeArm ? {} : { activeArm })),
+    applyArmSwitch: (arm) =>
+      set((s) => {
+        if (s.activeArm === arm) return {};
+        return {
+          activeArm: arm,
+          armSwitchKey: s.armSwitchKey + 1,
+          samples: [],
+          arm: [],
+          cameras: {},
+          pipeline: null,
+          tracking: initialTracking,
+          robotError: null,
+          awaitingReady: false,
+          stop: { phase: 'idle', id: null, requestedAt: null },
+          task: { id: null, state: 'idle' },
+          selectedJoint: null,
+          chartPausedAt: null,
+        };
+      }),
 
     reset: () => set({ ...initialMonitorState(), ...initialUi() }),
   };

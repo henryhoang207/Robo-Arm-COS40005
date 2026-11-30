@@ -216,6 +216,14 @@ class PingOut(_Out):
     id: str
 
 
+class ArmChangedOut(_Out):
+    """Broadcast when the active robot arm switches in multi-arm mode."""
+
+    type: Literal["arm_changed"] = "arm_changed"
+    ts: int
+    arm: Literal["so101", "panda"]
+
+
 Outgoing = Annotated[
     Union[
         TelemetryOut,
@@ -229,6 +237,7 @@ Outgoing = Annotated[
         PipelineOut,
         CameraOut,
         PingOut,
+        ArmChangedOut,
     ],
     Field(discriminator="type"),
 ]

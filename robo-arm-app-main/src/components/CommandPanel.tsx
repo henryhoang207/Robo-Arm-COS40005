@@ -18,9 +18,19 @@ export function CommandPanel({ derived }: { derived: DerivedStatus }) {
   const [object, setObject] = useState<ObjectId>(config.objects[0]!.id);
   const [profileId, setProfileId] = useState('');
   const profiles = useProfiles();
+  const armSwitchKey = useStore((s) => s.armSwitchKey);
   const driver = useStore((s) => s.driver);
   const chosen = profiles.find((p) => p.id === profileId);
   const blockedProfiles = profiles.filter((p) => !p.enabled);
+
+  useEffect(() => {
+    const enabled = profiles.filter((p) => p.enabled);
+    if (profileId && !profiles.some((p) => p.id === profileId)) {
+      setProfileId(enabled.length === 1 ? enabled[0]!.id : '');
+    } else if (!profileId && armSwitchKey > 0 && enabled.length === 1) {
+      setProfileId(enabled[0]!.id);
+    }
+  }, [profiles, profileId, armSwitchKey]);
 
   const template = config.templates.find((x) => x.id === templateId) ?? config.templates[0]!;
   const params = { object };
@@ -28,6 +38,10 @@ export function CommandPanel({ derived }: { derived: DerivedStatus }) {
   const protocol = useProtocol();
   const free = protocol?.free_text === true;
   const [prompt, setPrompt] = useState<string | null>(null);
+  useEffect(() => {
+    setPrompt(null);
+    setChecked(null);
+  }, [protocol?.id]);
   const promptText = prompt ?? protocol?.ui_text ?? '';
   // The preview is kept with the text it answers, so a stale answer is never shown.
   const [checked, setChecked] = useState<{ text: string; goal: GoalPreview | null } | null>(null);

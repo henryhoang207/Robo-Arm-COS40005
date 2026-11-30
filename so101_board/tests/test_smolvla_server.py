@@ -197,3 +197,62 @@ def test_usb_tunnel_status_does_not_block_behind_slow_infer():
         relay.close()
         srv.shutdown()
         srv.server_close()
+
+
+def test_usb_tunnel_raw_tcp_binary_framing_is_bit_exact():
+    """Raw TCP relay (used for X-VLA :8766) must preserve binary frames with CR/LF/NUL/0x1a bytes."""
+    import socket
+    import socketserver
+    import struct
+    import sys
+
+    from so101_board.usb_tunnel import ReusableTCPServer, make_tcp_handler
+
+    frame_fmt = struct.Struct("<II")
+
+    class EchoFrameHandler(socketserver.BaseRequestHandler):
+        def handle(self):
+            while True:
+                hdr_raw = b""
+                while len(hdr_raw) < frame_fmt.size:
+                    chunk = self.request.recv(frame_fmt.size - len(hdr_raw))
+                    if not chunk:
+                        return
+                    hdr_raw += chunk
+                hlen, plen = frame_fmt.unpack(hdr_raw)
+                body = b""
+                while len(body) < hlen + plen:
+                    chunk = self.request.recv(hlen + plen - len(body))
+                    if not chunk:
+                        return
+                    body += chunk
+                self.request.sendall(frame_fmt.pack(hlen, plen) + body)
+
+    target = ReusableTCPServer(("127.0.0.1", 0), EchoFrameHandler)
+    target_port = target.server_address[1]
+    t_target = threading.Thread(target=target.serve_forever, daemon=True)
+    t_target.start()
+
+    proxy = ReusableTCPServer(("127.0.0.1", 0), make_tcp_handler(sys.executable, target_port))
+    proxy_port = proxy.server_address[1]
+    t_proxy = threading.Thread(target=proxy.serve_forever, daemon=True)
+    t_proxy.start()
+
+    try:
+        header = b'{"cmd":"infer_e2e","ok":true}'
+        # Include CR, LF, NUL, and Ctrl-Z (0x1a) to verify O_BINARY preservation.
+        payload = bytes(range(256)) * 8 + b"\r\n\x00\x1a\xff"
+        wire = frame_fmt.pack(len(header), len(payload)) + header + payload
+        with socket.create_connection(("127.0.0.1", proxy_port), timeout=5.0) as sock:
+            sock.sendall(wire)
+            got = bytearray()
+            while len(got) < len(wire):
+                chunk = sock.recv(65536)
+                assert chunk, "unexpected EOF"
+                got.extend(chunk)
+        assert bytes(got) == wire
+    finally:
+        proxy.shutdown()
+        proxy.server_close()
+        target.shutdown()
+        target.server_close()

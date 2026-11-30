@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Pure USB-C HTTP tunnel from WSL2 `127.0.0.1:<port>` to VENTUNO Q `127.0.0.1:<port>`.
+"""Pure USB-C HTTP & raw-TCP tunnel from WSL2 `127.0.0.1:<port>` to VENTUNO Q `127.0.0.1:<port>`.
 
-Why this exists: under WSL2 NAT networking, Windows `adb.exe forward tcp:8767 tcp:8767` binds
-Windows `127.0.0.1:8767`, which is not shared with WSL2's `127.0.0.1`. This script sets up
-native USB-C `adb.exe forward` once, then keeps a pool of persistent Windows `python.exe` stdio
-workers open to relay HTTP requests between WSL `127.0.0.1:<port>` and Windows `127.0.0.1:<port>`
-with ~3 ms latency, concurrent health checks during slow inference, zero Wi-Fi/LAN, and zero Windows Firewall rules.
+Why this exists: under WSL2 NAT networking, Windows `adb.exe forward tcp:<port> tcp:<port>` binds
+Windows `127.0.0.1:<port>`, which is not shared with WSL2's `127.0.0.1`. This script sets up
+native USB-C `adb.exe forward` for every requested port, then relays:
+  - HTTP ports (e.g. SmolVLA :8767, X-VLA status :8080) through a pool of persistent Windows
+    `python.exe` stdio workers (~3 ms latency, concurrent health checks during slow inference).
+  - Raw binary TCP ports (e.g. X-VLA RPC :8766) through per-connection binary Windows `python.exe`
+    socket pumps (bit-exact `O_BINARY` framing, zero Wi-Fi/LAN, zero Windows Firewall rules).
 
 Run in WSL:
-    python3 so101_board/usb_tunnel.py --port 8767
+    python3 so101_board/usb_tunnel.py --port 8767          # SO-101 SmolVLA only
+    python3 so101_board/usb_tunnel.py --all                # SmolVLA :8767 + X-VLA :8766 & :8080
 """
 from __future__ import annotations
 
@@ -19,6 +22,8 @@ import json
 import os
 import shutil
 import signal
+import socket
+import socketserver
 import subprocess
 import sys
 import threading
@@ -31,10 +36,10 @@ WIN_PYTHON_CANDIDATES = (
     "/mnt/c/Users/*/AppData/Local/Programs/Python/Python*/python.exe",
 )
 
-# Runs once on Windows via `python.exe`: relays 1-line JSON HTTP calls to Windows 127.0.0.1:<port>.
+# Runs on Windows via `python.exe`: relays 1-line JSON HTTP calls to Windows 127.0.0.1:<port>.
 WIN_WORKER_CODE = r"""
 import base64, json, sys
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
 port = int(sys.argv[1])
@@ -60,6 +65,60 @@ for raw in sys.stdin:
         reply = {"status": 502, "body_b64": base64.b64encode(err).decode("ascii")}
     out.write(json.dumps(reply) + "\n")
     out.flush()
+""".strip()
+
+# Runs on Windows via `python.exe`: raw bidirectional binary pipe stdin/stdout <-> 127.0.0.1:<port>.
+WIN_TCP_BRIDGE_CODE = r"""
+import os, socket, sys, threading
+
+if sys.platform == "win32":
+    import msvcrt
+    msvcrt.setmode(sys.stdin.fileno(), os.O_BINARY)
+    msvcrt.setmode(sys.stdout.fileno(), os.O_BINARY)
+
+port = int(sys.argv[1])
+try:
+    sock = socket.create_connection(("127.0.0.1", port), timeout=10.0)
+except OSError:
+    sys.exit(2)
+sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+sock.settimeout(None)
+stdin_fd = sys.stdin.fileno()
+stdout_fd = sys.stdout.fileno()
+
+def in_to_sock():
+    try:
+        while True:
+            chunk = os.read(stdin_fd, 65536)
+            if not chunk:
+                break
+            sock.sendall(chunk)
+    except OSError:
+        pass
+    finally:
+        try:
+            sock.shutdown(socket.SHUT_WR)
+        except OSError:
+            pass
+
+t = threading.Thread(target=in_to_sock, daemon=True)
+t.start()
+try:
+    while True:
+        data = sock.recv(65536)
+        if not data:
+            break
+        view = memoryview(data)
+        sent = 0
+        while sent < len(view):
+            sent += os.write(stdout_fd, view[sent:])
+except OSError:
+    pass
+finally:
+    try:
+        sock.close()
+    except OSError:
+        pass
 """.strip()
 
 
@@ -145,7 +204,6 @@ class WinRelay:
         self._idle: list[_WinWorker] = []
         self._all: list[_WinWorker] = []
         self._closed = False
-        # Warm one worker immediately so the first request pays zero spawn latency.
         first = _WinWorker(win_python, port)
         self._idle.append(first)
         self._all.append(first)
@@ -204,7 +262,12 @@ class ReusableHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
 
 
-def make_handler(relay: WinRelay):
+class ReusableTCPServer(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def make_http_handler(relay: WinRelay):
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -236,11 +299,85 @@ def make_handler(relay: WinRelay):
     return Handler
 
 
+def make_tcp_handler(win_python: str, target_port: int):
+    """Per-connection raw binary TCP relay through Windows `python.exe` -> 127.0.0.1:<target_port>."""
+
+    class TcpHandler(socketserver.BaseRequestHandler):
+        def handle(self) -> None:
+            sock: socket.socket = self.request
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            proc = subprocess.Popen(
+                [win_python, "-u", "-c", WIN_TCP_BRIDGE_CODE, str(target_port)],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=sys.stderr,
+                bufsize=0,
+            )
+            assert proc.stdin is not None and proc.stdout is not None
+            stdin_fd = proc.stdin.fileno()
+            stdout_fd = proc.stdout.fileno()
+
+            def sock_to_proc() -> None:
+                try:
+                    while True:
+                        data = sock.recv(65536)
+                        if not data:
+                            break
+                        view = memoryview(data)
+                        sent = 0
+                        while sent < len(view):
+                            sent += os.write(stdin_fd, view[sent:])
+                except OSError:
+                    pass
+                finally:
+                    try:
+                        proc.stdin.close()
+                    except OSError:
+                        pass
+
+            t = threading.Thread(target=sock_to_proc, daemon=True)
+            t.start()
+            try:
+                while True:
+                    chunk = os.read(stdout_fd, 65536)
+                    if not chunk:
+                        break
+                    sock.sendall(chunk)
+            except OSError:
+                pass
+            finally:
+                try:
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                if proc.poll() is None:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+
+    return TcpHandler
+
+
+def _parse_ports(raw: str | None) -> list[int]:
+    if not raw:
+        return []
+    return [int(p.strip()) for p in raw.split(",") if p.strip()]
+
+
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description="WSL2 -> VENTUNO Q USB-C ADB HTTP tunnel")
+    parser = argparse.ArgumentParser(description="WSL2 -> VENTUNO Q USB-C ADB HTTP & TCP tunnel")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8767, help="Local WSL & Windows forwarded port")
-    parser.add_argument("--remote-port", type=int, default=None, help="Board port (defaults to --port)")
+    parser.add_argument("--port", type=int, default=8767, help="Single HTTP port (default: 8767)")
+    parser.add_argument("--remote-port", type=int, default=None, help="Board port for --port (defaults to --port)")
+    parser.add_argument("--http-ports", default=None, help="Comma-separated HTTP ports to forward (e.g. 8767,8080)")
+    parser.add_argument("--tcp-ports", default=None, help="Comma-separated raw TCP ports to forward (e.g. 8766)")
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Forward all demo ports over USB-C: HTTP 8767 (SmolVLA) + HTTP 8080 & TCP 8766 (X-VLA)",
+    )
     parser.add_argument("--serial", default=None, help="Specific ADB USB serial (default: -d)")
     parser.add_argument("--adb", default=None, help="Path to adb.exe")
     parser.add_argument("--win-python", default=None, help="Path to Windows python.exe")
@@ -248,28 +385,66 @@ def main(argv: list[str] | None = None) -> None:
 
     adb = find_adb(args.adb)
     win_py = find_win_python(args.win_python)
-    remote = args.remote_port or args.port
-    adb_cmd = [adb, *(["-s", args.serial] if args.serial else ["-d"]), "forward", f"tcp:{args.port}", f"tcp:{remote}"]
-    subprocess.run(adb_cmd, check=True)
+    adb_prefix = [adb, *(["-s", args.serial] if args.serial else ["-d"])]
 
-    relay = WinRelay(win_py, args.port)
-    srv = ReusableHTTPServer((args.host, args.port), make_handler(relay))
+    if args.all:
+        http_ports = [(8767, 8767), (8080, 8080)]
+        tcp_ports = [(8766, 8766)]
+    elif args.http_ports or args.tcp_ports:
+        http_ports = [(p, p) for p in _parse_ports(args.http_ports)]
+        tcp_ports = [(p, p) for p in _parse_ports(args.tcp_ports)]
+    else:
+        http_ports = [(args.port, args.remote_port or args.port)]
+        tcp_ports = []
+
+    servers: list[Any] = []
+    relays: list[WinRelay] = []
+    threads: list[threading.Thread] = []
+
+    for local_p, remote_p in http_ports:
+        subprocess.run([*adb_prefix, "forward", f"tcp:{local_p}", f"tcp:{remote_p}"], check=True)
+        relay = WinRelay(win_py, local_p)
+        srv = ReusableHTTPServer((args.host, local_p), make_http_handler(relay))
+        relays.append(relay)
+        servers.append(srv)
+        print(
+            f"USB-C HTTP tunnel ready: http://{args.host}:{local_p} -> adb forward -> VENTUNO Q :{remote_p}",
+            flush=True,
+        )
+
+    for local_p, remote_p in tcp_ports:
+        subprocess.run([*adb_prefix, "forward", f"tcp:{local_p}", f"tcp:{remote_p}"], check=True)
+        srv = ReusableTCPServer((args.host, local_p), make_tcp_handler(win_py, local_p))
+        servers.append(srv)
+        print(
+            f"USB-C TCP  tunnel ready: tcp://{args.host}:{local_p} -> adb forward -> VENTUNO Q :{remote_p}",
+            flush=True,
+        )
+
+    stop_event = threading.Event()
 
     def stop(*_a: Any) -> None:
-        threading.Thread(target=srv.shutdown, daemon=True).start()
+        stop_event.set()
+        for srv in servers:
+            threading.Thread(target=srv.shutdown, daemon=True).start()
 
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, stop)
 
-    print(
-        f"USB-C tunnel ready: http://{args.host}:{args.port} -> adb forward -> VENTUNO Q :{remote}",
-        flush=True,
-    )
+    for srv in servers:
+        th = threading.Thread(target=srv.serve_forever, daemon=True)
+        th.start()
+        threads.append(th)
+
     try:
-        srv.serve_forever()
+        while not stop_event.is_set():
+            stop_event.wait(0.5)
     finally:
-        srv.server_close()
-        relay.close()
+        for srv in servers:
+            srv.shutdown()
+            srv.server_close()
+        for relay in relays:
+            relay.close()
 
 
 if __name__ == "__main__":

@@ -175,4 +175,8 @@ export interface UiState {
   /** Joint ranges (data units) from the loaded URDF; config.limits otherwise. */
   robotLimits: Partial<Record<JointName, [number, number]>>;
   robotSource: 'loading' | 'urdf' | 'placeholder';
+  /** Active arm id in multi-arm mode (null until known). */
+  activeArm: 'so101' | 'panda' | null;
+  /** Bumped on every live arm switch to refresh protocol, profiles, and MJPEG streams. */
+  armSwitchKey: number;
 }

@@ -21,6 +21,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from .api import Core, build_router
+from .arm_manager import ArmId, ArmManager, ArmSlot
 from .camera import CameraProxy
 from .live import Hub
 from .ports import BoardPort, SimPort
@@ -101,25 +102,99 @@ def build_ports(settings: Settings) -> tuple[SimPort, BoardPort]:
     return sim, board
 
 
+def _driver_name(board_link: str) -> str:
+    return {"real": "board", "libero": "board"}.get(board_link, board_link)
+
+
+def build_arm_slots(settings: Settings) -> tuple[dict[ArmId, ArmSlot], ArmId]:
+    """Build both SO-101 and Franka Panda (LIBERO) slots for unified multi-arm mode."""
+    from .board_link import BoardLink
+    from .libero_link import LiberoBoard, LiberoSim
+    from .sim_client import SimClient
+
+    so101_sim = SimClient(settings)
+    so101_board = BoardLink(settings, so101_sim)
+    panda_sim = LiberoSim(settings)
+    panda_board = LiberoBoard(panda_sim)
+    slots: dict[ArmId, ArmSlot] = {
+        "so101": ArmSlot(
+            id="so101",
+            label="SO-101",
+            sim=so101_sim,
+            board=so101_board,
+            protocol=load_protocol(settings.so101_protocol_file),
+            profiles=load_profiles(settings.so101_profiles_file),
+            driver="board",
+            sim_link="real",
+            board_link="real",
+        ),
+        "panda": ArmSlot(
+            id="panda",
+            label="Franka Panda",
+            sim=panda_sim,
+            board=panda_board,
+            protocol=load_protocol(settings.panda_protocol_file),
+            profiles=load_profiles(settings.panda_profiles_file),
+            driver="board",
+            sim_link="libero",
+            board_link="libero",
+        ),
+    }
+    return slots, settings.default_arm
+
+
 def create_app(
     settings: Settings | None = None,
     sim: SimPort | None = None,
     board: BoardPort | None = None,
+    arm_slots: dict[ArmId, ArmSlot] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
-    if sim is None or board is None:
-        default_sim, default_board = build_ports(settings)
-        sim, board = sim or default_sim, board or default_board
+    if arm_slots is not None:
+        slots = arm_slots
+        active_id: ArmId = settings.default_arm if settings.default_arm in slots else next(iter(slots))
+    elif settings.multi_arm and sim is None and board is None:
+        slots, active_id = build_arm_slots(settings)
+    else:
+        if sim is None or board is None:
+            default_sim, default_board = build_ports(settings)
+            sim, board = sim or default_sim, board or default_board
+        single_id: ArmId = "panda" if settings.sim_link == "libero" else "so101"
+        slots = {
+            single_id: ArmSlot(
+                id=single_id,
+                label="Franka Panda" if single_id == "panda" else "SO-101",
+                sim=sim,
+                board=board,
+                protocol=load_protocol(settings.protocol_file),
+                profiles=load_profiles(settings.profiles_file),
+                driver=_driver_name(settings.board_link),
+                sim_link=settings.sim_link,
+                board_link=settings.board_link,
+            )
+        }
+        active_id = single_id
 
+    initial = slots[active_id]
     state = SystemState()
     storage = Storage(settings)
     hub = Hub(settings, state)
     runner = Runner(
-        settings, state, storage, hub, sim, board,
-        load_profiles(settings.profiles_file), load_protocol(settings.protocol_file),
+        settings, state, storage, hub, initial.sim, initial.board,
+        initial.profiles, initial.protocol,
     )  # fmt: skip
-    camera = CameraProxy(settings, sim, hub)
-    core = Core(settings, state, storage, hub, runner, camera)
+    state.driver = initial.driver
+    camera = CameraProxy(settings, initial.sim, hub)
+    arms = ArmManager(
+        slots,
+        active_id,
+        state=state,
+        storage=storage,
+        hub=hub,
+        runner=runner,
+        camera=camera,
+    )
+    core = Core(settings, state, storage, hub, runner, camera, arms)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -129,7 +204,14 @@ def create_app(
         poll = asyncio.create_task(runner.poll_forever())
         hub.start()
         camera.start()
-        log.info("BE up: sim=%s board=%s mode=%s", settings.sim_link, settings.board_link, settings.mode)
+        log.info(
+            "BE up: arm=%s multi_arm=%s sim=%s board=%s mode=%s",
+            arms.active_id,
+            arms.switchable,
+            initial.sim_link,
+            initial.board_link,
+            settings.mode,
+        )
         try:
             yield
         finally:
@@ -139,12 +221,7 @@ def create_app(
             await runner.shutdown()
             await hub.stop()
             await storage.stop()
-            close = getattr(sim, "aclose", None)
-            if close is not None:
-                await close()
-            close_board = getattr(board, "aclose", None)
-            if close_board is not None:
-                await close_board()
+            await arms.aclose_all()
 
     app = FastAPI(title="SO-101 Backend", version="2.0", lifespan=lifespan)
     app.state.core = core
