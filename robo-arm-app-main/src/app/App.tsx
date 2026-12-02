@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ErrorBanner } from '../components/ErrorBanner';
-import { PipelineStrip } from '../components/PipelineStrip';
+import { DetailsToggle } from '../components/DetailsToggle';
 import { StatusBar } from '../components/StatusBar';
 import { TutorialPage } from '../components/TutorialPage';
 import { useStore } from '../state/store';
@@ -47,8 +47,16 @@ export function App({ createTransport, scenario, showDevPanel = false }: AppProp
       </a>
       <div className="rb-top">
         <Header derived={derived} />
-        <StatusBar derived={derived} />
-        {tab === 'monitoring' && <PipelineStrip stale={derived.stale} />}
+        {/* The pipeline strip (Camera → AI → Gateway → Robot → Result) is left out until the
+            board reports every stage; components/PipelineStrip.tsx is kept for Project B. */}
+        <div className="app-statusrow">
+          <StatusBar derived={derived} />
+          {tab === 'monitoring' && (
+            <div className="app-statusrow__tools">
+              <DetailsToggle />
+            </div>
+          )}
+        </div>
       </div>
       <ErrorBanner derived={derived} />
       <main id="main" role="tabpanel" aria-labelledby={`tab-${tab}`} tabIndex={-1}>

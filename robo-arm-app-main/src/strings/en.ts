@@ -243,8 +243,18 @@ export const en: Strings = {
     started: 'Started',
     empty1: 'No tasks in this session yet.',
     empty2: 'Choose an object in the Command card, then press Send command.',
-    export: 'Download run data',
+    export: 'Download',
     exportLabel: 'Download run #{id} data (zip: manifest, samples, events)',
+    more: 'Show more ({n} earlier tasks)',
+    less: 'Show less',
+  },
+
+  details: {
+    show: 'Show joint table and charts',
+    hide: 'Hide joint table and charts',
+    showShort: 'Show details',
+    hideShort: 'Hide details',
+    tip: 'The joint table and charts are for technical monitoring. Hide them to give the cameras and 3D view more room; the choice is remembered.',
   },
 
   viewer: {

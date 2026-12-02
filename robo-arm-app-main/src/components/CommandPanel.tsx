@@ -16,21 +16,21 @@ export function CommandPanel({ derived }: { derived: DerivedStatus }) {
   const commands = useStore((s) => s.commands);
   const [templateId, setTemplateId] = useState<TemplateId>(config.templates[0]!.id);
   const [object, setObject] = useState<ObjectId>(config.objects[0]!.id);
-  const [profileId, setProfileId] = useState('');
+  const [pickedProfile, setProfileId] = useState('');
   const profiles = useProfiles();
   const armSwitchKey = useStore((s) => s.armSwitchKey);
   const driver = useStore((s) => s.driver);
+  const enabledProfiles = profiles.filter((p) => p.enabled);
+  // Derived, not synced in an effect: a pick that is no longer offered (the arm switched)
+  // falls back to the only usable profile, or none; right after an arm switch with nothing
+  // picked, the only usable profile is chosen.
+  const profileId = profiles.some((p) => p.id === pickedProfile)
+    ? pickedProfile
+    : (pickedProfile || armSwitchKey > 0) && enabledProfiles.length === 1
+      ? enabledProfiles[0]!.id
+      : '';
   const chosen = profiles.find((p) => p.id === profileId);
   const blockedProfiles = profiles.filter((p) => !p.enabled);
-
-  useEffect(() => {
-    const enabled = profiles.filter((p) => p.enabled);
-    if (profileId && !profiles.some((p) => p.id === profileId)) {
-      setProfileId(enabled.length === 1 ? enabled[0]!.id : '');
-    } else if (!profileId && armSwitchKey > 0 && enabled.length === 1) {
-      setProfileId(enabled[0]!.id);
-    }
-  }, [profiles, profileId, armSwitchKey]);
 
   const template = config.templates.find((x) => x.id === templateId) ?? config.templates[0]!;
   // LIBERO demo (free-text protocol): a prompt box replaces template + object.
@@ -44,28 +44,34 @@ export function CommandPanel({ derived }: { derived: DerivedStatus }) {
     ? object
     : (availableObjects[0]?.id ?? config.objects[0]!.id);
   const params = { object: activeObject };
-  const [prompt, setPrompt] = useState<string | null>(null);
-  useEffect(() => {
-    setPrompt(null);
-    setChecked(null);
-  }, [protocol?.id]);
+  // The typed prompt and its preview belong to one protocol on one arm: after a protocol
+  // change or an arm switch both are dropped, so the box starts again from the protocol's text.
+  const promptKey = `${armSwitchKey}:${protocol?.id ?? ''}`;
+  const [typed, setTyped] = useState<{ key: string; text: string } | null>(null);
+  const prompt = typed && typed.key === promptKey ? typed.text : null;
+  const setPrompt = (text: string) => setTyped({ key: promptKey, text });
   const promptText = prompt ?? protocol?.ui_text ?? '';
   // The preview is kept with the text it answers, so a stale answer is never shown.
-  const [checked, setChecked] = useState<{ text: string; goal: GoalPreview | null } | null>(null);
-  const goal = checked && checked.text === promptText ? checked.goal : null;
+  const [checked, setChecked] = useState<{
+    key: string;
+    text: string;
+    goal: GoalPreview | null;
+  } | null>(null);
+  const goal =
+    checked && checked.key === promptKey && checked.text === promptText ? checked.goal : null;
   useEffect(() => {
     if (!free || !promptText.trim()) return;
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => {
       void previewGoal(promptText, ctrl.signal).then(
-        (g) => !ctrl.signal.aborted && setChecked({ text: promptText, goal: g }),
+        (g) => !ctrl.signal.aborted && setChecked({ key: promptKey, text: promptText, goal: g }),
       );
     }, 300);
     return () => {
       ctrl.abort();
       window.clearTimeout(timer);
     };
-  }, [free, promptText]);
+  }, [free, promptText, promptKey]);
   const preview = free ? promptText : template.build(params);
   const reason = derived.sendBlockReason
     ? fmt(t.command.blocked[derived.sendBlockReason], { task: derived.task.id ?? '' })

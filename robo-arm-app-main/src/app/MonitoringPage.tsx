@@ -34,6 +34,8 @@ function useTabletLayout() {
 export function MonitoringPage({ derived, noUrdf }: { derived: DerivedStatus; noUrdf: boolean }) {
   const large = useStore((s) => s.largeSlot);
   const lang = useStore((s) => s.lang);
+  // Joint table + charts are optional: hidden, the cameras and 3D view take the room.
+  const showDetails = useStore((s) => s.showDetails);
   // LIBERO demo: same layout as the SO-101 console, switching the 3D viewer, joint table
   // and charts to the 7-DOF Franka Panda arm.
   const libero = useLiberoMode();
@@ -82,9 +84,14 @@ export function MonitoringPage({ derived, noUrdf }: { derived: DerivedStatus; no
 
   if (!tablet) {
     return (
-      <div className="rb-main">
+      <div
+        className={`rb-main app-main ${showDetails ? '' : 'app-main--focus'}`}
+        data-testid="monitoring-main"
+        data-details={showDetails ? 'shown' : 'hidden'}
+      >
         <div className="rb-col rb-col--left">
           <CommandPanel derived={derived} />
+          {libero && !showDetails && liberoNote}
           <TaskHistory />
         </div>
         <div className="rb-col rb-col--center">
@@ -102,17 +109,22 @@ export function MonitoringPage({ derived, noUrdf }: { derived: DerivedStatus; no
               ))}
           </div>
         </div>
-        <div className="rb-col rb-col--right">
-          {libero && liberoNote}
-          {jointTable}
-          {charts}
-        </div>
+        {showDetails && (
+          <div className="rb-col rb-col--right" data-testid="details-column">
+            {libero && liberoNote}
+            {jointTable}
+            {charts}
+          </div>
+        )}
       </div>
     );
   }
 
-  const tabs: { id: TabletTab; label: string }[] =
-    lang === 'vi'
+  // Without the details there is only the control panel, so no tab bar.
+  const activeTab: TabletTab = showDetails ? tabletTab : 'control';
+  const tabs: { id: TabletTab; label: string }[] = !showDetails
+    ? []
+    : lang === 'vi'
       ? [
           { id: 'control', label: 'Điều khiển' },
           { id: 'joints', label: 'Trạng thái khớp' },
@@ -131,41 +143,43 @@ export function MonitoringPage({ derived, noUrdf }: { derived: DerivedStatus; no
         className="rb-tablet-panel"
         aria-label={lang === 'vi' ? 'Bảng điều khiển' : 'Control panel'}
       >
-        <div
-          className="rb-tablet-tabs"
-          role="tablist"
-          aria-label={lang === 'vi' ? 'Các khu vực điều khiển' : 'Control sections'}
-        >
-          {tabs.map((tab) => (
-            <button
-              className="rb-tablet-tabs__button"
-              key={tab.id}
-              id={`tablet-tab-${tab.id}`}
-              type="button"
-              role="tab"
-              aria-selected={tabletTab === tab.id}
-              aria-controls={`tablet-panel-${tab.id}`}
-              onClick={() => setTabletTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {tabs.length > 0 && (
+          <div
+            className="rb-tablet-tabs"
+            role="tablist"
+            aria-label={lang === 'vi' ? 'Các khu vực điều khiển' : 'Control sections'}
+          >
+            {tabs.map((tab) => (
+              <button
+                className="rb-tablet-tabs__button"
+                key={tab.id}
+                id={`tablet-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`tablet-panel-${tab.id}`}
+                onClick={() => setTabletTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div
           className="rb-tablet-panel__content"
-          id={`tablet-panel-${tabletTab}`}
-          role="tabpanel"
-          aria-labelledby={`tablet-tab-${tabletTab}`}
+          id={tabs.length > 0 ? `tablet-panel-${activeTab}` : undefined}
+          role={tabs.length > 0 ? 'tabpanel' : undefined}
+          aria-labelledby={tabs.length > 0 ? `tablet-tab-${activeTab}` : undefined}
         >
-          {tabletTab === 'control' && (
+          {activeTab === 'control' && (
             <div className="rb-tablet-control">
               <CommandPanel derived={derived} />
               <TaskHistory />
               {libero && liberoNote}
             </div>
           )}
-          {tabletTab === 'joints' && jointTable}
-          {tabletTab === 'charts' && charts}
+          {activeTab === 'joints' && jointTable}
+          {activeTab === 'charts' && charts}
         </div>
       </section>
     </div>

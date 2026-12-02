@@ -662,6 +662,8 @@ Viết thành hàm thuần trong `adapter.py`, dễ test.
 
 T0–T3 chưa về BE lúc đang chạy (D18), nên trong lúc chạy BE gửi `pipeline` với `steps: {}` và FE hiện dấu gạch (R15). **Không gửi 0.** Số báo cáo lấy từ bảng `timings` sau khi nhập file (N2).
 
+Cập nhật 02/12/2026: web tạm không vẽ dải này (để dành cho Project B, khi board báo đủ các chặng). BE giữ nguyên: vẫn gửi `pipeline`, web vẫn nhận, kiểm theo hợp đồng và lưu vào store, chỉ không hiển thị.
+
 Khi có đường trực tiếp, ánh xạ dự kiến (giữ từ v1):
 
 | Bước FE | Lấy từ |

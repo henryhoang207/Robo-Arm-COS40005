@@ -179,4 +179,6 @@ export interface UiState {
   activeArm: 'so101' | 'panda' | null;
   /** Bumped on every live arm switch to refresh protocol, profiles, and MJPEG streams. */
   armSwitchKey: number;
+  /** Joint table + charts shown; off gives the cameras and 3D view the room. Remembered. */
+  showDetails: boolean;
 }
