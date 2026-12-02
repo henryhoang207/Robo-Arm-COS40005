@@ -16,40 +16,54 @@ Repository structure: **SCAF GitHub Repository Template v1.1**, adapted for this
 
 Simulation and board NPU demonstrations do not establish physical-arm task success.
 
-## Run the X-VLA web demo
+## Run the web demo (SO-101 + Franka Panda on VENTUNO Q NPU)
 
-The demo is a web page where you type a request, such as "put the bowl on the stove", and watch a simulated robot arm do it. The model is X-VLA (LIBERO, W8A16), and it runs on the VENTUNO Q board's NPU. The LIBERO simulation runs on the laptop. The page shows both cameras, a real-time 3D Franka Panda viewer with the live planned end-effector trajectory, the 7-joint table, the board's timing, and whether the request succeeded.
+One web console (`http://localhost:8001`) drives **both** simulated arms live using **100% onboard VENTUNO Q Hexagon HTP v75 NPU** inference over **USB-C** (or Wi-Fi/LAN) — zero AI inference runs on the laptop:
+
+- **SO-101 (4-cube LIBERO-style MuJoCo):** **SmolVLA W8A16** (`smolvla_4cube_v5_firm_expert/001000`, **95.0%** unseen 4-color closed-loop eval, **5/5** real-silicon VENTUNO Q grasps, `387.6 ms` NPU / `~505–555 ms` E2E, `0` CPU fallback).
+- **Franka Panda (LIBERO Goal):** **X-VLA W8A16** (`full-onboard-stage1+stage2`, **10/10** verified LIBERO Goal prompts, `~407–424 ms` E2E) with live 3D Panda URDF and planned end-effector trajectory.
 
 ```text
-Browser ──▶ Web backend (robo-arm-app-main, :8001) ──▶ Demo bridge (demo_bridge, :8002) ──▶ VENTUNO Q board (:8766 / :8080)
-            LIBERO or multi-arm mode                     runs the LIBERO simulation          X-VLA on the NPU (LAN or USB-C)
+Browser (:8001)
+   │
+   ▼
+Unified Web Backend (robo-arm-app-main, :8001)  [live SO-101 ↔ Franka Panda switcher]
+   ├──▶ SO-101 MuJoCo (so101sim, :8000)      ──▶ VENTUNO Q NPU (:8767)       SmolVLA W8A16 (4-cube)
+   └──▶ LIBERO Bridge (demo_bridge, :8002)   ──▶ VENTUNO Q NPU (:8766/:8080) X-VLA W8A16 (Franka Panda)
+                                                    ▲
+                                        USB-C (usb_tunnel.py --all) or Wi-Fi/LAN
 ```
 
-Details: [`demo_bridge/README.md`](demo_bridge/README.md) (bridge API, what to expect), [`so101_board/README.md`](so101_board/README.md) (all-NPU SmolVLA server & pure USB-C tunnel), and [`robo-arm-app-main/backend/README.md`](robo-arm-app-main/backend/README.md) (all backend modes including unified multi-arm).
+Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA server, HTP compiler & USB-C tunnel), [`demo_bridge/README.md`](demo_bridge/README.md) (LIBERO bridge & goal scoring), and [`robo-arm-app-main/backend/README.md`](robo-arm-app-main/backend/README.md) (backend modes).
 
 ### One-time setup (demo laptop: Windows with WSL2 Ubuntu)
 
-1. **Board.** The **X-VLA LIBERO NPU** app (`user:xvla-libero-npu`) is installed in Arduino App Lab on the board. Its package (913 MB, models included) is kept outside this repo.
-2. **Clone this repo inside WSL**, on the Linux filesystem rather than `/mnt/c`, because the backend's SQLite database needs it:
+1. **VENTUNO Q board.**
+   - **X-VLA LIBERO NPU** (`user:xvla-libero-npu`, 913 MB) is installed in Arduino App Lab on the board.
+   - **SmolVLA Milestone B** (`435 MB` compiled QNN HTP context binaries under `/home/arduino/smolvla_so101_models/` and server scripts under `/home/arduino/smolvla_so101/`) is kept outside this repo.
+2. **Clone this repo inside WSL** on the Linux filesystem (not `/mnt/c`, because SQLite WAL needs native Linux locks):
 
    ```bash
    git clone https://github.com/henryhoang207/Robo-Arm-COS40005.git ~/Robo-Arm-COS40005
    ```
 
-3. **Python environment for the bridge**, `~/libero`: LeRobot 0.6.1 with LIBERO (see LeRobot's LIBERO install guide), plus the web server:
+3. **Python environments inside WSL:**
+   - **SO-101 simulator (`~/.venvs/so101sim`):**
+     ```bash
+     python3 -m venv ~/.venvs/so101sim
+     ~/.venvs/so101sim/bin/pip install -r ~/Robo-Arm-COS40005/so101sim/requirements.txt
+     ```
+   - **LIBERO bridge (`~/libero`):** LeRobot 0.6.1 with LIBERO, plus FastAPI/Uvicorn:
+     ```bash
+     ~/libero/bin/pip install fastapi==0.165.0 "uvicorn[standard]==0.54.0"
+     ```
+   - **Web backend (`~/.venvs/robo-be`):**
+     ```bash
+     python3 -m venv ~/.venvs/robo-be
+     ~/.venvs/robo-be/bin/pip install -r ~/Robo-Arm-COS40005/robo-arm-app-main/backend/requirements.txt
+     ```
 
-   ```bash
-   ~/libero/bin/pip install fastapi==0.165.0 "uvicorn[standard]==0.54.0"
-   ```
-
-4. **Python environment for the web backend:**
-
-   ```bash
-   python3 -m venv ~/.venvs/robo-be
-   ~/.venvs/robo-be/bin/pip install -r ~/Robo-Arm-COS40005/robo-arm-app-main/backend/requirements.txt
-   ```
-
-5. **Build the web page** on Windows (Node 20 or later; WSL has no Node). Use a separate clone of `main`, so the build never touches a working copy that's on another branch:
+4. **Build the web frontend on Windows** (Node 20+; rebuild only when frontend code changes):
 
    ```powershell
    git clone https://github.com/henryhoang207/Robo-Arm-COS40005.git C:\Robo-Arm-COS40005
@@ -58,125 +72,53 @@ Details: [`demo_bridge/README.md`](demo_bridge/README.md) (bridge API, what to e
    npm run build
    ```
 
-   To update later: `git pull`, then `npm ci` and `npm run build` again.
+### Every demo (USB-C, recommended)
 
-First-time setup took about 10 minutes on the lab network: about 2 minutes per clone, 2 for `npm ci` and 5 for the pip installs.
-
-### Every demo
-
-1. **Start the board app.** In App Lab, start **X-VLA LIBERO NPU**. The board's IP address changes from day to day (10.1.0.119 on 26 Nov, 10.1.0.113 on 27 Nov). Find today's address from Windows:
+1. **PowerShell — Start both NPU servers on the VENTUNO Q** (plug board in via USB-C):
 
    ```powershell
-   ping -4 -n 1 ventunoQ.local
+   $adb = "C:\Users\hoanh\AppData\Local\Arduino15\packages\arduino\tools\adb\32.0.0\adb.exe"
+
+   # Start X-VLA (Franka Panda, :8080/:8766) — skip if testing SO-101 only:
+   & $adb shell "arduino-app-cli app start user:xvla-libero-npu"
+
+   # Start SmolVLA (SO-101 4-cube, :8767) persistent self-healing All-NPU server:
+   & $adb shell "nohup /home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767 >/tmp/smolvla_server.log 2>&1 < /dev/null &"
    ```
 
-   Then check that the app answers on that address; this should show `"mode": "full-onboard-stage1+stage2"`:
+2. **WSL Terminal 1 — USB-C tunnel** (forwards `:8767`, `:8080`, `:8766` into WSL `127.0.0.1` with zero Wi-Fi or Windows Firewall rules):
 
    ```bash
-   curl http://<board IP>:8080/api/status
+   cd ~/Robo-Arm-COS40005
+   python3 so101_board/usb_tunnel.py --all
    ```
 
-2. **WSL terminal 1: the bridge.** Wait until the log shows `scene libero_goal/8 ready`. That takes 1 to 2 minutes, because the bridge prepares the demo scene before the first request.
+   Quick readiness check from any WSL shell:
 
    ```bash
-   cd ~/Robo-Arm-COS40005 && git pull   # if the frontend changed, also rebuild the page (setup step 5)
-   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host <board IP>
+   curl -s http://127.0.0.1:8767/api/status   # expects "all_on_npu": true
+   curl -s http://127.0.0.1:8080/api/status   # expects "mode": "full-onboard-stage1+stage2"
    ```
 
-3. **WSL terminal 2: the web backend** in LIBERO mode. Use `libero.env.example` as it is: its timings let runs ride out the bridge's 1–3 s pause after each run. The last line points at the page built in setup step 5.
-
-   ```bash
-   cd ~/Robo-Arm-COS40005/robo-arm-app-main/backend
-   cp libero.env.example .env
-   echo "SO101_FE_DIST_DIR=/mnt/c/Robo-Arm-COS40005/robo-arm-app-main/dist" >> .env
-   ~/.venvs/robo-be/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
-   ```
-
-4. **Open `http://localhost:8001`** in Chrome or Edge. The page opens in Vietnamese; **EN** at the top right switches to English. You should see a prompt box, both cameras showing the table, and the Franka Panda joint table.
-
-### Running it
-
-1. In **AI profile**, choose **X-VLA (LIBERO) · W8A16**.
-2. Type a request, or pick one from the suggestions. The line under the box shows what will be checked, for example "Will check: put the bowl on the stove".
-3. Press **Send command**. The arm moves in bursts: 30 steps, then a pause of about 0.5–1 s while the board computes the next 30. A run takes about 15–60 s.
-4. **STOP** halts the run at once; press **Ready** before the next request.
-
-Which requests to use (recorded 26 Nov 2026, one try each; [`demo_bridge/recordings/2026-11-26`](demo_bridge/recordings/2026-11-26/README.md)):
-
-| Use for the demo (10/10 succeeded) | Experimental (0/3 succeeded) |
-| --- | --- |
-| put the bowl on the plate · put the bowl on the stove · turn on the stove · open the middle drawer of the cabinet · put the wine bottle on the rack · put the wine bottle on top of the cabinet · put the cream cheese in the bowl · push the plate to the front of the stove · put the bowl on top of the cabinet · open the top drawer and put the bowl inside | New combinations, such as "put the cream cheese on the plate": the arm usually carries the object over but doesn't let go, and the run fails after about 2 minutes. Requests the bridge can't parse run unscored until you press STOP |
-
-### If something goes wrong
-
-| What you see | What to do |
-| --- | --- |
-| A board warning in the status bar, or a banner saying the board lost its link | Either the App Lab app has stopped (it stopped by itself several times on 26 Nov), or the board's IP changed. Restart the app in App Lab, or find the new IP (`ping -4 -n 1 ventunoQ.local`) and restart the bridge with `--board-host <new IP>`. The backend can keep running |
-| "Stopped · press Ready" after the board comes back | Expected: the backend never resumes by itself after losing the board. Press **Ready**, then send |
-| The page shows the SO-101 command form instead of the prompt box | The backend was not up yet. The page retries every 2 s; if it doesn't switch, reload |
-| A run ends with `sim_offline` or `telemetry_stale` | The backend is not using `libero.env.example`'s timings. Copy it to `.env` again and restart the backend |
-| The cameras say "No picture yet" | The bridge has not finished preparing the scene. Wait for `scene libero_goal/8 ready` |
-| "address already in use" on 8001 or 8002 | An old backend or bridge is still running: `pkill -f "uvicorn app.main:app"` or `pkill -f demo_bridge.app` |
-
-To stop: Ctrl+C in both WSL terminals. The board app can stay running.
-
-### Run the SO-101 SmolVLA board demo (Milestone B — 4-cube LIBERO-style scene)
-
-Runs the 6-DOF SO-101 MuJoCo 4-cube pick-and-place simulation (`so101sim/board_server`, `:8000`) driven live by sim-trained **SmolVLA SO-101 W8A16** (`smolvla_4cube_v5_firm_expert/001000`, **95.0%** unseen 4-color closed-loop success in PyTorch and **5/5** real-silicon VENTUNO Q grasps) on the VENTUNO Q Hexagon HTP v75 NPU (`so101_board/smolvla_server.py`, `:8767`, `387.6 ms` standalone NPU / `~505–555 ms` live E2E) through the unified web console (`:8001`, showing the SO-101 3D URDF, Command ghost, 6-joint table, 4-color cube selector, and both cameras).
-
-> **Scope:** Milestone B validates closed-loop All-NPU grasping across all 4 cube colors (`red`, `green`, `blue`, `yellow`) in `so101sim`, live `STOP → Ready` recovery, and simultaneous `SO-101 ↔ Franka Panda` coexistence on the same VENTUNO Q board. Physical SO-101 hardware deployment remains Semester 2.
-
-1. **VENTUNO Q board (USB-C, default):**
-   Ensure the Milestone B All-NPU bundle (`435 MB`: `smolvla_prefix_npu/` compiled QNN HTP context binaries + `smolvla_w8a16/`) is in `/home/arduino/smolvla_so101_models/` and `so101_board/` scripts are in `/home/arduino/smolvla_so101/`, then start the persistent self-healing server on the board (recycles the isolated NPU worker every 45 chunks in ~1.0 s to keep long sessions leak-free):
-
-   ```powershell
-   adb shell "/home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767"
-   ```
-
-   In a WSL terminal, expose the board over USB-C on WSL `127.0.0.1:8767` (works under WSL2 NAT with zero firewall rules):
-
-   ```bash
-   cd ~/Robo-Arm-COS40005 && python3 so101_board/usb_tunnel.py --port 8767
-   ```
-
-   Check readiness from WSL: `curl http://127.0.0.1:8767/api/status` (shows `"all_on_npu": true`, `"prefix_provider": "QNNExecutionProvider"`, `"core_provider": "QNNExecutionProvider"`). To use LAN instead of USB-C, skip `usb_tunnel.py` and set `SO101_BOARD_URL=http://<board IP>:8767` in `.env`.
-
-2. **WSL terminal 1: SO-101 MuJoCo (`board_server`, `:8000`):**
+3. **WSL Terminal 2 — SO-101 MuJoCo simulator (`:8000`):**
 
    ```bash
    cd ~/Robo-Arm-COS40005/so101sim/board_server
    MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2
    ```
 
-   *(Hardware `d3d12` at `--camera-fps 2` renders both cameras in ~560 ms with low CPU overhead and leaves cores free for LIBERO `demo_bridge` on WSL2.)*
+   *(Hardware `d3d12` at `--camera-fps 2` renders both cameras in ~560 ms with low CPU overhead and leaves cores free for LIBERO.)*
 
-3. **WSL terminal 2: web backend (`:8001`):**
-
-   ```bash
-   cd ~/Robo-Arm-COS40005/robo-arm-app-main/backend
-   cp so101-board.env.example .env
-   echo "SO101_FE_DIST_DIR=/mnt/c/Robo-Arm-COS40005/robo-arm-app-main/dist" >> .env
-   ~/.venvs/robo-be/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
-   ```
-
-4. **Open `http://localhost:8001`**, choose **SmolVLA (SO-101) · W8A16**, pick a cube color (`red` / `green` / `blue` / `yellow`), and press **Send command**.
-
-### Run both arms in one Web UI (SO-101 ↔ Franka Panda over USB-C)
-
-Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBERO `demo_bridge` + X-VLA) from the header toggle at `http://localhost:8001` without editing `.env` or restarting the backend:
-
-1. **VENTUNO Q board (both servers on the board):**
-   Start **X-VLA LIBERO NPU** (`:8766` / `:8080`) in Arduino App Lab (or `arduino-app-cli app start user:xvla-libero-npu`) and start `smolvla_server.py` (`:8767`) via ADB.
-2. **WSL USB-C tunnel (all 3 board ports over USB-C):**
+4. **WSL Terminal 3 — Franka Panda LIBERO bridge (`:8002`)** *(skip if testing SO-101 only)*:
 
    ```bash
-   cd ~/Robo-Arm-COS40005 && python3 so101_board/usb_tunnel.py --all
+   cd ~/Robo-Arm-COS40005
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1
    ```
 
-3. **WSL simulators (side by side):**
-   - SO-101 (`:8000`): `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2`
-   - Franka Panda (`:8002`): `cd ~/Robo-Arm-COS40005 && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1`
-4. **WSL unified web backend (`:8001`):**
+   Wait until the log prints **`scene libero_goal/8 ready`** (~1–2 min on startup).
+
+5. **WSL Terminal 4 — Unified web backend (`:8001`):**
 
    ```bash
    cd ~/Robo-Arm-COS40005/robo-arm-app-main/backend
@@ -185,16 +127,47 @@ Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBE
    ~/.venvs/robo-be/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
    ```
 
-5. **Open `http://localhost:8001`** and use the **SO-101 | Franka Panda** toggle in the header whenever no task is running.
+6. **Open `http://localhost:8001`** in Chrome or Edge:
+   - Click **EN** (top right) for English; use the **SO-101 | Franka Panda** toggle in the header anytime no task is running.
+   - **SO-101:** select **SmolVLA (SO-101) · W8A16**, pick a cube color (`red` / `green` / `blue` / `yellow`), and press **Send command** (~40–55 s end-to-end).
+   - **Franka Panda:** select **X-VLA (LIBERO) · W8A16**, pick or type a prompt, and press **Send command** (~15–60 s).
+   - **STOP** halts immediately; press **Ready** before sending the next command.
+
+### Single-arm & Wi-Fi shortcuts
+
+- **SO-101 only (lighter laptop load):** Skip Step 4 (`demo_bridge`) and stop X-VLA on the board (`adb shell "arduino-app-cli app stop user:xvla-libero-npu"`). Use `--port 8767` in Step 2 (or keep `--all`), and `cp so101-board.env.example .env` in Step 5 (or keep `multi-arm.env.example` with default arm `so101`).
+- **Franka Panda only:** Skip Step 3 (`so101sim`), and use `cp libero.env.example .env` in Step 5.
+- **Over Wi-Fi / LAN instead of USB-C:** Skip Step 2 (`usb_tunnel.py`), find the board IP (`ping -4 -n 1 ventunoQ.local`), pass `--board-host <board IP>` in Step 4, and set `SO101_BOARD_URL=http://<board IP>:8767` in `.env` (Step 5).
+- **Stop all WSL services:** `Ctrl+C` in each terminal, or run:
+  ```bash
+  pkill -f "usb_tunnel.py|board_server/app.py|demo_bridge.app|uvicorn app.main:app"
+  ```
+
+### Verified demo commands
+
+- **SO-101 (4-cube Milestone B):** `pick the red cube and put it in the box` · `pick the green cube and put it in the box` · `pick the blue cube and put it in the box` · `pick the yellow cube and put it in the box`
+- **Franka Panda (LIBERO Goal, recorded 26 Nov 2026; [`demo_bridge/recordings/2026-11-26`](demo_bridge/recordings/2026-11-26/README.md)):**
+
+| Verified for demo (10/10 succeeded) | Experimental (0/3 succeeded) |
+| --- | --- |
+| put the bowl on the plate · put the bowl on the stove · turn on the stove · open the middle drawer of the cabinet · put the wine bottle on the rack · put the wine bottle on top of the cabinet · put the cream cheese in the bowl · push the plate to the front of the stove · put the bowl on top of the cabinet · open the top drawer and put the bowl inside | New object-target combinations (e.g. "put the cream cheese on the plate"): arm carries the object over but often fails to release. Unparsed prompts run unscored until STOP |
+
+### Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| "The board lost its link to MuJoCo" / `:8767` refuses connection | If the VENTUNO Q rebooted, `smolvla_server.py` does not auto-start and ADB drops port forwards. Re-run Step 1 (`smolvla_server.py`) and restart Step 2 (`usb_tunnel.py --all`), then press **Check the board again** → **Ready** |
+| "Stopped · press Ready" after reconnect or STOP | Expected safety behavior: the backend never resumes automatically. Press **Ready**, then send |
+| Franka run ends with `sim_offline` or `telemetry_stale` | Ensure `.env` has `multi-arm.env.example`'s `25000 ms` timeout budget (LIBERO takes ~20–40 s to reset the scene in the background after a completed Panda run) |
+| Cameras say "No picture yet" | `demo_bridge` is still preloading (`wait for scene libero_goal/8 ready`), or `so101sim` is not running on `:8000` |
+| "address already in use" on `8000`, `8001`, or `8002` | Stop old processes: `pkill -f "board_server/app.py|demo_bridge.app|uvicorn app.main:app"` |
 
 ## Start here
 
 | Guide | Purpose |
 | --- | --- |
-| [Run both arms in one Web UI](#run-both-arms-in-one-web-ui-so-101--franka-panda-over-usb-c) | Unified live **SO-101 ↔ Franka Panda** demo over pure USB-C |
-| [Run the X-VLA web demo](#run-the-x-vla-web-demo) | Franka Panda LIBERO + X-VLA NPU demo runbook |
-| [Run the SO-101 SmolVLA board demo](#run-the-so-101-smolvla-board-demo-milestone-b--4-cube-libero-style-scene) | SO-101 MuJoCo 4-cube + All-NPU SmolVLA Milestone B demo runbook |
-| [SO-101 board server & USB-C tunnel](so101_board/README.md) | VENTUNO Q all-NPU SmolVLA server, QNN HTP prefix compiler, and multi-port USB-C tunnel |
+| [Run the web demo](#run-the-web-demo-so-101--franka-panda-on-ventuno-q-npu) | Unified **SO-101 + Franka Panda** NPU web demo runbook (USB-C & Wi-Fi) |
+| [SO-101 board server & USB-C tunnel](so101_board/README.md) | VENTUNO Q All-NPU SmolVLA server, QNN HTP compiler, Milestone B metrics & USB-C tunnel |
 | [SmolVLA Prefix HTP benchmark report](docs/technical/benchmarks/SmolVLA_Prefix_VentunoQ_HTP_Report.md) | All-NPU Stage 1 prefix compilation, parity, and latency benchmarks (`~0.37 s` NPU / `~0.50 s` E2E) |
 | [Web console & FastAPI backend](robo-arm-app-main/README.md) | React/Three.js UI (SO-101 & Panda 3D viewers, arm switcher) and [backend modes](robo-arm-app-main/backend/README.md) |
 | [LIBERO demo bridge](demo_bridge/README.md) | Bridge API, goal scoring, and 14-prompt recording |
