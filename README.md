@@ -145,10 +145,10 @@ Runs the 6-DOF SO-101 MuJoCo 4-cube pick-and-place simulation (`so101sim/board_s
 
    ```bash
    cd ~/Robo-Arm-COS40005/so101sim/board_server
-   MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2
    ```
 
-   *(Software `llvmpipe` capped to `LP_NUM_THREADS=2` with `--camera-fps 2` avoids GPU contention with the browser's Three.js 3D viewer and leaves CPU cores free for LIBERO `demo_bridge` on WSL2.)*
+   *(Hardware `d3d12` at `--camera-fps 2` renders both cameras in ~560 ms with low CPU overhead and leaves cores free for LIBERO `demo_bridge` on WSL2.)*
 
 3. **WSL terminal 2: web backend (`:8001`):**
 
@@ -174,7 +174,7 @@ Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBE
    ```
 
 3. **WSL simulators (side by side):**
-   - SO-101 (`:8000`): `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=2 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2`
+   - SO-101 (`:8000`): `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2`
    - Franka Panda (`:8002`): `cd ~/Robo-Arm-COS40005 && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1`
 4. **WSL unified web backend (`:8001`):**
 
