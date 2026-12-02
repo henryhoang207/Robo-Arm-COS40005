@@ -12,6 +12,9 @@ const OBJECT_PAN: Record<string, number> = {
   yellow_duck: -15,
   cube: 12,
   red_ball: 12,
+  green_ball: 18,
+  blue_ball: 24,
+  yellow_ball: 6,
   pink_box: -42,
 };
 

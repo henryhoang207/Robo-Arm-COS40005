@@ -125,6 +125,8 @@ def create_app(board: BoardClient, scenes: list[dict], cache: SceneCache, config
 
     def prepare(suite: str, task_id: int) -> None:
         """Build (if needed) and reset a scene ahead of its next episode. Runs on the sim thread."""
+        if st.cache.is_prepared(suite, task_id, st.config.default_seed):
+            return
         t0 = time.perf_counter()
         try:
             st.cache.prepare(suite, task_id, st.config.default_seed)

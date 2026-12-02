@@ -11,8 +11,8 @@ from protocol import ProtocolError, SCHEMA_VERSION
 
 
 def build_plan(sim):
-    if sim.task.target != 'red_ball':
-        raise ProtocolError('The validated local reference task uses red_ball; RESET with that target')
+    if sim.task.target not in sim.task.bodies:
+        raise ProtocolError(f'Unknown reference target: {sim.task.target}')
     mj, model = sim.mj, sim.model
     scratch = mj.MjData(model)
     site = mj.mj_name2id(model, mj.mjtObj.mjOBJ_SITE, 'grasp_center')
@@ -65,9 +65,12 @@ def build_plan(sim):
                      'allow_gripper_contact': contact, 'label': label})
         previous = q.copy()
 
-    q = solve([*xy, .08], q); q[5] = .8
+    # Align wrist_roll modulo pi/2 so the parallel jaws descend flat-face to flat-face around 30 mm cubes.
+    q = solve([*xy, .08], q)
+    q[4] = float(((q[0] + np.pi / 4) % (np.pi / 2)) - np.pi / 4)
+    q = solve([*xy, .08], q); q[5] = 1.45
     add('APPROACH', 1)
-    q = solve([*xy, .016], q); q[5] = 1.2
+    q = solve([*xy, .016], q); q[5] = 1.45
     add('LOWER', 1.2)
     q[5] = .1
     add('GRASP', 2, True)
@@ -78,7 +81,7 @@ def build_plan(sim):
     add('TRANSFER', 4, True)
     q = solve([*box, .12], q)
     add('ABOVE_BOX', 1.5, True)
-    q[5] = 1.2
+    q[5] = 1.45
     add('RELEASE', 1)
     add('SETTLE', 1)
     return plan

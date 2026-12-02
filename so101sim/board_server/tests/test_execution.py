@@ -191,7 +191,7 @@ class ExecutionTests(unittest.TestCase):
                 break
         self.assertEqual(s.task.status, 'SUCCESS', s.snapshot())
         self.assertGreater(s.task.max_height, .12)
-        self.assertGreater(minimum, .015)  # radius 16 mm: table penetration stays below 1 mm
+        self.assertGreater(minimum, .014)  # 30 mm cube (half-height 15 mm): table penetration stays below 1 mm
         self.assertFalse(s.task.jaw_contacts(s.data))
         self.assertEqual(s.model.neq, 0)  # no weld/attachment constraint
         json.dumps(s.snapshot(), allow_nan=False)

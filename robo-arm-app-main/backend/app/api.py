@@ -141,7 +141,8 @@ def build_router(core: Core) -> APIRouter:
         """The command the web may send. With `free_text` the web shows a prompt box."""
         p = runner.protocol
         return {
-            "id": p.id, "template_id": p.template_id, "object": p.object, "ui_text": p.ui_text,
+            "id": p.id, "template_id": p.template_id, "object": p.object,
+            "objects": list(p.objects or (p.object,)), "ui_text": p.ui_text,
             "free_text": p.free_text, "max_text_chars": p.max_text_chars, "suggestions": list(p.suggestions),
         }  # fmt: skip
 

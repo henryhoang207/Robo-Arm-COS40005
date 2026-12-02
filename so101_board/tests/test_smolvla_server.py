@@ -256,3 +256,54 @@ def test_usb_tunnel_raw_tcp_binary_framing_is_bit_exact():
         proxy.server_close()
         target.shutdown()
         target.server_close()
+
+
+def test_config_native_radian_preserves_negative_gripper_and_legacy_clips(tmp_path):
+    """Native-radian configs must not clip negative SO-101 gripper radians; legacy 0-100 configs keep clipping."""
+    from so101_board.smolvla_runner import Config
+
+    base = {
+        "joint_names": ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"],
+        "action_norm": {"source": "test", "mean": [0.0] * 6, "std": [1.0] * 6},
+        "state_norm": {"source": "test", "mean": [0.0] * 6, "std": [1.0] * 6},
+    }
+    rad_cfg_path = tmp_path / "rad.json"
+    rad_cfg_path.write_text(json.dumps({
+        **base,
+        "calibration": {"source": "native", "zero_rad": [0.0] * 6, "rad_per_unit": [1.0] * 6},
+    }), encoding="utf-8")
+    rad_cfg = Config.load(rad_cfg_path)
+    assert rad_cfg.gripper_clip is None
+    q_in = np.array([0.1, -0.2, 0.3, 0.4, -0.5, -0.12])
+    np.testing.assert_allclose(rad_cfg.rad_to_native(q_in), q_in)
+
+    leg_cfg_path = tmp_path / "legacy.json"
+    leg_cfg_path.write_text(json.dumps({
+        **base,
+        "calibration": {"source": "legacy", "zero_rad": [0.0] * 6, "rad_per_unit": [0.01745] * 5 + [0.0095]},
+    }), encoding="utf-8")
+    leg_cfg = Config.load(leg_cfg_path)
+    assert leg_cfg.gripper_clip == (0.0, 100.0)
+    assert leg_cfg.rad_to_native(q_in)[5] == 0.0
+
+
+def test_server_reloads_runner_on_transient_qnn_error():
+    """ServerState must reload the runner and retry once on a transient QNN Error 1100."""
+    from so101_board.smolvla_server import ServerState
+
+    class FlakyRunner(FakeRunner):
+        def infer(self, *args, **kwargs):
+            raise RuntimeError("QNN graph execute error. Error code: 1100")
+
+    reloads = {"n": 0}
+
+    def rebuild():
+        reloads["n"] += 1
+        return FakeRunner()
+
+    st = ServerState(FlakyRunner(), reload_runner=rebuild)
+    out = st.infer(_sample_payload(k=4))
+    assert out["ok"] is True
+    assert len(out["actions_rad"]) == 4
+    assert reloads["n"] == 1
+    assert st.reloads == 1

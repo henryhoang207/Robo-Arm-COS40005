@@ -1,7 +1,15 @@
 // Single place for tunables. Values are placeholders to calibrate on the real robot.
 import type { CameraId, JointName, PipelineStepId } from '../types/messages';
 
-export type ObjectId = 'red_ball' | 'red_duck' | 'yellow_duck' | 'cube' | 'pink_box';
+export type ObjectId =
+  | 'red_ball'
+  | 'green_ball'
+  | 'blue_ball'
+  | 'yellow_ball'
+  | 'red_duck'
+  | 'yellow_duck'
+  | 'cube'
+  | 'pink_box';
 export type TemplateId = 'pick_into_box';
 export type AngleUnit = 'deg' | 'rad';
 export type ViewPreset = 'perspective' | 'top' | 'front' | 'side';
@@ -53,16 +61,22 @@ export const ARM_JOINTS: JointName[] = [
 export const ALL_JOINTS: JointName[] = [...ARM_JOINTS, 'gripper'];
 
 /**
- * One task: the red ball into the box. This is the scene of so101sim/board_server (4 balls +
- * box), the only MuJoCo scene with the API the BE needs. Its reference controller is validated
- * for red_ball only. Change the ball here and in backend/config/protocol.dev.json together.
- * The ball-into-bowl task (decision 0009) has no API yet.
+ * Four colored 30 mm cubes into the box (`so101sim/board_server` Milestone B multi-color scene).
+ * Matches `backend/config/protocol.dev.json` (`objects`).
  */
-const objects: ObjectDef[] = [{ id: 'red_ball', commandName: 'red ball' }];
+const objects: ObjectDef[] = [
+  { id: 'red_ball', commandName: 'red cube' },
+  { id: 'green_ball', commandName: 'green cube' },
+  { id: 'blue_ball', commandName: 'blue cube' },
+  { id: 'yellow_ball', commandName: 'yellow cube' },
+];
 
 /** Names of every object that may appear in history, including the mock's old demos. */
 const commandNames: Record<ObjectId, string> = {
-  red_ball: 'red ball',
+  red_ball: 'red cube',
+  green_ball: 'green cube',
+  blue_ball: 'blue cube',
+  yellow_ball: 'yellow cube',
   red_duck: 'red duck',
   yellow_duck: 'yellow duck',
   cube: 'cube',

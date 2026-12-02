@@ -1,11 +1,23 @@
 {
-  "_note": "Dev protocol for so101sim/board_server (4 balls + box). The ball-into-bowl task (decision 0009) has no API yet. protocol.scored.json is owned by Hoan (SO101-101, Q12).",
+  "_note": "Dev protocol for so101sim/board_server (4 colored 30 mm cubes + drop box; internal sim body IDs remain *_ball for protocol compat). protocol.scored.json is owned by Hoan (SO101-101, Q12).",
   "id": "dev-v1",
   "rule_version": "dev",
   "template_id": "pick_into_box",
   "object": "red_ball",
-  "ui_text": "pick the red ball and put it in the box",
-  "policy_task_text": "pick the red ball and put it in the box",
+  "objects": [
+    "red_ball",
+    "green_ball",
+    "blue_ball",
+    "yellow_ball"
+  ],
+  "object_texts": {
+    "red_ball": "pick the red cube and put it in the box",
+    "green_ball": "pick the green cube and put it in the box",
+    "blue_ball": "pick the blue cube and put it in the box",
+    "yellow_ball": "pick the yellow cube and put it in the box"
+  },
+  "ui_text": "pick the red cube and put it in the box",
+  "policy_task_text": "pick the red cube and put it in the box",
   "seeds": [
     7,
     11,

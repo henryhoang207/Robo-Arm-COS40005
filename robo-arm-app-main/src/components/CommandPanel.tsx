@@ -33,10 +33,17 @@ export function CommandPanel({ derived }: { derived: DerivedStatus }) {
   }, [profiles, profileId, armSwitchKey]);
 
   const template = config.templates.find((x) => x.id === templateId) ?? config.templates[0]!;
-  const params = { object };
   // LIBERO demo (free-text protocol): a prompt box replaces template + object.
   const protocol = useProtocol();
   const free = protocol?.free_text === true;
+  const availableObjects =
+    protocol?.objects && protocol.objects.length > 0
+      ? config.objects.filter((o) => protocol.objects!.includes(o.id))
+      : config.objects;
+  const activeObject: ObjectId = availableObjects.some((o) => o.id === object)
+    ? object
+    : (availableObjects[0]?.id ?? config.objects[0]!.id);
+  const params = { object: activeObject };
   const [prompt, setPrompt] = useState<string | null>(null);
   useEffect(() => {
     setPrompt(null);
@@ -136,10 +143,10 @@ export function CommandPanel({ derived }: { derived: DerivedStatus }) {
               <span className="rb-field__label">{t.command.object}</span>
               <select
                 className="rb-select"
-                value={object}
+                value={activeObject}
                 onChange={(e) => setObject(e.target.value as ObjectId)}
               >
-                {config.objects.map((o) => (
+                {availableObjects.map((o) => (
                   <option key={o.id} value={o.id}>
                     {t.command.objects[o.id]}
                   </option>

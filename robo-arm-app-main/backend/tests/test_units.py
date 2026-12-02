@@ -210,6 +210,58 @@ def test_scored_mode_needs_full_config_and_trials():
     assert rej.code == "config_invalid" and "artifact_hash" in rej.reason
 
 
+def test_multi_object_protocol_accepts_all_four_colors():
+    proto = Protocol.from_dict(
+        {
+            "id": "dev-4cube",
+            "template_id": "pick_into_box",
+            "object": "red_ball",
+            "objects": ["red_ball", "green_ball", "blue_ball", "yellow_ball"],
+            "object_texts": {
+                "red_ball": "pick the red cube and put it in the box",
+                "green_ball": "pick the green cube and put it in the box",
+                "blue_ball": "pick the blue cube and put it in the box",
+                "yellow_ball": "pick the yellow cube and put it in the box",
+            },
+            "ui_text": "pick the red cube and put it in the box",
+        }
+    )
+    ctx = Context(protocol=proto, profiles={"smolvla-w8a16": Profile("smolvla-w8a16")})
+    for color, label in [
+        ("red_ball", "red cube"),
+        ("green_ball", "green cube"),
+        ("blue_ball", "blue cube"),
+        ("yellow_ball", "yellow cube"),
+    ]:
+        parsed = parse_command({
+            "type": "command",
+            "id": f"c-{color}",
+            "templateId": "pick_into_box",
+            "params": {"object": color},
+            "text": f"pick the {label} and put it in the box",
+            "profileId": "smolvla-w8a16",
+        })
+        assert validate_command(parsed, ctx) is None
+    bad_text = parse_command({
+        "type": "command",
+        "id": "c-bad",
+        "templateId": "pick_into_box",
+        "params": {"object": "green_ball"},
+        "text": "pick the red cube and put it in the box",
+        "profileId": "smolvla-w8a16",
+    })
+    assert validate_command(bad_text, ctx).code == "text_mismatch"
+    bad_obj = parse_command({
+        "type": "command",
+        "id": "c-bad2",
+        "templateId": "pick_into_box",
+        "params": {"object": "red_duck"},
+        "text": "pick the red duck and put it in the box",
+        "profileId": "smolvla-w8a16",
+    })
+    assert validate_command(bad_obj, ctx).code == "bad_object"
+
+
 # --- pipeline (N2, T16) ---------------------------------------------------------
 
 

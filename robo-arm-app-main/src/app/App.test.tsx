@@ -80,7 +80,7 @@ describe('App', () => {
     expect(screen.getByTestId('cmd-reason')).toHaveTextContent('Chọn profile AI trước khi gửi.');
     await user.selectOptions(screen.getByLabelText('Profile AI'), 'smolvla-fp16');
     expect(screen.getByTestId('cmd-preview')).toHaveTextContent(
-      'pick the red ball and put it in the box',
+      'pick the red cube and put it in the box',
     );
     await user.click(screen.getByRole('button', { name: 'Gửi lệnh' }));
     expect(screen.getByTestId('cmd-lifecycle')).toHaveAttribute('data-phase', 'sent');

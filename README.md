@@ -9,10 +9,10 @@ Repository structure: **SCAF GitHub Repository Template v1.1**, adapted for this
 ## Current project direction
 
 - **Duration:** eight months across two semesters; actual teaching dates remain to be agreed.
-- **Semester 1 (demonstrated in simulation + VENTUNO Q NPU):** both **X-VLA (LIBERO, W8A16)** on Franka Panda and **SmolVLA (SO-101, W8A16)** run end-to-end on the VENTUNO Q Hexagon HTP v75 NPU, connected over USB-C (or LAN) to their MuJoCo/LIBERO simulators and controlled from a single unified web console (`http://localhost:8001`) with live **SO-101 ↔ Franka Panda** arm switching and real-time 3D viewers.
-- **Semester 2:** integrate and evaluate the physical SO-101 arm and sim-trained SO-101 manipulation weights (Milestone B) when the arm is available.
+- **Semester 1 (demonstrated in simulation + VENTUNO Q NPU):** both **X-VLA (LIBERO, W8A16)** on Franka Panda and **SmolVLA (SO-101 Milestone B 4-cube, W8A16)** run end-to-end on the VENTUNO Q Hexagon HTP v75 NPU (`0` CPU fallback), connected over USB-C (or LAN) to their MuJoCo/LIBERO simulators and controlled from a single unified web console (`http://localhost:8001`) with live **SO-101 ↔ Franka Panda** arm switching and real-time 3D viewers.
+- **Semester 2:** integrate, calibrate, and evaluate the physical SO-101 arm when hardware is available.
 - **Team boundary:** AI owns the model and vision; IoT owns embedded control; SoftDev owns the web/mobile interface and app-side AI/IoT integration.
-- **Remaining open items:** physical SO-101 embodiment calibration, sim-trained SO-101 grasping checkpoint for `so101sim`, and formal multi-trial acceptance scoring.
+- **Remaining open items:** physical SO-101 embodiment calibration, sim-to-real fine-tuning on physical hardware, and formal multi-trial acceptance scoring.
 
 Simulation and board NPU demonstrations do not establish physical-arm task success.
 
@@ -120,14 +120,14 @@ Which requests to use (recorded 26 Nov 2026, one try each; [`demo_bridge/recordi
 
 To stop: Ctrl+C in both WSL terminals. The board app can stay running.
 
-### Run the SO-101 SmolVLA board demo (Milestone A pipeline)
+### Run the SO-101 SmolVLA board demo (Milestone B — 4-cube LIBERO-style scene)
 
-Runs the real 6-DOF SO-101 MuJoCo simulation (`so101sim/board_server`, `:8000`) driven live by **SmolVLA SO-101 W8A16** on the VENTUNO Q board (`so101_board/smolvla_server.py`, `:8767`) through the same web console (`:8001`, showing the SO-101 3D URDF, Command ghost, 6-joint table, and both cameras).
+Runs the 6-DOF SO-101 MuJoCo 4-cube pick-and-place simulation (`so101sim/board_server`, `:8000`) driven live by sim-trained **SmolVLA SO-101 W8A16** (`smolvla_4cube_v5_firm_expert/001000`, **95.0%** unseen 4-color closed-loop success in PyTorch and **5/5** real-silicon VENTUNO Q grasps) on the VENTUNO Q Hexagon HTP v75 NPU (`so101_board/smolvla_server.py`, `:8767`, `387.6 ms` standalone NPU / `~505–555 ms` live E2E) through the unified web console (`:8001`, showing the SO-101 3D URDF, Command ghost, 6-joint table, 4-color cube selector, and both cameras).
 
-> **Scope:** `smolvla_so101` was trained on real-robot footage (Project-IRA desk-cleanup dataset), not on the 4-ball MuJoCo scene. This mode verifies the live end-to-end web → VENTUNO Q NPU → SO-101 MuJoCo pipeline and STOP/Ready controls; reliable grasping in MuJoCo requires sim-trained weights (Milestone B).
+> **Scope:** Milestone B validates closed-loop All-NPU grasping across all 4 cube colors (`red`, `green`, `blue`, `yellow`) in `so101sim`, live `STOP → Ready` recovery, and simultaneous `SO-101 ↔ Franka Panda` coexistence on the same VENTUNO Q board. Physical SO-101 hardware deployment remains Semester 2.
 
 1. **VENTUNO Q board (USB-C, default):**
-   Ensure `smolvla_prefix/`, `smolvla_prefix_npu/` (compiled QNN HTP context binaries, ~0.55 s/chunk all-NPU), and `smolvla_w8a16/` are in `/home/arduino/smolvla_so101_models/` and `so101_board/` scripts in `/home/arduino/smolvla_so101/`, then start the persistent server on the board:
+   Ensure the Milestone B All-NPU bundle (`435 MB`: `smolvla_prefix_npu/` compiled QNN HTP context binaries + `smolvla_w8a16/`) is in `/home/arduino/smolvla_so101_models/` and `so101_board/` scripts are in `/home/arduino/smolvla_so101/`, then start the persistent self-healing server on the board (recycles the isolated NPU worker every 45 chunks in ~1.0 s to keep long sessions leak-free):
 
    ```powershell
    adb shell "/home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767"
@@ -145,8 +145,10 @@ Runs the real 6-DOF SO-101 MuJoCo simulation (`so101sim/board_server`, `:8000`) 
 
    ```bash
    cd ~/Robo-Arm-COS40005/so101sim/board_server
-   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer
+   MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2
    ```
+
+   *(Hardware `d3d12` at `--camera-fps 2` renders both cameras in ~560 ms with low CPU overhead and leaves cores free for LIBERO `demo_bridge` on WSL2.)*
 
 3. **WSL terminal 2: web backend (`:8001`):**
 
@@ -157,7 +159,7 @@ Runs the real 6-DOF SO-101 MuJoCo simulation (`so101sim/board_server`, `:8000`) 
    ~/.venvs/robo-be/bin/uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 1 --timeout-graceful-shutdown 3
    ```
 
-4. **Open `http://localhost:8001`**, choose **SmolVLA (SO-101) · W8A16**, and press **Send command**.
+4. **Open `http://localhost:8001`**, choose **SmolVLA (SO-101) · W8A16**, pick a cube color (`red` / `green` / `blue` / `yellow`), and press **Send command**.
 
 ### Run both arms in one Web UI (SO-101 ↔ Franka Panda over USB-C)
 
@@ -172,7 +174,7 @@ Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBE
    ```
 
 3. **WSL simulators (side by side):**
-   - SO-101 (`:8000`): `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer`
+   - SO-101 (`:8000`): `cd ~/Robo-Arm-COS40005/so101sim/board_server && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/.venvs/so101sim/bin/python app.py --mode local --no-viewer --camera-fps 2`
    - Franka Panda (`:8002`): `cd ~/Robo-Arm-COS40005 && MUJOCO_GL=egl GALLIUM_DRIVER=d3d12 ~/libero/bin/python -m demo_bridge.app --board-host 127.0.0.1`
 4. **WSL unified web backend (`:8001`):**
 
@@ -191,7 +193,7 @@ Switch live between **SO-101** (`so101sim` + SmolVLA) and **Franka Panda** (LIBE
 | --- | --- |
 | [Run both arms in one Web UI](#run-both-arms-in-one-web-ui-so-101--franka-panda-over-usb-c) | Unified live **SO-101 ↔ Franka Panda** demo over pure USB-C |
 | [Run the X-VLA web demo](#run-the-x-vla-web-demo) | Franka Panda LIBERO + X-VLA NPU demo runbook |
-| [Run the SO-101 SmolVLA board demo](#run-the-so-101-smolvla-board-demo-milestone-a-pipeline) | SO-101 MuJoCo + All-NPU SmolVLA demo runbook |
+| [Run the SO-101 SmolVLA board demo](#run-the-so-101-smolvla-board-demo-milestone-b--4-cube-libero-style-scene) | SO-101 MuJoCo 4-cube + All-NPU SmolVLA Milestone B demo runbook |
 | [SO-101 board server & USB-C tunnel](so101_board/README.md) | VENTUNO Q all-NPU SmolVLA server, QNN HTP prefix compiler, and multi-port USB-C tunnel |
 | [SmolVLA Prefix HTP benchmark report](docs/technical/benchmarks/SmolVLA_Prefix_VentunoQ_HTP_Report.md) | All-NPU Stage 1 prefix compilation, parity, and latency benchmarks (`~0.37 s` NPU / `~0.50 s` E2E) |
 | [Web console & FastAPI backend](robo-arm-app-main/README.md) | React/Three.js UI (SO-101 & Panda 3D viewers, arm switcher) and [backend modes](robo-arm-app-main/backend/README.md) |
@@ -255,7 +257,7 @@ Folder READMEs link to the current records and retain templates for future work.
 | --- | --- |
 | [robo-arm-app-main](robo-arm-app-main/README.md) | Unified web console (SO-101 + Franka Panda 3D viewers, arm switcher) and [FastAPI backend](robo-arm-app-main/backend/README.md) |
 | [so101_board](so101_board/README.md) | VENTUNO Q all-NPU SmolVLA HTTP server, Stage 1 HTP compiler tools, and pure USB-C multi-port tunnel |
-| [so101sim](so101sim/README_VI.md) | SO-101 MuJoCo 4-ball pick-and-place simulator and schema-v2 HTTP `board_server` |
+| [so101sim](so101sim/README_VI.md) | SO-101 MuJoCo 4-cube LIBERO-style pick-and-place simulator and schema-v2 HTTP `board_server` |
 | [demo_bridge](demo_bridge/README.md) | LIBERO Franka Panda simulation bridge, prompt goal parser, and X-VLA NPU TCP client |
 | [src](src/README.md) and [tests](tests/README.md) | Shared implementation scaffolding and standalone smoke-test scenes |
 | [research](research/methodology/README.md) | Literature, methods, experiments, notebooks and results |
