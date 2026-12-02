@@ -195,10 +195,11 @@ class Simulation:
                 return None
             packet = copy.deepcopy(self.frame_bundle)
             images = dict(self.images)
+            pair_s = float(self.render_info.get('pair_render_ms', 0.0)) / 1000.0
         packet['image_encoding'] = 'jpeg/base64'
         packet['images'] = {name: b64encode(blob).decode('ascii') for name, blob in images.items()}
         packet['frame_age_s'] = max(0.0, (time.monotonic_ns() - packet['captured_monotonic_ns']) / 1e9)
-        packet['stale'] = packet['frame_age_s'] > max(1.0, 3 * self.camera_interval)
+        packet['stale'] = packet['frame_age_s'] > max(1.0, 3 * max(self.camera_interval, pair_s))
         return packet
 
     def _hold_locked(self, reason, status='HOLD'):
