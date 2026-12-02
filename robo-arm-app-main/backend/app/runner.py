@@ -287,6 +287,13 @@ class Runner:
         assert cmd.profileId is not None
         seed = int(trial["seed"]) if trial else self._next_dev_seed(cmd.profileId)
         created = now_ms()
+        target_obj = str(cmd.params.get("object") or self.protocol.object)
+        task_text = (
+            self.protocol.object_texts.get(target_obj)
+            or (cmd.text if self.protocol.free_text else None)
+            or self.protocol.policy_task_text
+            or cmd.text
+        )
         fields = {
             "command_id": command_id,
             "trial_id": trial["trial_id"] if trial else None,
@@ -296,7 +303,7 @@ class Runner:
             "mode": self.settings.mode,
             "evidence_class": self.settings.evidence_class,
             "ui_text": cmd.text,
-            "policy_task_text": self.protocol.policy_task_text or cmd.text,
+            "policy_task_text": task_text,
             "template_id": cmd.templateId,
             "params": json.dumps(cmd.params, ensure_ascii=False),
             "phase": "preparing",
@@ -359,9 +366,16 @@ class Runner:
         try:
             try:
                 async with asyncio.timeout(s.prepare_timeout_s):
+                    target_obj = str(run.params.get("object") or self.protocol.object)
+                    task_text = (
+                        self.protocol.object_texts.get(target_obj)
+                        or (run.ui_text if self.protocol.free_text else None)
+                        or self.protocol.policy_task_text
+                        or run.ui_text
+                    )
                     try:
                         result = await asyncio.wait_for(
-                            self.sim.reset(run.seed, run.run_id, self.protocol.object),
+                            self.sim.reset(run.seed, run.run_id, target_obj),
                             self._ms(s.sim_timeout_ms),
                         )
                     except _IO_ERRORS as exc:
@@ -382,7 +396,7 @@ class Runner:
                             self.board.send_prompt(
                                 run.run_id,
                                 run.profile_id,
-                                self.protocol.policy_task_text or run.ui_text,
+                                task_text,
                                 run.seed,
                             ),
                             self._ms(s.board_timeout_ms),
@@ -543,6 +557,13 @@ class Runner:
         p = self.profiles.get(run.profile_id)
         proto = self.protocol
         res = result or {}
+        target_obj = str(run.params.get("object") or proto.object)
+        policy_task = (
+            (fields or {}).get("policy_task_text")
+            or proto.object_texts.get(target_obj)
+            or (run.ui_text if proto.free_text else None)
+            or proto.policy_task_text
+        )
         return {
             "run_id": run.run_id,
             "command_id": run.command_id,
@@ -563,7 +584,7 @@ class Runner:
                 "rule_version": proto.rule_version,
                 "episode_limit_s": proto.episode_limit_s,
                 "ui_text": run.ui_text,
-                "policy_task_text": proto.policy_task_text,
+                "policy_task_text": policy_task,
             },
             "dataset": {
                 "id": proto.dataset.get("id"),
@@ -584,7 +605,7 @@ class Runner:
             },
             "sim": {
                 "run_id": run.sim_run_id,
-                "target": self.protocol.object,
+                "target": str(run.params.get("object") or self.protocol.object),
                 "randomize": (
                     self.settings.sim_randomize
                     if getattr(self.sim, "kind", self.settings.sim_link) == "real"

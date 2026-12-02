@@ -87,7 +87,7 @@ def test_t1_normal_run(be):
     assert done["task"]["endedTs"] >= done["task"]["startedTs"]
     ws.status(lambda m: m["robot"]["state"] == "ready")
     assert be.sim.resets == [(7, 1)]
-    assert be.board.prompts[0]["task_text"] == "pick the red ball and put it in the box"
+    assert be.board.prompts[0]["task_text"] == "pick the red cube and put it in the box"
     row = be.db("SELECT phase, outcome, incomplete, started_at IS NOT NULL FROM runs")[0]
     assert row == ("finished", "success", 0, 1)
     assert be.db("SELECT COUNT(*) FROM samples WHERE run_id=1")[0][0] > 5
@@ -392,6 +392,7 @@ def test_t10_restart_marks_dangling_run_interrupted(make_be, tmp_path):
     ws.send(cmd("c1"))
     ws.task("running")
     ws.close()
+    be.http.get("/api/v1/runs?limit=1")  # flush phase='running' before simulating crash
     # A second BE on the same data while the first still has the run open = a crash.
     be2 = make_be(data_dir=data)
     ws2 = be2.ws()
@@ -555,7 +556,7 @@ def test_t17_trial_matrix_counts_every_planned_trial(be):
 def test_scored_mode_uses_the_trial_plan(make_be, tmp_path):
     proto = tmp_path / "protocol.json"
     proto.write_text(json.dumps({
-        "id": "scored-test", "ui_text": "pick the red ball and put it in the box",
+        "id": "scored-test", "ui_text": "pick the red cube and put it in the box",
         "policy_task_text": "Pick up the cube and place it in the box", "rule_version": "v1",
         "episode_limit_s": 60, "seeds": [21], "trials_per_seed": 1,
         "contract": {"stop_to_halt_ms": 200, "control_period_ms": 100,

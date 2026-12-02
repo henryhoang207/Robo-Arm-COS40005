@@ -33,7 +33,7 @@ LIMITS = [
 ]
 CMD = {
     "type": "command",
-    "text": "pick the red ball and put it in the box",
+    "text": "pick the red cube and put it in the box",
     "templateId": "pick_into_box",
     "params": {"object": "red_ball"},
     "profileId": "smolvla-w8a16",

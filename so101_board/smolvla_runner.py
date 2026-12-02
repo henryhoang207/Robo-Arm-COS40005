@@ -40,7 +40,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
-import onnxruntime as ort
+try:
+    import onnxruntime as ort
+except ImportError:  # Allow Config/helpers to be imported in test envs without onnxruntime
+    ort = None  # type: ignore[assignment]
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_CONFIG = HERE / "smolvla_config.json"
@@ -94,6 +97,7 @@ class Config:
     euler_steps: int = 10
     image_inputs: tuple = ("overhead", "wrist")   # camera fed to (image1, image2)
     sources: dict = field(default_factory=dict)
+    gripper_clip: tuple | None = None
 
     @classmethod
     def load(cls, path=DEFAULT_CONFIG):
@@ -101,12 +105,20 @@ class Config:
         if tuple(raw["joint_names"]) != JOINT_NAMES:
             raise ValueError(f"{path}: joint_names must be {JOINT_NAMES}")
         vec = lambda section, key: np.asarray(raw[section][key], dtype=np.float64).reshape(6)
-        cfg = cls(vec("calibration", "zero_rad"), vec("calibration", "rad_per_unit"),
+        rpu = vec("calibration", "rad_per_unit")
+        if "gripper_clip" in raw["calibration"]:
+            raw_clip = raw["calibration"]["gripper_clip"]
+            g_clip = None if raw_clip is None else (float(raw_clip[0]), float(raw_clip[1]))
+        else:
+            # Project-IRA degree/0-100 configs use rad_per_unit[5] ≈ 0.0095; native radian configs use 1.0.
+            g_clip = (0.0, 100.0) if float(rpu[5]) < 0.5 else None
+        cfg = cls(vec("calibration", "zero_rad"), rpu,
                   vec("action_norm", "mean"), vec("action_norm", "std"),
                   vec("state_norm", "mean"), vec("state_norm", "std"),
                   bool(raw.get("task_newline", True)), int(raw.get("euler_steps", 10)),
                   tuple(raw.get("image_inputs", {}).get(k, d) for k, d in (("image1", "overhead"), ("image2", "wrist"))),
-                  {k: raw[k].get("source", "") for k in ("calibration", "action_norm", "state_norm")})
+                  {k: raw[k].get("source", "") for k in ("calibration", "action_norm", "state_norm")},
+                  gripper_clip=g_clip)
         if sorted(cfg.image_inputs) != ["overhead", "wrist"]:
             raise ValueError(f"{path}: image_inputs must map image1/image2 to 'overhead' and 'wrist' (one each)")
         if np.any(cfg.rad_per_unit == 0) or np.any(cfg.action_std <= 0) or np.any(cfg.state_std <= 0):
@@ -116,9 +128,10 @@ class Config:
         return cfg
 
     def rad_to_native(self, q_rad):
-        """MuJoCo/servo radians -> dataset units (degrees, gripper 0-100)."""
+        """MuJoCo/servo radians -> dataset units (native radians, or legacy degrees / gripper 0-100)."""
         native = (np.asarray(q_rad, dtype=np.float64) - self.zero_rad) / self.rad_per_unit
-        native[..., 5] = np.clip(native[..., 5], 0.0, 100.0)
+        if self.gripper_clip is not None:
+            native[..., 5] = np.clip(native[..., 5], self.gripper_clip[0], self.gripper_clip[1])
         return native
 
     def native_to_rad(self, native):
@@ -217,6 +230,10 @@ class SmolVLARunner:
                 prefix_npu_dir = cand
         elif prefix_npu_dir is not None:
             prefix_npu_dir = Path(prefix_npu_dir)
+        if not self.tokenizer_path.is_file() and prefix_npu_dir is not None:
+            cand_tok = prefix_npu_dir / "tokenizer.json"
+            if cand_tok.is_file():
+                self.tokenizer_path = cand_tok
 
         def options():
             so = ort.SessionOptions()
@@ -417,7 +434,8 @@ class SmolVLARunner:
         native = x0[0, :, :6].astype(np.float64) * self.cfg.action_std + self.cfg.action_mean
         if not np.isfinite(native).all():
             raise RuntimeError("Model produced a non-finite action chunk")
-        native[:, 5] = np.clip(native[:, 5], 0.0, 100.0)
+        if self.cfg.gripper_clip is not None:
+            native[:, 5] = np.clip(native[:, 5], self.cfg.gripper_clip[0], self.cfg.gripper_clip[1])
         return native, self.cfg.native_to_rad(native)
 
     def infer(self, wrist, overhead, joints_rad, task, *, noise=None, keep_io=False):

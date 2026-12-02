@@ -1,5 +1,5 @@
 {
-  "_about": "Shared settings for smolvla_runner.py (board and laptop). Units at the cable are radians.",
+  "_about": "Milestone B sim-trained SmolVLA SO-101 config (native MuJoCo radians, LIBERO-style 4-cube scene).",
   "joint_names": [
     "shoulder_pan",
     "shoulder_lift",
@@ -9,84 +9,67 @@
     "gripper"
   ],
   "calibration": {
-    "source": "so101sim/desk_cleanup.py ZERO_RAD / RAD_PER_UNIT (fit to Project-IRA episode 230)",
+    "source": "Identity: dataset and policy trained directly in native so101sim MuJoCo radians.",
     "zero_rad": [
       0.0,
-      0.08726646259971647,
-      -0.03490658503988659,
       0.0,
-      0.10536552694289768,
-      -0.17
+      0.0,
+      0.0,
+      0.0,
+      0.0
     ],
     "rad_per_unit": [
-      0.017453292519943295,
-      0.017453292519943295,
-      0.017453292519943295,
-      0.017453292519943295,
-      0.017453292519943295,
-      0.0095
-    ]
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "gripper_clip": null
   },
   "action_norm": {
-    "source": "constants in ai/smolvla_w8a16/run_rollout.py and ai/smolvla_prefix/run_e2e_rollout.py",
+    "source": "/mnt/data8tb/henry/robot-arm-conversion/so101_milestone_b/runs/smolvla_4cube_v5_firm_expert/checkpoints/001000/pretrained_model",
     "mean": [
-      1.709235,
-      -26.816185,
-      27.70733,
-      52.386543,
-      -87.39305,
-      21.436775
+      -0.07903400808572769,
+      -0.23806102573871613,
+      0.20801609754562378,
+      1.3836463689804077,
+      0.11711135506629944,
+      0.3917892277240753
     ],
     "std": [
-      43.29856,
-      52.801613,
-      45.529724,
-      38.621502,
-      22.62076,
-      17.39919
+      0.7441073656082153,
+      0.2453584372997284,
+      0.18786731362342834,
+      0.18569064140319824,
+      0.4318832755088806,
+      0.6132380366325378
     ]
   },
   "state_norm": {
-    "source": "Checkpoint normalizer: observation.state mean/std from policy_postprocessor_step_0_unnormalizer_processor.safetensors of the board's smol checkpoint (docs/evidence/lab-2026-11-05/). Its action mean/std equal action_norm above to 7 digits, so it is the checkpoint the ONNX package was exported from. Set 11/11/2026.",
+    "source": "/mnt/data8tb/henry/robot-arm-conversion/so101_milestone_b/runs/smolvla_4cube_v5_firm_expert/checkpoints/001000/pretrained_model",
     "mean": [
-      1.5880258083343506,
-      -25.697233200073242,
-      29.355751037597656,
-      52.69983673095703,
-      -87.42647552490234,
-      23.141128540039062
+      -0.0832231417298317,
+      -0.23757188022136688,
+      0.20825669169425964,
+      1.3835588693618774,
+      0.11682198196649551,
+      0.5858626961708069
     ],
     "std": [
-      43.29304504394531,
-      53.61552047729492,
-      44.8891487121582,
-      38.412513732910156,
-      22.60276985168457,
-      16.725435256958008
-    ],
-    "previous_until_2026_11_11_dataset_stats": {
-      "mean": [
-        1.821778,
-        -25.001965,
-        29.395996,
-        50.595096,
-        -87.575913,
-        23.424913
-      ],
-      "std": [
-        43.110767,
-        54.058827,
-        44.626188,
-        39.506841,
-        22.570086,
-        16.969161
-      ]
-    }
+      0.7434093356132507,
+      0.24516072869300842,
+      0.1873796284198761,
+      0.18576695024967194,
+      0.43134361505508423,
+      0.4816187620162964
+    ]
   },
   "task_newline": true,
   "euler_steps": 10,
   "image_inputs": {
-    "source": "Dataset info.json: desk_view 600x800, wrist_left 480x640; ONNX image1 [600,800], image2 [480,640]. Until 11/11/2026 the runner fed wrist->image1 (swapped).",
+    "source": "so101sim 640x480 overhead & wrist",
     "image1": "overhead",
     "image2": "wrist"
   }

@@ -405,25 +405,37 @@ class Simulation:
             # Forward computes positions and contacts for the same post-step qpos used by feedback.
             self.mj.mj_forward(self.model, self.data)
             if self.action and self.data.time - self.action_start >= self.action.duration:
-                error = np.abs(self.data.qpos[self.qids] - np.array(self.action.targets))
-                tolerance = self.settings['position_tolerance_rad']
-                grip_contact = (self.action.allow_gripper_contact and self.action.targets[5] < self.start_q[5]
-                                and any(len(self.task.jaw_contacts(self.data, name)) == 2 for name in BALLS))
-                reached = bool(np.all(error[:5] <= tolerance) and (error[5] <= tolerance or grip_contact))
-                slow = bool(np.max(np.abs(self.data.qvel[self.vids])) <= self.settings['settle_speed_rad_s'])
-                if reached and slow:
-                    if self.settled_since is None:
-                        self.settled_since = float(self.data.time)
-                    if self.data.time - self.settled_since >= self.settings['settle_time_s']:
-                        self.last_completed_sequence = self.action.sequence_id
-                        self.completion_reason = 'GRIPPER_CONTACT' if grip_contact and error[5] > tolerance else 'TARGET_REACHED'
-                        self._event('completed', sequence_id=self.action.sequence_id, reason=self.completion_reason)
-                        self.action = None
-                        self.status = 'DONE'
-                        if not self.actions:
-                            self.reference_active = False
+                if self.action.points:
+                    # Continuous trajectory chunks (VLA action chunks) complete once the final
+                    # timestamped target has been driven, so closed-loop policies can re-observe
+                    # smoothly without stalling or faulting during ball/table contact.
+                    self.last_completed_sequence = self.action.sequence_id
+                    self.completion_reason = 'CHUNK_COMPLETED'
+                    self._event('completed', sequence_id=self.action.sequence_id, reason=self.completion_reason)
+                    self.action = None
+                    self.status = 'DONE'
+                    if not self.actions:
+                        self.reference_active = False
                 else:
-                    self.settled_since = None
+                    error = np.abs(self.data.qpos[self.qids] - np.array(self.action.targets))
+                    tolerance = self.settings['position_tolerance_rad']
+                    grip_contact = (self.action.allow_gripper_contact and self.action.targets[5] < self.start_q[5]
+                                    and any(len(self.task.jaw_contacts(self.data, name)) == 2 for name in BALLS))
+                    reached = bool(np.all(error[:5] <= tolerance) and (error[5] <= tolerance or grip_contact))
+                    slow = bool(np.max(np.abs(self.data.qvel[self.vids])) <= self.settings['settle_speed_rad_s'])
+                    if reached and slow:
+                        if self.settled_since is None:
+                            self.settled_since = float(self.data.time)
+                        if self.data.time - self.settled_since >= self.settings['settle_time_s']:
+                            self.last_completed_sequence = self.action.sequence_id
+                            self.completion_reason = 'GRIPPER_CONTACT' if grip_contact and error[5] > tolerance else 'TARGET_REACHED'
+                            self._event('completed', sequence_id=self.action.sequence_id, reason=self.completion_reason)
+                            self.action = None
+                            self.status = 'DONE'
+                            if not self.actions:
+                                self.reference_active = False
+                    else:
+                        self.settled_since = None
             if self.task.update(self.data):
                 self._event('episode_result', episode=self.task.summary())
                 if self.task.status == 'FAILURE':

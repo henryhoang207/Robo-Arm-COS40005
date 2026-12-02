@@ -42,6 +42,8 @@ class Protocol:
     ui_text: str
     template_id: str = "pick_into_box"
     object: str = "red_ball"  # so101sim/board_server targets: red|green|blue|yellow_ball
+    objects: tuple[str, ...] = ()
+    object_texts: dict[str, str] = field(default_factory=dict)
     policy_task_text: str | None = None
     seeds: tuple[int, ...] = (7,)
     trials_per_seed: int = 1
@@ -65,6 +67,8 @@ class Protocol:
             ui_text=str(d["ui_text"]),
             template_id=str(d.get("template_id", "pick_into_box")),
             object=str(d.get("object", "red_ball")),
+            objects=tuple(str(x) for x in d.get("objects") or ()),
+            object_texts={str(k): str(v) for k, v in (d.get("object_texts") or {}).items()},
             policy_task_text=d.get("policy_task_text"),
             seeds=tuple(int(s) for s in d.get("seeds", [7])),
             trials_per_seed=int(d.get("trials_per_seed", 1)),
@@ -135,16 +139,19 @@ def parse_command(raw: Any) -> CommandIn | Rejection:
 def validate_command(cmd: CommandIn, ctx: Context) -> Rejection | None:
     """Steps 2-10. Returns None when the command may run."""
     p = ctx.protocol
+    allowed_objs = p.objects or (p.object,)
     if cmd.templateId != p.template_id:
         return Rejection("bad_template", f"Chỉ có task: {p.ui_text}")
-    if cmd.params.get("object") != p.object:
-        return Rejection("bad_object", f"Chỉ có vật: {p.object}")
+    chosen_obj = cmd.params.get("object")
+    if chosen_obj not in allowed_objs:
+        return Rejection("bad_object", f"Chỉ có vật: {', '.join(allowed_objs)}")
+    expected_text = p.object_texts.get(chosen_obj, p.ui_text)
     if p.free_text:
         if not cmd.text.strip():
             return Rejection("text_empty", "Câu lệnh đang trống")
         if len(cmd.text) > p.max_text_chars:
             return Rejection("text_too_long", f"Câu lệnh dài quá {p.max_text_chars} ký tự")
-    elif cmd.text != p.ui_text:
+    elif cmd.text != expected_text:
         return Rejection("text_mismatch", "Câu lệnh không đúng mẫu")
 
     profile = ctx.profiles.get(cmd.profileId) if cmd.profileId else None

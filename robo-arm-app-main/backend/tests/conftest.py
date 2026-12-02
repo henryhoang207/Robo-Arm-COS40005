@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = "http://localhost:5173"
 CMD = {
     "type": "command",
-    "text": "pick the red ball and put it in the box",
+    "text": "pick the red cube and put it in the box",
     "templateId": "pick_into_box",
     "params": {"object": "red_ball"},
     "profileId": "smolvla-fp16",

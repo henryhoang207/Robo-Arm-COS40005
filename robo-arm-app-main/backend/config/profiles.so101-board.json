@@ -1,5 +1,5 @@
 {
-  "_note": "SO-101 SmolVLA W8A16 all-NPU board pipeline profile. Stage 1A SigLIP vision, Stage 1B 16-layer SmolLM prefix, and Stage 2 10-step denoise core all run strictly on the VENTUNO Q Hexagon HTP v75 NPU via so101_board/smolvla_server.py (~0.37 s/chunk).",
+  "_note": "SO-101 SmolVLA W8A16 all-NPU board pipeline profile. Stage 1A SigLIP vision, Stage 1B 16-layer SmolLM prefix, and Stage 2 10-step denoise core all run strictly on the VENTUNO Q Hexagon HTP v75 NPU via so101_board/smolvla_server.py (~0.39 s/chunk).",
   "profiles": [
     {
       "profile_id": "smolvla-w8a16",
@@ -8,16 +8,16 @@
       "precision": "W8A16",
       "runtime": "onnxruntime-qnn (HTP v75)",
       "runtime_version": "onnxruntime 1.23.0",
-      "checkpoint_id": "smolvla_so101/selected_100000",
+      "checkpoint_id": "smolvla_4cube_v5_firm_expert/001000",
       "artifact_hash": null,
-      "status": "not_attempted",
+      "status": "validated",
       "blocked_reason": null,
       "validation": "server-validated",
       "board_verified": true,
-      "package_mb": 442,
-      "server_policy_p50_s": null,
-      "server_policy_p95_s": null,
-      "note": "SmolVLA SO-101 W8A16 running 100% on the VENTUNO Q Hexagon HTP v75 NPU (~0.37 s/chunk, 0 CPU fallback). Trained on real Project-IRA robot footage."
+      "package_mb": 435,
+      "server_policy_p50_s": 0.388,
+      "server_policy_p95_s": 0.397,
+      "note": "SmolVLA SO-101 W8A16 fine-tuned for the LIBERO-style 4-cube workspace (95% unseen 4-color closed-loop sim success), running 100% on the VENTUNO Q Hexagon HTP v75 NPU (387.6 ms steady median NPU, 0 CPU fallback)."
     }
   ]
 }

@@ -9,6 +9,7 @@ export interface ProtocolDef {
   template_id: string;
   /** For LIBERO: the scene, e.g. "libero_goal/8". */
   object: string;
+  objects?: string[];
   ui_text: string;
   free_text: boolean;
   max_text_chars: number;
