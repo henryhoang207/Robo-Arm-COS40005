@@ -321,6 +321,126 @@ main:focus {
   padding-left: var(--space-4);
 }
 
+/* Status row: the status bar, then the page tools (details toggle) on the right. */
+.app-statusrow {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.app-statusrow > .rb-statusbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+.app-statusrow__tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4) var(--space-2) 0;
+}
+.app-details-toggle__short {
+  display: none;
+}
+/* After a mouse click the button keeps focus; show its tip on hover or keyboard focus only,
+   so it does not stay over the 3D card. */
+.app-statusrow__tools .app-tipwrap:not(:hover):not(:has(:focus-visible)) > .rb-tip {
+  display: none;
+}
+
+/* Monitoring grid (desktop). Three columns of equal height: the last card of the side
+   columns and the large view in the centre take the spare height, so the bottoms line up.
+   Details hidden: two columns, a wider command column, and larger cameras and 3D view. */
+.app-main {
+  display: grid;
+  grid-template-columns: var(--col-left) minmax(0, 1fr) var(--col-right);
+  align-items: stretch;
+}
+.app-main--focus {
+  grid-template-columns: calc(var(--col-left) * 1.2) minmax(0, 1fr);
+  --viewer-height: clamp(280px, 34vh, 520px);
+  --app-cam-max: 37vh;
+}
+.app-main > .rb-col {
+  display: flex;
+  flex-direction: column;
+}
+.app-main .app-history,
+.app-main .rb-col--right > :last-child {
+  flex: 1 1 auto;
+}
+.app-main .rb-col--center > :first-child {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.app-main .rb-col--center > :first-child > .rb-viewport,
+.app-main .rb-col--center > :first-child > .rb-camera__img {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: var(--viewer-height);
+}
+/* Small tiles under the large view follow the cameras' 4:3 frame (SO-101 MuJoCo renders
+   640 x 480), so a wider column shows a larger picture instead of wider black bars. The
+   height is 3/4 of the tile's own width (container units), capped so the page stays short. */
+.app-main .rb-col--center > .rb-cams > * {
+  container-type: inline-size;
+}
+.app-main .rb-col--center > .rb-cams .rb-camera__img,
+.app-main .rb-col--center > .rb-cams .app-viewport--compact {
+  height: min(75cqi, var(--app-cam-max, 46vh));
+}
+
+/* Task history: compact rows (download beside the time), then Show more / Show less. */
+.app-task__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 24px;
+}
+.app-task__export {
+  height: 24px;
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
+  font-size: 12px;
+}
+.app-history__more {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* The long label only where the status chips leave room for it; the tooltip says the rest. */
+@media (max-width: 1599px) {
+  .app-details-toggle__long {
+    display: none;
+  }
+  .app-details-toggle__short {
+    display: inline;
+  }
+}
+@media (max-width: 700px) {
+  .app-statusrow {
+    flex-wrap: wrap;
+  }
+  .app-statusrow__tools {
+    flex-basis: 100%;
+    padding: 0 var(--space-4) var(--space-2);
+  }
+  /* A long chip (e.g. "Board local · reference, not AI") wraps instead of widening the page. */
+  .rb-statusbar .app-tipwrap {
+    max-width: 100%;
+  }
+  .rb-statusbar .rb-chip {
+    height: auto;
+    min-height: var(--size-chip);
+    max-width: 100%;
+    padding-block: 4px;
+    white-space: normal;
+  }
+}
+
 /* Tablet adaptive layout */
 .rb-tablet-layout {
   display: grid;

@@ -57,6 +57,7 @@ export interface Actions {
   setRobot: (source: UiState['robotSource'], limits: UiState['robotLimits']) => void;
   setActiveArm: (arm: ArmId) => void;
   applyArmSwitch: (arm: ArmId) => void;
+  setShowDetails: (on: boolean) => void;
   reset: () => void;
 }
 
@@ -105,6 +106,7 @@ export function initialUi(): UiState {
     robotSource: 'loading',
     activeArm: null,
     armSwitchKey: 0,
+    showDetails: storage.get('details') !== 'hidden',
   };
 }
 
@@ -481,6 +483,11 @@ export const useStore = create<StoreState>()((set, get) => {
           chartPausedAt: null,
         };
       }),
+
+    setShowDetails: (showDetails) => {
+      storage.set('details', showDetails ? 'shown' : 'hidden');
+      set({ showDetails });
+    },
 
     reset: () => set({ ...initialMonitorState(), ...initialUi() }),
   };

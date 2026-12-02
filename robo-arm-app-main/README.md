@@ -1,6 +1,6 @@
 # Robo Arm App — Multi-Arm Robot Monitor (SO-101 & Franka Panda)
 
-Ứng dụng web song ngữ Việt/Anh (React 18 + TypeScript + Three.js + FastAPI backend) để theo dõi và điều khiển hai mô phỏng robot chạy AI trên NPU của bo **Arduino VENTUNO Q**:
+Ứng dụng web song ngữ Việt/Anh (React 19 + TypeScript + Three.js + FastAPI backend) để theo dõi và điều khiển hai mô phỏng robot chạy AI trên NPU của bo **Arduino VENTUNO Q**:
 - **SO-101 (6 khớp):** chọn vật, gắp và bỏ vào hộp trong `so101sim` (MuJoCo), điều khiển bởi **SmolVLA W8A16 All-NPU** (`so101_board/smolvla_server.py`, `:8767`) hoặc controller tham chiếu.
 - **Franka Panda (7 khớp, LIBERO):** nhập câu lệnh tự do (free-text) trong `demo_bridge` (`:8002`), điều khiển bởi **X-VLA LIBERO W8A16 All-NPU** (`user:xvla-libero-npu`).
 
@@ -43,7 +43,11 @@ npm test           # Chạy kiểm thử
 2. Trong thẻ lệnh, chọn mẫu lệnh và vật thể. Xem trước câu lệnh, sau đó nhấn **Gửi** để bắt đầu tác vụ giả lập. Các nút điều khiển có thể bị khóa khi robot chưa sẵn sàng hoặc dữ liệu không ở trạng thái phù hợp.
 3. Nhấn **STOP** để dừng tác vụ giả lập ngay, không cần xác nhận. Chỉ trạng thái đã nhận xác nhận mới được hiển thị là đã dừng; sau khi dừng, nhấn **Sẵn sàng** trước khi gửi lệnh khác.
 4. Dùng bảng khớp và biểu đồ để theo dõi vị trí, vận tốc và sai lệch giữa lệnh với trạng thái. Có thể tải log phiên làm việc từ giao diện.
-5. Mở **Tutorial** để xem giải thích chi tiết về các trạng thái và thao tác an toàn.
+5. Người chỉ cần xem robot: bấm nút **Ẩn bảng khớp và biểu đồ** ở cuối thanh trạng thái (màn hình hẹp hơn 1600 px ghi gọn là **Ẩn chi tiết**). Cột phải được ẩn, cột lệnh rộng hơn một chút, phần còn lại dành cho mô hình 3D và hai camera (camera lớn hơn). Bấm **Hiện bảng khớp và biểu đồ** (hoặc **Hiện chi tiết**) để trở lại bố cục đầy đủ. Lựa chọn được nhớ trong trình duyệt. Trên iPad, khi ẩn thì hai tab Trạng thái khớp và Biểu đồ cũng ẩn.
+6. **Lịch sử task** hiện 4 task mới nhất (task đang chạy luôn ở trên cùng). Bấm **Xem thêm** để hiện thêm 4 task trước, **Thu gọn** để quay lại 4 task. Khi mở trang, backend gửi tối đa 50 task gần nhất (`SO101_HISTORY_LIMIT`); toàn bộ lịch sử có ở `GET /api/v1/runs`.
+7. Mở **Tutorial** để xem giải thích chi tiết về các trạng thái và thao tác an toàn.
+
+Dải **Chuỗi xử lý** (Camera → AI → Gateway → Robot → Kết quả) tạm bỏ khỏi giao diện, vì hiện chỉ đo được chặng AI. Component `src/components/PipelineStrip.tsx` vẫn giữ để dùng lại ở Project B. Backend không cần sửa: vẫn gửi tin `pipeline` như cũ, web vẫn nhận và lưu nhưng không vẽ.
 
 ### Thử các tình huống giả lập
 
@@ -61,4 +65,4 @@ http://localhost:5173/?scenario=robot-error
 - [`docs/tutorial/`](./docs/tutorial/00-bat-dau.md) — hướng dẫn tự xây lại dự án từ đầu, từng bước (10 chương).
 - [`docs/backend-spec.md`](./docs/backend-spec.md) — đặc tả backend (Spec v2).
 - [`docs/run-on-one-machine.md`](./docs/run-on-one-machine.md) — chạy simulator và web trên một máy bằng một lệnh (`scripts/demo.sh`), mở từ iPad.
-- [`backend/`](./backend/README.md) — backend FastAPI: chạy với MuJoCo giả, SO-101 local reference, SO-101 SmolVLA All-NPU (`so101-board.env.example`), Franka Panda LIBERO X-VLA (`libero.env.example`), hoặc chế độ 2 tay thống nhất (`multi-arm.env.example`), test (`181` BE / `83` FE).
+- [`backend/`](./backend/README.md) — backend FastAPI: chạy với MuJoCo giả, SO-101 local reference, SO-101 SmolVLA All-NPU (`so101-board.env.example`), Franka Panda LIBERO X-VLA (`libero.env.example`), hoặc chế độ 2 tay thống nhất (`multi-arm.env.example`), test (`183` BE, trong đó 1 test cần MuJoCo thật / `89` FE).

@@ -3,7 +3,9 @@ import {
   Camera,
   CameraOff,
   Check,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Circle,
   CircleCheck,
   CircleHelp,
@@ -18,6 +20,8 @@ import {
   LoaderCircle,
   Maximize2,
   OctagonAlert,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   RotateCcw,
   Send,
@@ -58,6 +62,10 @@ const ICONS = {
   camera: Camera,
   cameraOff: CameraOff,
   chevron: ChevronRight,
+  more: ChevronDown,
+  less: ChevronUp,
+  panelHide: PanelRightClose,
+  panelShow: PanelRightOpen,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

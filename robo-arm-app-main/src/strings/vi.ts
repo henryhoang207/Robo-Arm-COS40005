@@ -240,8 +240,18 @@ export const vi = {
     started: 'Bắt đầu',
     empty1: 'Chưa có task nào trong phiên này.',
     empty2: 'Chọn vật thể ở thẻ Ra lệnh rồi bấm Gửi lệnh.',
-    export: 'Tải dữ liệu run',
+    export: 'Tải dữ liệu',
     exportLabel: 'Tải dữ liệu run #{id} (zip: manifest, mẫu, sự kiện)',
+    more: 'Xem thêm ({n} task trước)',
+    less: 'Thu gọn',
+  },
+
+  details: {
+    show: 'Hiện bảng khớp và biểu đồ',
+    hide: 'Ẩn bảng khớp và biểu đồ',
+    showShort: 'Hiện chi tiết',
+    hideShort: 'Ẩn chi tiết',
+    tip: 'Bảng khớp và biểu đồ dành cho người theo dõi kỹ thuật. Ẩn đi để camera và mô hình 3D rộng hơn; lựa chọn được nhớ cho lần sau.',
   },
 
   viewer: {
@@ -365,7 +375,8 @@ export const vi = {
     keyState: 'Nét liền: giá trị đo',
     keyVelocity: 'Nét liền: vận tốc ước tính',
     keyEef: 'Nét liền: vị trí đo (mm)',
-    chartNote: 'Chỉ có giá trị đo. Quỹ đạo dự kiến 30 bước của board được hiển thị trên mô hình 3D.',
+    chartNote:
+      'Chỉ có giá trị đo. Quỹ đạo dự kiến 30 bước của board được hiển thị trên mô hình 3D.',
   },
 
   charts: {
