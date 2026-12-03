@@ -1,0 +1,76 @@
+{
+  "_about": "Milestone B sim-trained SmolVLA SO-101 config (native MuJoCo radians, LIBERO-style 4-cube scene).",
+  "joint_names": [
+    "shoulder_pan",
+    "shoulder_lift",
+    "elbow_flex",
+    "wrist_flex",
+    "wrist_roll",
+    "gripper"
+  ],
+  "calibration": {
+    "source": "Identity: dataset and policy trained directly in native so101sim MuJoCo radians.",
+    "zero_rad": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "rad_per_unit": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "gripper_clip": null
+  },
+  "action_norm": {
+    "source": "/mnt/data8tb/henry/robot-arm-conversion/so101_milestone_b/runs/smolvla_4cube_v5_firm_expert/checkpoints/001000/pretrained_model",
+    "mean": [
+      -0.07903400808572769,
+      -0.23806102573871613,
+      0.20801609754562378,
+      1.3836463689804077,
+      0.11711135506629944,
+      0.3917892277240753
+    ],
+    "std": [
+      0.7441073656082153,
+      0.2453584372997284,
+      0.18786731362342834,
+      0.18569064140319824,
+      0.4318832755088806,
+      0.6132380366325378
+    ]
+  },
+  "state_norm": {
+    "source": "/mnt/data8tb/henry/robot-arm-conversion/so101_milestone_b/runs/smolvla_4cube_v5_firm_expert/checkpoints/001000/pretrained_model",
+    "mean": [
+      -0.0832231417298317,
+      -0.23757188022136688,
+      0.20825669169425964,
+      1.3835588693618774,
+      0.11682198196649551,
+      0.5858626961708069
+    ],
+    "std": [
+      0.7434093356132507,
+      0.24516072869300842,
+      0.1873796284198761,
+      0.18576695024967194,
+      0.43134361505508423,
+      0.4816187620162964
+    ]
+  },
+  "task_newline": true,
+  "euler_steps": 10,
+  "image_inputs": {
+    "source": "so101sim 640x480 overhead & wrist",
+    "image1": "overhead",
+    "image2": "wrist"
+  }
+}

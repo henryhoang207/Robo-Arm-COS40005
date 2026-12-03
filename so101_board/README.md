@@ -22,6 +22,8 @@ For the full compilation write-up, root-cause analysis of HTP `Error 1002` and F
 
 ### 1. Start the persistent all-NPU server on VENTUNO Q
 
+> **Demos now run SmolVLA inside the App Lab app [`app_lab/vla-npu-dual`](../app_lab/vla-npu-dual/README.md)** (`user:vla-npu-dual`, the board's boot app, together with X-VLA). It uses copies of these files adapted to App Lab's onnxruntime-qnn plugin. The board-venv command below is the fallback; stop `user:vla-npu-dual` first, since both use `:8767`.
+
 Models (~442 MB total) live on the board under `/home/arduino/smolvla_so101_models/` (`smolvla_prefix_npu/` + `smolvla_w8a16/`, plus optional `smolvla_prefix/` fallback), and `smolvla_server.py`, `smolvla_runner.py`, `smolvla_config.json` live in `/home/arduino/smolvla_so101/`:
 
 ```powershell
@@ -86,7 +88,7 @@ curl http://127.0.0.1:8767/api/status
 | Full live E2E chunk (incl. JPEG preprocess) | `8,461 ms` | **`503 – 553 ms`** | **15.3×** |
 | Numerical parity vs `prefix_fp16.onnx` | Baseline | **`0.2164°`** CPU-QDQ / **`0.5921°`** on-silicon HTP MAE | `0` CPU fallback |
 
-Both `smolvla_server.py` (`:8767`) and App Lab `user:xvla-libero-npu` (`:8766` / `:8080`) run concurrently on the same VENTUNO Q board at `~38 °C` NSP thermal sensors.
+Both `smolvla_server.py` (`:8767`) and App Lab `user:xvla-libero-npu` (`:8766` / `:8080`) run concurrently on the same VENTUNO Q board at `~38 °C` NSP thermal sensors. Since 3 Dec 2026 both run in one App Lab app, [`app_lab/vla-npu-dual`](../app_lab/vla-npu-dual/README.md), at `~490–545 ms` per SmolVLA chunk.
 
 ## Rebuilding & Recompiling the All-NPU Prefix
 

@@ -1,0 +1,8 @@
+name: VLA NPU (X-VLA + SmolVLA)
+description: X-VLA LIBERO Franka Panda (:8766 TCP, :8080 HTTP) + SmolVLA SO-101 4-cube (:8767 HTTP), both W8A16 all-NPU on Qualcomm Hexagon HTP v75
+icon: 🤖
+ports:
+  - 8766
+  - 8080
+  - 8767
+bricks: []

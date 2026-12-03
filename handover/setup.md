@@ -18,8 +18,8 @@
 | **Unified web backend (`:8001`)** | WSL venv `~/.venvs/robo-be` | FastAPI, Uvicorn, SQLite WAL (clone on WSL ext4 `~/Robo-Arm-COS40005`, NOT `/mnt/c`) |
 | **SO-101 MuJoCo sim (`:8000`)** | WSL venv `~/.venvs/so101sim` | `mujoco`, `numpy`, `Pillow` (`so101sim/requirements.txt`), EGL via `GALLIUM_DRIVER=d3d12` |
 | **Franka Panda LIBERO bridge (`:8002`)** | WSL venv `~/libero` | LeRobot 0.6.1 + LIBERO, `fastapi==0.165.0`, `uvicorn[standard]==0.54.0` |
-| **VENTUNO Q — SmolVLA All-NPU (`:8767`)** | Board `/home/arduino/onnx-qnn-experiment/venv` | `onnxruntime-qnn` 1.23.0 + `/usr/lib/libQnnHtp.so`; models (~442 MB) in `/home/arduino/smolvla_so101_models/smolvla_prefix_npu/` + `smolvla_w8a16/`; scripts from `so101_board/` in `/home/arduino/smolvla_so101/` |
-| **VENTUNO Q — X-VLA LIBERO NPU (`:8766` / `:8080`)** | Arduino App Lab `user:xvla-libero-npu` | External App Lab package (913 MB; ORT 1.32.0, QNN 2.52.0, HTP v75) |
+| **VENTUNO Q — VLA NPU app: X-VLA (`:8766` / `:8080`) + SmolVLA (`:8767`)** | Arduino App Lab `user:vla-npu-dual` (boot app), source [`app_lab/vla-npu-dual`](../app_lab/vla-npu-dual/README.md) | ORT 1.32.0 + onnxruntime-qnn 2.8.0 plugin (QNN 2.52.0, HTP v75); X-VLA models (913 MB) hard-linked from `user:xvla-libero-npu`, SmolVLA models (~442 MB) hard-linked from `/home/arduino/smolvla_so101_models/` |
+| **VENTUNO Q — fallback** | `user:xvla-libero-npu` + board venv `/home/arduino/onnx-qnn-experiment/venv` | Previous two-process setup: X-VLA App Lab package, and `so101_board/` scripts in `/home/arduino/smolvla_so101/` on `onnxruntime-qnn` 1.23.0 |
 
 ## Installation and first run
 
@@ -54,8 +54,8 @@
    ```
 
 4. **Verify board artifacts on VENTUNO Q (via ADB over USB-C):**
-   - App Lab app `user:xvla-libero-npu` installed.
-   - `so101_board/{smolvla_server.py,smolvla_runner.py,smolvla_config.json}` copied to `/home/arduino/smolvla_so101/`.
+   - App Lab app `user:vla-npu-dual` installed and set as the default app (install steps in [`app_lab/vla-npu-dual`](../app_lab/vla-npu-dual/README.md)); `user:xvla-libero-npu` kept as fallback.
+   - `so101_board/{smolvla_server.py,smolvla_runner.py,smolvla_config.json}` copied to `/home/arduino/smolvla_so101/` (fallback setup only).
    - Compiled QNN context caches present in `/home/arduino/smolvla_so101_models/smolvla_prefix_npu/` (rebuild instructions in [`so101_board/README.md`](../so101_board/README.md)).
 
 ## Validation

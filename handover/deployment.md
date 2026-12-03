@@ -8,9 +8,9 @@ The backend (`robo-arm-app-main/backend/`, port `8001`) supports five `.env` pre
 
 | Preset | Purpose | Required Simulators & Board Servers |
 | --- | --- | --- |
-| **`multi-arm.env.example`** *(recommended)* | Live **SO-101 ↔ Franka Panda** header toggle in one UI | `so101sim :8000`, `demo_bridge :8002`, VENTUNO Q `smolvla_server :8767` + `user:xvla-libero-npu :8766/:8080`, `usb_tunnel.py --all` |
-| `so101-board.env.example` | SO-101 MuJoCo + SmolVLA All-NPU only | `so101sim :8000`, VENTUNO Q `smolvla_server :8767`, `usb_tunnel.py --port 8767` |
-| `libero.env.example` | Franka Panda LIBERO + X-VLA All-NPU only | `demo_bridge :8002`, VENTUNO Q `user:xvla-libero-npu :8766/:8080` (LAN or USB-C) |
+| **`multi-arm.env.example`** *(recommended)* | Live **SO-101 ↔ Franka Panda** header toggle in one UI | `so101sim :8000`, `demo_bridge :8002`, VENTUNO Q `user:vla-npu-dual` (SmolVLA `:8767` + X-VLA `:8766/:8080`), `usb_tunnel.py --all` |
+| `so101-board.env.example` | SO-101 MuJoCo + SmolVLA All-NPU only | `so101sim :8000`, VENTUNO Q `user:vla-npu-dual` (`:8767`), `usb_tunnel.py --port 8767` |
+| `libero.env.example` | Franka Panda LIBERO + X-VLA All-NPU only | `demo_bridge :8002`, VENTUNO Q `user:vla-npu-dual` (`:8766/:8080`) (LAN or USB-C) |
 | `SO101_SIM_LINK=real SO101_BOARD_LINK=reference` | SO-101 MuJoCo + scripted reference controller (no board) | `so101sim :8000` |
 | `.env.example` | Mock sim + mock board inside backend (UI dev) | Backend `:8001` only |
 
@@ -24,13 +24,15 @@ Browser (:8001) ──WS/REST──▶ Unified Backend (ArmManager, :8001)
 
 Start components in order:
 
-1. **VENTUNO Q board — both all-NPU servers (coexist at ~38 °C NSP):**
-   - Start **X-VLA LIBERO NPU** (`user:xvla-libero-npu`) in Arduino App Lab (or via `arduino-app-cli app start user:xvla-libero-npu`).
-   - Start persistent all-NPU **SmolVLA server** (`0.61–0.80 s` startup from cached QNN contexts) over ADB:
+1. **VENTUNO Q board — both all-NPU servers in one App Lab app:**
+   - **VLA NPU (X-VLA + SmolVLA)** (`user:vla-npu-dual`, source in [`app_lab/vla-npu-dual`](../app_lab/vla-npu-dual/README.md)) is the board's boot app and serves X-VLA (`:8766/:8080`) and SmolVLA (`:8767`). Check it, and start it only if it is not running:
 
      ```powershell
-     adb shell "/home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767"
+     adb shell "arduino-app-cli app ps"
+     adb shell "arduino-app-cli app start user:vla-npu-dual"
      ```
+
+   - Fallback (previous setup): stop `user:vla-npu-dual`, start `user:xvla-libero-npu`, and run `smolvla_server.py` from the board venv as in [`so101_board/README.md`](../so101_board/README.md).
 
 2. **WSL terminal 1 — Pure USB-C multi-port tunnel (`:8767`, `:8080`, `:8766`):**
 

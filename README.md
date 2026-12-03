@@ -43,7 +43,7 @@ Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA serve
 
 1. **VENTUNO Q board.**
    - **VLA NPU (X-VLA + SmolVLA)** (`user:vla-npu-dual`) is installed in Arduino App Lab on the board and set as its default (boot) app. It runs both all-NPU policies in one container: X-VLA LIBERO W8A16 on `:8766` (TCP) / `:8080` (HTTP) and SmolVLA SO-101 W8A16 on `:8767` (HTTP), and its App Lab log shows one `[xvla-app]` / `[smolvla-app] chunk #N` line per chunk. App Lab runs only one app at a time, which is why both policies share one app.
-   - The app, its models (X-VLA `913 MB`; SmolVLA Milestone B QNN HTP context binaries, hard-linked from `/home/arduino/smolvla_so101_models/`) and the previous setup (`user:xvla-libero-npu` plus `/home/arduino/smolvla_so101/smolvla_server.py`, kept as a fallback) are on the board, outside this repo.
+   - The app, its models (X-VLA `913 MB`; SmolVLA Milestone B QNN HTP context binaries, hard-linked from `/home/arduino/smolvla_so101_models/`) and the previous setup (`user:xvla-libero-npu` plus `/home/arduino/smolvla_so101/smolvla_server.py`, kept as a fallback) are on the board. The app's source and install steps are in [`app_lab/vla-npu-dual`](app_lab/vla-npu-dual/README.md); the models stay outside this repo.
 2. **Clone this repo inside WSL** on the Linux filesystem (not `/mnt/c`, because SQLite WAL needs native Linux locks):
 
    ```bash
@@ -180,6 +180,7 @@ Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA serve
 | --- | --- |
 | [Run the web demo](#run-the-web-demo-so-101--franka-panda-on-ventuno-q-npu) | Unified **SO-101 + Franka Panda** NPU web demo runbook (USB-C & Wi-Fi) |
 | [SO-101 board server & USB-C tunnel](so101_board/README.md) | VENTUNO Q All-NPU SmolVLA server, QNN HTP compiler, Milestone B metrics & USB-C tunnel |
+| [VLA NPU App Lab app](app_lab/vla-npu-dual/README.md) | The board's boot app: X-VLA + SmolVLA all-NPU in one Arduino App Lab app; install & rollback |
 | [SmolVLA Prefix HTP benchmark report](docs/technical/benchmarks/SmolVLA_Prefix_VentunoQ_HTP_Report.md) | All-NPU Stage 1 prefix compilation, parity, and latency benchmarks (`~0.37 s` NPU / `~0.50 s` E2E) |
 | [Web console & FastAPI backend](robo-arm-app-main/README.md) | React/Three.js UI (SO-101 & Panda 3D viewers, arm switcher) and [backend modes](robo-arm-app-main/backend/README.md) |
 | [LIBERO demo bridge](demo_bridge/README.md) | Bridge API, goal scoring, and 14-prompt recording |
@@ -205,6 +206,7 @@ Robo-Arm_sedoitensau/
 ├── so101_board/          # VENTUNO Q all-NPU SmolVLA server (:8767), HTP compiler & USB-C tunnel
 ├── so101sim/             # SO-101 MuJoCo simulator & board_server (:8000)
 ├── demo_bridge/          # Franka Panda LIBERO simulator bridge (:8002) -> X-VLA NPU (:8766/:8080)
+├── app_lab/              # VENTUNO Q Arduino App Lab app: X-VLA + SmolVLA all-NPU (vla-npu-dual)
 ├── src/
 ├── tests/
 ├── research/
@@ -244,6 +246,7 @@ Folder READMEs link to the current records and retain templates for future work.
 | [so101_board](so101_board/README.md) | VENTUNO Q all-NPU SmolVLA HTTP server, Stage 1 HTP compiler tools, and pure USB-C multi-port tunnel |
 | [so101sim](so101sim/README_VI.md) | SO-101 MuJoCo 4-cube LIBERO-style pick-and-place simulator and schema-v2 HTTP `board_server` |
 | [demo_bridge](demo_bridge/README.md) | LIBERO Franka Panda simulation bridge, prompt goal parser, and X-VLA NPU TCP client |
+| [app_lab/vla-npu-dual](app_lab/vla-npu-dual/README.md) | Arduino App Lab app (`user:vla-npu-dual`) serving X-VLA (`:8766/:8080`) and SmolVLA (`:8767`) on the VENTUNO Q NPU; install, rollback and verification notes |
 | [src](src/README.md) and [tests](tests/README.md) | Shared implementation scaffolding and standalone smoke-test scenes |
 | [research](research/methodology/README.md) | Literature, methods, experiments, notebooks and results |
 | [docs/technical](docs/technical/README.md) | Requirements, architecture, benchmarks, interfaces and technical decisions |
