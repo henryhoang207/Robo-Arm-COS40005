@@ -32,6 +32,9 @@ Unified Web Backend (robo-arm-app-main, :8001)  [live SO-101 ↔ Franka Panda sw
    └──▶ LIBERO Bridge (demo_bridge, :8002)   ──▶ VENTUNO Q NPU (:8766/:8080) X-VLA W8A16 (Franka Panda)
                                                     ▲
                                         USB-C (usb_tunnel.py --all) or Wi-Fi/LAN
+
+VENTUNO Q: one Arduino App Lab app, user:vla-npu-dual "VLA NPU (X-VLA + SmolVLA)",
+serves both policies (:8766/:8080 + :8767) and starts on boot.
 ```
 
 Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA server, HTP compiler & USB-C tunnel), [`demo_bridge/README.md`](demo_bridge/README.md) (LIBERO bridge & goal scoring), and [`robo-arm-app-main/backend/README.md`](robo-arm-app-main/backend/README.md) (backend modes).
@@ -39,8 +42,8 @@ Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA serve
 ### One-time setup (demo laptop: Windows with WSL2 Ubuntu)
 
 1. **VENTUNO Q board.**
-   - **X-VLA LIBERO NPU** (`user:xvla-libero-npu`, 913 MB) is installed in Arduino App Lab on the board.
-   - **SmolVLA Milestone B** (`435 MB` compiled QNN HTP context binaries under `/home/arduino/smolvla_so101_models/` and server scripts under `/home/arduino/smolvla_so101/`) is kept outside this repo.
+   - **VLA NPU (X-VLA + SmolVLA)** (`user:vla-npu-dual`) is installed in Arduino App Lab on the board and set as its default (boot) app. It runs both all-NPU policies in one container: X-VLA LIBERO W8A16 on `:8766` (TCP) / `:8080` (HTTP) and SmolVLA SO-101 W8A16 on `:8767` (HTTP), and its App Lab log shows one `[xvla-app]` / `[smolvla-app] chunk #N` line per chunk. App Lab runs only one app at a time, which is why both policies share one app.
+   - The app, its models (X-VLA `913 MB`; SmolVLA Milestone B QNN HTP context binaries, hard-linked from `/home/arduino/smolvla_so101_models/`) and the previous setup (`user:xvla-libero-npu` plus `/home/arduino/smolvla_so101/smolvla_server.py`, kept as a fallback) are on the board, outside this repo.
 2. **Clone this repo inside WSL** on the Linux filesystem (not `/mnt/c`, because SQLite WAL needs native Linux locks):
 
    ```bash
@@ -74,17 +77,16 @@ Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA serve
 
 ### Every demo (USB-C, recommended)
 
-1. **PowerShell — Start both NPU servers on the VENTUNO Q** (plug board in via USB-C):
+1. **PowerShell — Check the NPU app on the VENTUNO Q** (plug board in via USB-C). `user:vla-npu-dual` starts on boot and serves both arms; start it only if it is not running:
 
    ```powershell
    $adb = "C:\Users\hoanh\AppData\Local\Arduino15\packages\arduino\tools\adb\32.0.0\adb.exe"
 
-   # Start X-VLA (Franka Panda, :8080/:8766) — skip if testing SO-101 only:
-   & $adb shell "arduino-app-cli app start user:xvla-libero-npu"
-
-   # Start SmolVLA (SO-101 4-cube, :8767) persistent self-healing All-NPU server:
-   & $adb shell "nohup /home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767 >/tmp/smolvla_server.log 2>&1 < /dev/null &"
+   & $adb shell "arduino-app-cli app ps"                          # expect: user:vla-npu-dual running
+   & $adb shell "arduino-app-cli app start user:vla-npu-dual"     # only if it is not running
    ```
+
+   X-VLA is ready within a few seconds; SmolVLA starts right after it (about 1–2 s). Watch both in the Arduino App Lab app (**VLA NPU (X-VLA + SmolVLA)** → log) or with `& $adb shell "arduino-app-cli app logs user:vla-npu-dual"`.
 
 2. **WSL Terminal 1 — USB-C tunnel** (forwards `:8767`, `:8080`, `:8766` into WSL `127.0.0.1` with zero Wi-Fi or Windows Firewall rules):
 
@@ -135,13 +137,20 @@ Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA serve
 
 ### Single-arm & Wi-Fi shortcuts
 
-- **SO-101 only (lighter laptop load):** Skip Step 4 (`demo_bridge`) and stop X-VLA on the board (`adb shell "arduino-app-cli app stop user:xvla-libero-npu"`). Use `--port 8767` in Step 2 (or keep `--all`), and `cp so101-board.env.example .env` in Step 5 (or keep `multi-arm.env.example` with default arm `so101`).
+- **SO-101 only (lighter laptop load):** Skip Step 4 (`demo_bridge`). X-VLA stays loaded in the board app but idles with no client. Use `--port 8767` in Step 2 (or keep `--all`), and `cp so101-board.env.example .env` in Step 5 (or keep `multi-arm.env.example` with default arm `so101`).
 - **Franka Panda only:** Skip Step 3 (`so101sim`), and use `cp libero.env.example .env` in Step 5.
 - **Over Wi-Fi / LAN instead of USB-C:** Skip Step 2 (`usb_tunnel.py`), find the board IP (`ping -4 -n 1 ventunoQ.local`), pass `--board-host <board IP>` in Step 4, and set `SO101_BOARD_URL=http://<board IP>:8767` in `.env` (Step 5).
 - **Stop all WSL services:** `Ctrl+C` in each terminal, or run:
   ```bash
   pkill -f "usb_tunnel.py|board_server/app.py|demo_bridge.app|uvicorn app.main:app"
   ```
+- **Fallback: previous two-process board setup.** If `user:vla-npu-dual` misbehaves, run X-VLA as its own App Lab app and SmolVLA from the board's venv (App Lab allows one app at a time, so stop the combined app first):
+  ```powershell
+  & $adb shell "arduino-app-cli app stop user:vla-npu-dual"
+  & $adb shell "arduino-app-cli app start user:xvla-libero-npu"
+  & $adb shell "nohup /home/arduino/onnx-qnn-experiment/venv/bin/python /home/arduino/smolvla_so101/smolvla_server.py --model-root /home/arduino/smolvla_so101_models --port 8767 >/tmp/smolvla_server.log 2>&1 < /dev/null &"
+  ```
+  To go back: `pkill -f smolvla_so101/smolvla_server.py` on the board, stop `user:xvla-libero-npu`, start `user:vla-npu-dual`.
 
 ### Verified demo commands
 
@@ -156,7 +165,10 @@ Details: [`so101_board/README.md`](so101_board/README.md) (All-NPU SmolVLA serve
 
 | What you see | What to do |
 | --- | --- |
-| "The board lost its link to MuJoCo" / `:8767` refuses connection | If the VENTUNO Q rebooted, `smolvla_server.py` does not auto-start and ADB drops port forwards. Re-run Step 1 (`smolvla_server.py`) and restart Step 2 (`usb_tunnel.py --all`), then press **Check the board again** → **Ready** |
+| "The board lost its link to MuJoCo" / `:8767` refuses connection | If the VENTUNO Q rebooted, ADB drops port forwards: restart Step 2 (`usb_tunnel.py --all`), check Step 1 (`app ps`), then press **Check the board again** → **Ready**. If only `:8767` is down, SmolVLA is restarting inside the app (the app relaunches it after 5–60 s); check `arduino-app-cli app logs user:vla-npu-dual` |
+| `app start` fails with `app "…" is running` | App Lab runs one app at a time. Stop the running app (`arduino-app-cli app ps`, then `app stop <id>`) before starting `user:vla-npu-dual` |
+| `user:vla-npu-dual` fails to start because port `8767` is in use | The old board-venv `smolvla_server.py` is still running: `& $adb shell "pkill -f smolvla_so101/smolvla_server.py"`, then start the app again |
+| Board commands hang (`docker`, `systemctl`, `sudo`) and load climbs | Do not run `docker exec` / `docker run` / `docker top` by hand on the VENTUNO Q; on 3 Dec 2026 a manual `docker exec` wedged the board until a power cycle. Manage apps only with `arduino-app-cli`. Power-cycle the board if it is already stuck |
 | "Stopped · press Ready" after reconnect or STOP | Expected safety behavior: the backend never resumes automatically. Press **Ready**, then send |
 | Franka run ends with `sim_offline` or `telemetry_stale` | Ensure `.env` has `multi-arm.env.example`'s `25000 ms` timeout budget (LIBERO takes ~20–40 s to reset the scene in the background after a completed Panda run) |
 | Cameras say "No picture yet" | `demo_bridge` is still preloading (`wait for scene libero_goal/8 ready`), or `so101sim` is not running on `:8000` |
