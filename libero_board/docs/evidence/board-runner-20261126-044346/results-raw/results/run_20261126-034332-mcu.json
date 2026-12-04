@@ -1,0 +1,59 @@
+{
+ "policy": "wiggle",
+ "path": "mcu",
+ "started": "2026-11-26 03:43:45",
+ "engine_init_ms": null,
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 281,
+   "points": 30,
+   "obs_ms": 36,
+   "infer_ms": 1,
+   "send_ms": 115,
+   "exec_ms": 1541,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 112.04
+  }
+ ],
+ "config": {
+  "suite": "libero_object",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 12,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-034332-mcu",
+  "policy": "wiggle",
+  "fault": "",
+  "fault_cycle": 2
+ },
+ "mcu_probe_at_start": {
+  "state": "HOLD",
+  "hold_reason": "BOOT",
+  "firmware": 10100,
+  "uptime_ms": 2539,
+  "emitted": 0,
+  "rejected": 0
+ },
+ "run_id": "14f1b022747d7e44",
+ "mcu": {
+  "forwarded_setpoints": 59,
+  "error": "BrokenPipeError: [Errno 32] Broken pipe",
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 59,
+   "median_ms": 7.44,
+   "p95_ms": 57.85,
+   "max_ms": 143.52,
+   "max_queue": 2
+  }
+ }
+}

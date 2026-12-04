@@ -1,0 +1,59 @@
+{
+ "policy": "wiggle",
+ "path": "mcu",
+ "started": "2026-11-26 03:43:20",
+ "engine_init_ms": null,
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 230,
+   "points": 30,
+   "obs_ms": 34,
+   "infer_ms": 0,
+   "send_ms": 95,
+   "exec_ms": 1537,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 90.82
+  }
+ ],
+ "config": {
+  "suite": "libero_object",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 12,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-034306-mcu",
+  "policy": "wiggle",
+  "fault": "",
+  "fault_cycle": 2
+ },
+ "mcu_probe_at_start": {
+  "state": "HOLD",
+  "hold_reason": "BOOT",
+  "firmware": 10100,
+  "uptime_ms": 2639,
+  "emitted": 0,
+  "rejected": 0
+ },
+ "run_id": "a430a754296b117e",
+ "mcu": {
+  "forwarded_setpoints": 50,
+  "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 50,
+   "median_ms": 6.39,
+   "p95_ms": 9.52,
+   "max_ms": 10.1,
+   "max_queue": 1
+  }
+ }
+}

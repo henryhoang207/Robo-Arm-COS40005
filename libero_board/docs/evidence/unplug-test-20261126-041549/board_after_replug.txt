@@ -1,0 +1,43 @@
+ID                 STATUS  NAME          
+user:libero-runner running Libero Runner 
+48533 /bin/bash -c arduino-app-cli app ps; pgrep -af "app-dir /home/arduino/ArduinoApps/libero-runner" || echo NO_RELAY; arduino-app-cli app logs user:libero-runner --tail 40 2>&1
+[main] 2026-11-26 04:16:16.503 INFO - [MainThread] App:  App started
+[main] RUNNER policy=wiggle (fault-test mode, no NPU)
+[main] RUNNER STM32 probe: {'state': 'HOLD', 'hold_reason': 'BOOT', 'firmware': 10100, 'uptime_ms': 2534, 'emitted': 0, 'rejected': 0}
+[main] [runner] RESET libero_object:0 "pick up the alphabet soup and place it in the basket" (3.4s) run 786a17189a3cfce2
+[main] [runner] cycle  0 seq  0 | infer     0 ms | exec  1555 ms | step  30 | RUNNING
+[main] [runner] cycle  1 seq  1 | infer     3 ms | exec  1567 ms | step  60 | RUNNING
+[main] [runner] cycle  2 seq  2 | infer     3 ms | exec  1564 ms | step  90 | RUNNING
+[main] [runner] cycle  3 seq  3 | infer     1 ms | exec  1529 ms | step 120 | RUNNING
+[main] [runner] cycle  4 seq  4 | infer     3 ms | exec  1515 ms | step 150 | RUNNING
+[main] [runner] cycle  5 seq  5 | infer     3 ms | exec  1562 ms | step 180 | RUNNING
+[main] [runner] cycle  6 seq  6 | infer     0 ms | exec  1548 ms | step 210 | RUNNING
+[main] [runner] cycle  7 seq  7 | infer     3 ms | exec  1547 ms | step 240 | RUNNING
+[main] [runner] cycle  8 seq  8 | infer     3 ms | exec  1525 ms | step 270 | RUNNING
+[main] [runner] cycle  9 seq  9 | infer     3 ms | exec  1544 ms | step 300 | RUNNING
+[main] [runner] cycle 10 seq 10 | infer     1 ms | exec  1530 ms | step 330 | RUNNING
+[main] [runner] cycle 11 seq 11 | infer     0 ms | exec  1598 ms | step 360 | RUNNING
+[main] [runner] cycle 12 seq 12 | infer     1 ms | exec  1547 ms | step 390 | RUNNING
+[main] [runner] cycle 13 seq 13 | infer     1 ms | exec  1563 ms | step 420 | RUNNING
+[main] [runner] cycle 14 seq 14 | infer     1 ms | exec  1545 ms | step 450 | RUNNING
+[main] [runner] cycle 15 seq 15 | infer     3 ms | exec  1557 ms | step 480 | RUNNING
+[main] [runner] cycle 16 seq 16 | infer     3 ms | exec  1539 ms | step 510 | RUNNING
+[main] Traceback (most recent call last):
+[main]   File "/app/python/main.py", line 135, in loop
+[main]     path, log = run_once()
+[main]                 ~~~~~~~~^^
+[main]   File "/app/python/main.py", line 102, in run_once
+[main]     R._run(args, link, policy, log, gateway)
+[main]     ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[main]   File "/app/python/runner.py", line 373, in _run
+[main]     state = _wait_done(link, link.sequence, gateway)
+[main]   File "/app/python/runner.py", line 333, in _wait_done
+[main]     s = link.state()
+[main]   File "/app/python/runner.py", line 94, in state
+[main]     return self._exchange({'type': 'GET_STATE'})
+[main]            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+[main]   File "/app/python/runner.py", line 76, in _exchange
+[main]     self.sock.sendall((json.dumps(obj, separators=(',', ':')) + '\n').encode('utf8'))
+[main]     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[main] BrokenPipeError: [Errno 32] Broken pipe
+[main] RUN_FAILED 20261126-041558-mcu BrokenPipeError: [Errno 32] Broken pipe

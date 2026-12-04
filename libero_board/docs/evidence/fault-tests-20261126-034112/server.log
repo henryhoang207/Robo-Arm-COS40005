@@ -1,0 +1,40 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/bchung6868/libero/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+WARNING:robosuite_logs:To setup, run: python /home/bchung6868/libero/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] operator API (Backend) POST /api/operator/* token /mnt/c/RobotArm/libero_board/runtime/.operator-token
+[server] franka_ee_v1 | backend=libero mode=lockstep | libero_object:0 "pick up the alphabet soup and place it in the basket"
+[server] dashboard http://127.0.0.1:8000  control tcp 127.0.0.1:5050  token /mnt/c/RobotArm/libero_board/runtime/.board-token
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034149-2a38bd78e745c7bf.mp4
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034211-ea4f41e235b40fcc.mp4
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034232-cbc79db55803a5d4.mp4
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034258-b6580031d6d52ab7.mp4
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034323-a430a754296b117e.mp4
+[server] stopping
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034348-14f1b022747d7e44.mp4
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/bchung6868/libero/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+WARNING:robosuite_logs:To setup, run: python /home/bchung6868/libero/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: NEEDS EXTENSION: falling back to kms_swrast
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] operator API (Backend) POST /api/operator/* token /mnt/c/RobotArm/libero_board/runtime/.operator-token
+[server] franka_ee_v1 | backend=libero mode=lockstep | libero_object:0 "pick up the alphabet soup and place it in the basket"
+[server] dashboard http://127.0.0.1:8000  control tcp 127.0.0.1:5050  token /mnt/c/RobotArm/libero_board/runtime/.board-token
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+[server] stopping
+[server] video: /mnt/c/RobotArm/libero_board/runtime/videos/20261126-034426-b229e2bc03a64afe.mp4

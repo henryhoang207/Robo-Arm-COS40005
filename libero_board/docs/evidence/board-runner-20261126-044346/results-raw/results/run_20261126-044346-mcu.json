@@ -1,0 +1,148 @@
+{
+ "policy": "xvla-npu-w8a16",
+ "path": "mcu",
+ "started": "2026-11-26 04:44:01",
+ "engine_init_ms": {
+  "vision": 768.8604300001316,
+  "bart": 248.248734000299,
+  "core": 453.3966559993132
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 77,
+   "points": 30,
+   "obs_ms": 34,
+   "infer_ms": 354,
+   "send_ms": 126,
+   "exec_ms": 2236,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": -1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 121.67,
+   "npu": {
+    "pre_ms": 19.28,
+    "vision_2v_ms": 83.84,
+    "bart_ms": 6.57,
+    "proj_ms": 20.04,
+    "core10_ms": 224.15,
+    "total_ms": 353.88
+   }
+  },
+  {
+   "cycle": 1,
+   "sequence_id": 1,
+   "obs_id": 107,
+   "points": 30,
+   "obs_ms": 53,
+   "infer_ms": 435,
+   "send_ms": 112,
+   "exec_ms": 2306,
+   "status": "RUNNING",
+   "step": 60,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 108.17,
+   "npu": {
+    "pre_ms": 64.2,
+    "vision_2v_ms": 84.22,
+    "bart_ms": 7.01,
+    "proj_ms": 54.99,
+    "core10_ms": 224.48,
+    "total_ms": 434.9
+   }
+  },
+  {
+   "cycle": 2,
+   "sequence_id": 2,
+   "obs_id": 137,
+   "points": 30,
+   "obs_ms": 30,
+   "infer_ms": 336,
+   "send_ms": 118,
+   "exec_ms": 2557,
+   "status": "RUNNING",
+   "step": 90,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 112.7,
+   "npu": {
+    "pre_ms": 7.21,
+    "vision_2v_ms": 83.9,
+    "bart_ms": 6.71,
+    "proj_ms": 13.46,
+    "core10_ms": 224.52,
+    "total_ms": 335.8
+   }
+  },
+  {
+   "cycle": 3,
+   "sequence_id": 3,
+   "obs_id": 167,
+   "points": 30,
+   "obs_ms": 34,
+   "infer_ms": 346,
+   "send_ms": 109,
+   "exec_ms": 2152,
+   "status": "SUCCESS",
+   "step": 117,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 104.34,
+   "npu": {
+    "pre_ms": 7.45,
+    "vision_2v_ms": 84.11,
+    "bart_ms": 6.31,
+    "proj_ms": 12.29,
+    "core10_ms": 234.81,
+    "total_ms": 344.97
+   }
+  }
+ ],
+ "config": {
+  "suite": "libero_spatial",
+  "task_id": 1,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 30,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-044346-mcu",
+  "policy": "xvla",
+  "fault": "",
+  "fault_cycle": 2,
+  "wait": false
+ },
+ "mcu_probe_at_start": {
+  "state": "HOLD",
+  "hold_reason": "BOOT",
+  "firmware": 10100,
+  "uptime_ms": 4291,
+  "emitted": 0,
+  "rejected": 0
+ },
+ "run_id": "1221f1bfe985948d",
+ "final": {
+  "status": "SUCCESS",
+  "end_reason": "TASK_SUCCESS",
+  "step": 117,
+  "hold_reason": "",
+  "code": null
+ },
+ "mcu": {
+  "forwarded_setpoints": 120,
+  "error": null,
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 120,
+   "median_ms": 6.67,
+   "p95_ms": 12.87,
+   "max_ms": 30.36,
+   "max_queue": 1
+  }
+ }
+}

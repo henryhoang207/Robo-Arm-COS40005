@@ -1,0 +1,8 @@
+# App Lab app chạy runner IQ8 cho contract franka_ee_v1:
+#   X-VLA LIBERO W8A16 trên NPU (engine của nhóm AI) -> STM32H5F5 (franka_mcu) -> simulation LIBERO trên laptop.
+# Thư mục trên board: ~/ArduinoApps/libero-runner (deploy_runner.py chép lên và khởi động).
+name: Libero Runner
+description: X-VLA on the Hexagon NPU sends action chunks through the STM32 franka_mcu firmware to the LIBERO simulator on the laptop over USB-C.
+icon: 🦾
+ports: []
+bricks: []

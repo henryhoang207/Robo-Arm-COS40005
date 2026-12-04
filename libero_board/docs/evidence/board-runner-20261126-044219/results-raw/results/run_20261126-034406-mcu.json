@@ -1,0 +1,124 @@
+{
+ "policy": "xvla-npu-w8a16",
+ "path": "mcu",
+ "started": "2026-11-26 03:44:21",
+ "engine_init_ms": {
+  "vision": 772.7256239995768,
+  "bart": 244.63592000029166,
+  "core": 465.9830640002838
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 1,
+   "points": 30,
+   "obs_ms": 32,
+   "infer_ms": 348,
+   "send_ms": 132,
+   "exec_ms": 2103,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": -1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 126.05,
+   "npu": {
+    "pre_ms": 18.5,
+    "vision_2v_ms": 83.37,
+    "bart_ms": 6.3,
+    "proj_ms": 14.21,
+    "core10_ms": 225.27,
+    "total_ms": 347.65
+   }
+  },
+  {
+   "cycle": 1,
+   "sequence_id": 1,
+   "obs_id": 31,
+   "points": 30,
+   "obs_ms": 58,
+   "infer_ms": 460,
+   "send_ms": 119,
+   "exec_ms": 2333,
+   "status": "RUNNING",
+   "step": 60,
+   "gripper_cmd_last": 1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 113.08,
+   "npu": {
+    "pre_ms": 66.22,
+    "vision_2v_ms": 85.08,
+    "bart_ms": 6.91,
+    "proj_ms": 75.78,
+    "core10_ms": 225.58,
+    "total_ms": 459.56
+   }
+  },
+  {
+   "cycle": 2,
+   "sequence_id": 2,
+   "obs_id": 61,
+   "points": 30,
+   "obs_ms": 57,
+   "infer_ms": 469,
+   "send_ms": 101,
+   "exec_ms": 1140,
+   "status": "SUCCESS",
+   "step": 75,
+   "gripper_cmd_last": -1.0,
+   "mcu_rpc_calls": 10,
+   "mcu_submit_ms": 97.45,
+   "npu": {
+    "pre_ms": 72.61,
+    "vision_2v_ms": 85.03,
+    "bart_ms": 7.15,
+    "proj_ms": 80.64,
+    "core10_ms": 223.2,
+    "total_ms": 468.63
+   }
+  }
+ ],
+ "config": {
+  "suite": "libero_spatial",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 30,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-034406-mcu",
+  "policy": "xvla",
+  "fault": "",
+  "fault_cycle": 2
+ },
+ "mcu_probe_at_start": {
+  "state": "HOLD",
+  "hold_reason": "BOOT",
+  "firmware": 10100,
+  "uptime_ms": 4525,
+  "emitted": 0,
+  "rejected": 0
+ },
+ "run_id": "b229e2bc03a64afe",
+ "final": {
+  "status": "SUCCESS",
+  "end_reason": "TASK_SUCCESS",
+  "step": 75,
+  "hold_reason": "",
+  "code": null
+ },
+ "mcu": {
+  "forwarded_setpoints": 83,
+  "error": null,
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 83,
+   "median_ms": 6.95,
+   "p95_ms": 12.98,
+   "max_ms": 22.96,
+   "max_queue": 1
+  }
+ }
+}

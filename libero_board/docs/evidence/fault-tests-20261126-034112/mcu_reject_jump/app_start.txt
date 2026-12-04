@@ -1,0 +1,123 @@
+[INFO] Starting app "Libero Runner"
+Progress[preparing]: 0%
+Progress[sketch compiling and uploading]: 0%
+[INFO] Applied app migration for platform arduino:zephyr >0.54.1. Arduino_RouterBridge is now part of the platform and shouldn't be explicitly specified
+[INFO] Sketch profile configured: Name="default", Port=""
+[INFO] The library Arduino_RouterBridge has been added from sketch project.
+[INFO] The library Arduino_RPClite has been added from sketch project.
+[INFO] The library MsgPack has been added from sketch project.
+[INFO] The library DebugLog has been added from sketch project.
+[INFO] The library ArxTypeTraits has been added from sketch project.
+[INFO] The library ArxContainer has been added from sketch project.
+[INFO] Sketch uses 98036 bytes (9%) of program storage space. Maximum is 1048576 bytes.
+[INFO] Global variables use 43740 bytes (16%) of dynamic memory, leaving 218404 bytes for local variables. Maximum is 262144 bytes.
+[INFO] Board platform: arduino:zephyr (1.1.0) in /home/arduino/.arduino15/packages/arduino/hardware/zephyr/1.1.0
+[INFO] Used library Arduino_RouterBridge (0.4.4) in /home/arduino/.arduino15/internal/Arduino_RouterBridge_0.4.4_5c166a9aa15aeb64/Arduino_RouterBridge
+[INFO] Used library Arduino_RPClite (0.3.0) in /home/arduino/.arduino15/internal/Arduino_RPClite_0.3.0_66fefd6c76c3d010/Arduino_RPClite
+[INFO] Used library MsgPack (0.4.2) in /home/arduino/.arduino15/internal/MsgPack_0.4.2_a0d4adc5044d022c/MsgPack
+[INFO] Used library DebugLog (0.8.4) in /home/arduino/.arduino15/internal/DebugLog_0.8.4_c199e2cf6415ecc8/DebugLog
+[INFO] Used library ArxTypeTraits (0.3.2) in /home/arduino/.arduino15/internal/ArxTypeTraits_0.3.2_d65e2aabfeed7838/ArxTypeTraits
+[INFO] Used library ArxContainer (0.7.0) in /home/arduino/.arduino15/internal/ArxContainer_0.7.0_007f0bb2a1cdefe3/ArxContainer
+[INFO] Open On-Chip Debugger 0.12.0+dev-g41b6a6ea4 (2026-01-16-10:46) [https://github.com/STMicroelectronics/OpenOCD]
+[INFO] Licensed under GNU GPL v2
+[INFO] For bug reports, read
+[INFO] 	http://openocd.org/doc/doxygen/bugs.html
+[INFO] Info : DEPRECATED target event trace-config; use TPIU events {pre,post}-{enable,disable}
+[INFO] enter_locked_pstate
+[INFO] /tmp/remoteocd/zephyr-arduino_ventuno_q_stm32h5f5xx.elf
+[INFO] /tmp/remoteocd/zephyr-arduino_ventuno_q_stm32h5f5xx.elf
+[INFO] /tmp/remoteocd/sketch.ino.elf-zsk.bin
+[INFO] Info : Linux GPIOD JTAG/SWD bitbang driver
+[INFO] Info : Note: The adapter "linuxgpiod" doesn't support configurable speed
+[INFO] Info : SWD DPIDR 0x6ba02477
+[INFO] Info : [stm32h5x.ap0] Examination succeed
+[INFO] Info : [stm32h5x.cpu] Cortex-M33 r0p4 processor detected
+[INFO] Info : [stm32h5x.cpu] target has 8 breakpoints, 4 watchpoints
+[INFO] stm32h5x.cpu in Non-Secure state
+[INFO] Error: [stm32h5x.cpu] Execution of event examine-end failed:
+[INFO] /opt/openocd/share/openocd/scripts/target/stm32h5x.cfg:129: Error: stm32h5x.ap0
+[INFO]   stm32h5x.ap0 arp_examine ['allow-defer']
+[INFO]   stm32h5x.ap0 arp_halt
+[INFO]   stm32h5x.ap0 arp_halt_gdb
+[INFO]   stm32h5x.ap0 arp_poll
+[INFO]   stm32h5x.ap0 arp_reset 'assert'|'deassert' halt
+[INFO]   stm32h5x.ap0 arp_waitstate statename timeoutmsecs
+[INFO]   stm32h5x.ap0 cget target_attribute
+[INFO]   stm32h5x.ap0 configure [target_attribute ...]
+[INFO]   stm32h5x.ap0 curstate
+[INFO]   stm32h5x.ap0 debug_reason
+[INFO]   stm32h5x.ap0 eventlist
+[INFO]   stm32h5x.ap0 examine_deferred
+[INFO]   stm32h5x.ap0 get_reg [-force] list
+[INFO]   stm32h5x.ap0 invoke-event event_name
+[INFO]   stm32h5x.ap0 mdb address [count]
+[INFO]   stm32h5x.ap0 mdd address [count]
+[INFO]   stm32h5x.ap0 mdh address [count]
+[INFO]   stm32h5x.ap0 mdw address [count]
+[INFO]   stm32h5x.ap0 mwb address data [count]
+[INFO]   stm32h5x.ap0 mwd address data [count]
+[INFO]   stm32h5x.ap0 mwh address data [count]
+[INFO]   stm32h5x.ap0 mww address data [count]
+[INFO]   stm32h5x.ap0 read_memory address width count ['phys']
+[INFO]   stm32h5x.ap0 set_reg dict
+[INFO]   stm32h5x.ap0 was_examined
+[INFO]   stm32h5x.ap0 write_memory address width data ['phys']
+[INFO] Traceback (most recent call last):
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 259, in script
+[INFO]     stm32h5x_mmw stm32h5x.ap0 0xE0044004 0x00000006 0
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 135, in stm32h5x_mmw
+[INFO]     stm32h5x_mrw stm32h5x.ap0 0xE0044004
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 129, in stm32h5x_mrw
+[INFO]     stm32h5x.ap0 mem2array value 32 0xE0044004 1
+[INFO] Info : [stm32h5x.cpu] Examination succeed
+[INFO] Info : [stm32h5x.ap0] gdb port disabled
+[INFO] Info : [stm32h5x.cpu] starting gdb server on 3333
+[INFO] Info : Listening on port 3333 for gdb connections
+[INFO] Error: Translation from khz to adapter speed not implemented
+[INFO] Error: [stm32h5x.cpu] Execution of event reset-start failed:
+[INFO] /opt/openocd/share/openocd/scripts/target/stm32h5x.cfg:250: Error: 
+[INFO] Traceback (most recent call last):
+[INFO] , in script
+[INFO]     ocd_process_reset halt
+[INFO]   File "embedded:startup.tcl", line 1471, in ocd_process_reset
+[INFO]     ocd_process_reset_inner halt
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 250, in ocd_process_reset_inner
+[INFO]     {adapter speed} 480
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] stm32h5x TrustZone disabled
+[INFO] stm32h5x.cpu work-area address is set to 0x20000000
+[INFO] stm32h5x.cpu work-area is enabled
+[INFO] [stm32h5x.cpu] halted due to debug-request, current mode: Thread 
+[INFO] xPSR: 0xf9000000 pc: 0x08008264 msp: 0x20010fa0
+[INFO] Info : device idcode = 0x1001647a (STM32HE5/H5F5X - Rev Z : 0x1001)
+[INFO] Info : TZEN = 0xC3 : TrustZone disabled by option bytes
+[INFO] Info : Product State = 0xED : 'Open'
+[INFO] Info : flash size = 4096kbytes
+[INFO] Info : flash mode : dual-bank
+[INFO] Error: Translation from khz to adapter speed not implemented
+[INFO] Error: [stm32h5x.cpu] Execution of event reset-start failed:
+[INFO] /opt/openocd/share/openocd/scripts/target/stm32h5x.cfg:250: Error: 
+[INFO] Traceback (most recent call last):
+[INFO] , in script
+[INFO]     ocd_process_reset halt
+[INFO]   File "embedded:startup.tcl", line 1471, in ocd_process_reset
+[INFO]     ocd_process_reset_inner halt
+[INFO]   File "/opt/openocd/share/openocd/scripts/target/stm32h5x.cfg", line 250, in ocd_process_reset_inner
+[INFO]     {adapter speed} 480
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] DEPRECATED! use 'read_memory' not 'mem2array'
+[INFO] [stm32h5x.cpu] halted due to debug-request, current mode: Thread 
+[INFO] xPSR: 0xf9000000 pc: 0x08008264 msp: 0x20010fa0
+[INFO] shutdown command invoked
+Progress[sketch updated]: 10%
+[INFO] python provisioning
+Progress[python provisioning]: 10%
+[INFO] python downloading
+[INFO] Container libero-runner-main-1 Starting
+[INFO] Container libero-runner-main-1 Started
+Progress[]: 100%
+✓ App "Libero Runner" started successfully
+The platform requires library Arduino_RPClite@0.3.1, but profile forces version 0.3.0.
+time="2026-11-26T03:41:42Z" level=error msg="Stopped decode loop: EOF" discovery="builtin:serial-discovery"
+time="2026-11-26T03:41:42Z" level=error msg="Stopped decode loop: EOF" discovery="builtin:mdns-discovery"

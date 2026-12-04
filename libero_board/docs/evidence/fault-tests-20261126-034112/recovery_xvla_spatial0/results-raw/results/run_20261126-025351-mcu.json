@@ -1,0 +1,48 @@
+{
+ "policy": "xvla-npu-w8a16",
+ "path": "mcu",
+ "started": "2026-11-26 02:54:08",
+ "engine_init_ms": {
+  "vision": 763.9099860002716,
+  "bart": 235.4652460003308,
+  "core": 447.0254660000137
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "gateway_error": "simulation rejected setpoint (0,26): QUEUE_FULL 10 setpoints already waiting"
+  }
+ ],
+ "config": {
+  "suite": "libero_spatial",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 30,
+  "path": "mcu",
+  "encoding": "png",
+  "run_tag": "20261126-025351-mcu"
+ },
+ "run_id": "2c3df0c0644d2c0f",
+ "final": {
+  "status": "RUNNING",
+  "end_reason": "",
+  "step": 15,
+  "hold_reason": "",
+  "code": null
+ },
+ "mcu": {
+  "forwarded_setpoints": 26,
+  "error": "simulation rejected setpoint (0,26): QUEUE_FULL 10 setpoints already waiting",
+  "episode_ended_mid_chunk": null,
+  "final_state": "HOLD",
+  "hold_reason": "ABORT",
+  "forward": {
+   "n": 27,
+   "median_ms": 6.64,
+   "p95_ms": 12.51,
+   "max_ms": 14.75,
+   "max_queue": 1
+  }
+ }
+}

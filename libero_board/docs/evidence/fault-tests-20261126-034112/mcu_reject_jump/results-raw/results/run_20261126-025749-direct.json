@@ -1,0 +1,93 @@
+{
+ "policy": "xvla-npu-w8a16",
+ "path": "direct",
+ "started": "2026-11-26 02:58:05",
+ "engine_init_ms": {
+  "vision": 751.0593819997666,
+  "bart": 231.34275300026275,
+  "core": 440.6554949996462
+ },
+ "cycles": [
+  {
+   "cycle": 0,
+   "sequence_id": 0,
+   "obs_id": 218,
+   "points": 30,
+   "obs_ms": 156,
+   "infer_ms": 341,
+   "send_ms": 12,
+   "exec_ms": 2322,
+   "status": "RUNNING",
+   "step": 30,
+   "gripper_cmd_last": -1.0,
+   "npu": {
+    "pre_ms": 16.65,
+    "vision_2v_ms": 83.07,
+    "bart_ms": 6.05,
+    "proj_ms": 13.12,
+    "core10_ms": 221.82,
+    "total_ms": 340.7
+   }
+  },
+  {
+   "cycle": 1,
+   "sequence_id": 1,
+   "obs_id": 248,
+   "points": 30,
+   "obs_ms": 39,
+   "infer_ms": 350,
+   "send_ms": 8,
+   "exec_ms": 2369,
+   "status": "RUNNING",
+   "step": 60,
+   "gripper_cmd_last": 1.0,
+   "npu": {
+    "pre_ms": 13.42,
+    "vision_2v_ms": 83.41,
+    "bart_ms": 6.39,
+    "proj_ms": 21.89,
+    "core10_ms": 224.68,
+    "total_ms": 349.79
+   }
+  },
+  {
+   "cycle": 2,
+   "sequence_id": 2,
+   "obs_id": 278,
+   "points": 30,
+   "obs_ms": 30,
+   "infer_ms": 331,
+   "send_ms": 8,
+   "exec_ms": 1280,
+   "status": "SUCCESS",
+   "step": 75,
+   "gripper_cmd_last": -1.0,
+   "npu": {
+    "pre_ms": 6.6,
+    "vision_2v_ms": 83.21,
+    "bart_ms": 6.08,
+    "proj_ms": 11.13,
+    "core10_ms": 223.74,
+    "total_ms": 330.75
+   }
+  }
+ ],
+ "config": {
+  "suite": "libero_spatial",
+  "task_id": 0,
+  "init_state": 0,
+  "seed": 1000,
+  "cycles": 30,
+  "path": "direct",
+  "encoding": "png",
+  "run_tag": "20261126-025749-direct"
+ },
+ "run_id": "4dbe87484650560d",
+ "final": {
+  "status": "SUCCESS",
+  "end_reason": "TASK_SUCCESS",
+  "step": 75,
+  "hold_reason": "",
+  "code": null
+ }
+}

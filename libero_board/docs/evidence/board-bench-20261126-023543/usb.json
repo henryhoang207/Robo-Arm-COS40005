@@ -1,0 +1,63 @@
+{
+ "board_host": "ventunoQ",
+ "python": "3.12.3",
+ "board_time": 1795660628.7253938,
+ "rtt_ms": {
+  "n": 30,
+  "min": 3.031,
+  "median": 6.426,
+  "max": 571.17
+ },
+ "clock": {
+  "laptop_minus_board_ms": -670.139,
+  "best_rtt_ms": 3.031,
+  "uncertainty_ms": 1.515
+ },
+ "blobs": {
+  "50000": {
+   "ms": {
+    "n": 5,
+    "min": 6.401,
+    "median": 8.527,
+    "max": 13.432
+   },
+   "mbit_s": 46.9
+  },
+  "120000": {
+   "ms": {
+    "n": 5,
+    "min": 10.972,
+    "median": 11.684,
+    "max": 12.83
+   },
+   "mbit_s": 82.2
+  },
+  "250000": {
+   "ms": {
+    "n": 5,
+    "min": 14.734,
+    "median": 16.397,
+    "max": 21.802
+   },
+   "mbit_s": 122.0
+  },
+  "500000": {
+   "ms": {
+    "n": 5,
+    "min": 24.308,
+    "median": 27.391,
+    "max": 28.45
+   },
+   "mbit_s": 146.0
+  }
+ },
+ "observation": {
+  "png": {
+   "error": "RemoteDisconnected: Remote end closed connection without response"
+  },
+  "jpeg": {
+   "error": "RemoteDisconnected: Remote end closed connection without response"
+  }
+ },
+ "laptop_time_after": 1795660634.136921
+}

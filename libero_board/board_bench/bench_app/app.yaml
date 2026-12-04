@@ -1,0 +1,7 @@
+# App Lab app đo Bridge/RPC IQ8 <-> STM32H5F5 cho contract franka_ee_v1 (v1.1).
+# Thư mục trên board: ~/ArduinoApps/libero-bench (board_bench.py push-bench chép lên). Bấm Run một lần.
+name: Libero Bench
+description: Measures Bridge/RPC packet size, latency and the franka_mcu 20 Hz timing on the real STM32. No motion output.
+icon: 📏
+ports: []
+bricks: []
