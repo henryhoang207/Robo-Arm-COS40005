@@ -1,0 +1,6 @@
+RESULT bowl_x20 put the bowl on the plate | obj [0.2, -0.0, 0.898] dist 0.86 | failure None chunks 10 max_reach 0.69 closest_xy 0.187
+RESULT bowl_x32 put the bowl on the plate | obj [0.32, -0.0, 0.898] dist 0.98 | failure None chunks 10 max_reach 0.712 closest_xy 0.277
+RESULT bowl_x32L put the bowl on the plate | obj [0.32, -0.2, 0.898] dist 1.0 | failure None chunks 10 max_reach 0.676 closest_xy 0.397
+RESULT plate_x34 put the bowl on the plate | obj [0.34, -0.0, 0.903] dist 1.0 | failure None chunks 10 max_reach 0.656 closest_xy 0.366
+RESULT cheese_x32 put the cream cheese in the bowl | obj [0.32, -0.1, 0.909] dist 0.985 | failure None chunks 10 max_reach 0.685 closest_xy 0.371
+RESULT wine_x30 put the wine bottle on the rack | obj [0.3, 0.0, 0.899] dist 0.96 | failure None chunks 10 max_reach 0.573 closest_xy 0.443

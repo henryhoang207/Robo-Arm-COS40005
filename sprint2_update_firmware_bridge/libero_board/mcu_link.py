@@ -1,13 +1,13 @@
-"""Đường lệnh qua STM32 (contract franka_ee_v1, v1.1): mã hoá Bridge/RPC, MCU giả, và gateway chạy trên IQ8.
+"""Command path through the STM32 (contract franka_ee_v1, v1.1): Bridge/RPC encoding, fake MCU, and the IQ8 gateway.
 
-    runner (IQ8) --submit chunk--> McuGateway --BEGIN/PART/COMMIT--> MCU (STM32H5F5 hoặc MCU giả)
-                                        ^                                  | tự giữ nhịp 20 Hz
-                                        +------------- PULL <--------------+ (hộp thư điểm đến hạn)
-                                        +--SETPOINT--> server simulation trên laptop (qua USB-C)
+    runner (IQ8) --submit chunk--> McuGateway --BEGIN/PART/COMMIT--> MCU (STM32H5F5 or fake MCU)
+                                        ^                                  | keeps the 20 Hz pace itself
+                                        +------------- PULL <--------------+ (outbox of due points)
+                                        +--SETPOINT--> simulation server on the laptop (over USB-C)
 
-`mcu_call(list[int]) -> list[int]` là chữ ký giống Bridge.call của App Lab. MCU giả (`FakeMcu`) chạy CHÍNH lõi
-firmware fw/sketch/franka_mcu.cpp đã biên dịch cho laptop (fw/host/build/libfranka_mcu.so), nên hành vi kiểm tra,
-hàng đợi, nhịp 20 Hz và watchdog là của firmware thật, không phải bản viết lại bằng Python.
+`mcu_call(list[int]) -> list[int]` has the same signature as Bridge.call in App Lab. The fake MCU (`FakeMcu`) runs the
+SAME firmware core, fw/sketch/franka_mcu.cpp, compiled for the laptop (fw/host/build/libfranka_mcu.so), so the checks,
+queue, 20 Hz pace and watchdog are those of the real firmware, not a Python rewrite.
 """
 from __future__ import annotations
 
@@ -36,13 +36,13 @@ CODE_NAME = {0: 'OK', **{num: name for name, num in C.REJECT_CODES.items()}}
 HEADER = 9
 MAX_POINTS_PER_PART = 4
 MAX_RESPONSE = 24
-FORWARD_LIMIT = 20   # điểm đã kéo khỏi MCU mà chưa tới simulation (1 s ở 20 Hz); vượt -> dừng an toàn cả hai phía
+FORWARD_LIMIT = 20   # points pulled from the MCU but not yet in the simulation (1 s at 20 Hz); above this -> both sides stop safely
 
 
-# ---------- số nguyên trên dây ----------
+# ---------- integers on the wire ----------
 
 def to_wire(points: np.ndarray) -> np.ndarray:
-    """(N,7) mét/rad/[-1,1] -> int32: µm, µrad, gripper phần nghìn."""
+    """(N,7) metres/rad/[-1,1] -> int32: µm, µrad, gripper in thousandths."""
     pts = np.asarray(points, dtype=np.float64)
     out = np.empty(pts.shape, dtype=np.int64)
     out[:, :6] = np.rint(pts[:, :6] * 1e6)
@@ -60,7 +60,7 @@ def from_wire(p) -> np.ndarray:
 def crc32_points(wire: np.ndarray) -> int:
     import zlib
     crc = zlib.crc32(np.ascontiguousarray(wire, dtype='<i4').tobytes())
-    return crc - 2**32 if crc >= 2**31 else crc        # gửi như int32 có dấu
+    return crc - 2**32 if crc >= 2**31 else crc        # sent as signed int32
 
 
 def pose6(obs_robot_state: dict) -> np.ndarray:
@@ -73,10 +73,10 @@ class McuError(RuntimeError):
     pass
 
 
-# ---------- MCU giả: lõi firmware thật chạy trên laptop ----------
+# ---------- fake MCU: the real firmware core running on the laptop ----------
 
 class FakeMcu:
-    """Giống STM32 nhìn từ IQ8: một hàm RPC + một luồng tick riêng (như loop() của sketch)."""
+    """Looks like the STM32 from the IQ8 side: one RPC function + its own tick thread (like loop() in the sketch)."""
 
     def __init__(self, lib_path: Path = LIB_PATH, tick_ms: float = 2.0, rpc_latency_s: float = 0.0):
         if not lib_path.exists():
@@ -97,7 +97,7 @@ class FakeMcu:
         self.lock = threading.Lock()
         self.t0 = time.monotonic()
         self.rpc_latency_s = rpc_latency_s
-        self.frozen = False            # test: giả lập MCU treo (không tick, không trả lời)
+        self.frozen = False            # test: simulates a frozen MCU (no tick, no reply)
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._loop, args=(tick_ms / 1000,), daemon=True, name='fake-mcu')
         self._thread.start()
@@ -145,14 +145,14 @@ class FakeMcu:
             self.h = None
 
 
-# ---------- gateway trên IQ8 ----------
+# ---------- gateway on the IQ8 ----------
 
 class McuGateway:
-    """Nối runner, MCU và simulation. Chạy trong cùng tiến trình với runner trên IQ8.
+    """Connects the runner, the MCU and the simulation. Runs in the same process as the runner on the IQ8.
 
-    - submit(): chia chunk thành BEGIN + PART(<=4 điểm) + COMMIT; MCU chỉ nhận nếu cả chunk hợp lệ.
-    - luồng pump: PULL hộp thư của MCU mỗi ~5 ms và chuyển từng điểm tới simulation (SETPOINT).
-    - Nếu MCU HOLD, hoặc simulation từ chối một điểm: gateway gửi ABORT cho bên còn lại rồi dừng (fail-safe).
+    - submit(): splits a chunk into BEGIN + PART(<=4 points) + COMMIT; the MCU accepts only if the whole chunk is valid.
+    - pump thread: PULLs the MCU outbox every ~5 ms and forwards each point to the simulation (SETPOINT).
+    - If the MCU HOLDs or the simulation rejects a point: the gateway sends ABORT to the other side and stops (fail-safe).
     """
 
     def __init__(self, link, mcu_call: Callable[[list[int]], list[int]], poll_s: float = 0.005,
@@ -176,10 +176,10 @@ class McuGateway:
         self._forwarder: threading.Thread | None = None
         self._cv = threading.Condition()
         self._fwd: deque = deque()
-        self.forward_ms: list[float] = []     # từ lúc kéo khỏi MCU tới lúc simulation ACK
+        self.forward_ms: list[float] = []     # from the pull to the simulation ACK
         self.max_forward_queue = 0
 
-    # -- RPC có kiểm tra header --
+    # -- RPC with header check --
     def rpc(self, op: str, *fields: int) -> list[int]:
         epoch = 0 if op == 'PROBE' else self.epoch
         req = [PROTOCOL_VERSION, OP[op], epoch, *[int(f) for f in fields]]
@@ -193,7 +193,7 @@ class McuGateway:
         self._last_hdr = resp[:HEADER]
         return resp
 
-    # -- báo trạng thái STM32 cho dashboard (MCU_STATUS, chỉ hiển thị; lỗi gửi thì bỏ qua) --
+    # -- STM32 status for the dashboard (MCU_STATUS, display only; send errors are ignored) --
     def report(self, event: str = '', **extra) -> None:
         hdr = getattr(self, '_last_hdr', None)
         msg = {'state': self.mcu_state, 'hold_reason': self.mcu_hold_reason,
@@ -245,15 +245,15 @@ class McuGateway:
         self.rpc('FEEDBACK', *p.tolist())
 
     def submit(self, points: np.ndarray, seq: int, obs_id: int) -> tuple[str, dict]:
-        """Gửi chunk; trả ('OK', info) hoặc (mã từ chối, info). Không gửi lại sau lỗi không rõ."""
+        """Send a chunk; returns ('OK', info) or (reject code, info). Never resends after an unclear error."""
         code, info = self._submit(points, seq, obs_id)
         if code == 'OK':
             self.chunks_ok += 1
-            self.report(f'CHUNK {seq}: STM32 nhận ({info["rpc_calls"]} RPC, {info.get("submit_ms")} ms)',
+            self.report(f'CHUNK {seq}: STM32 accepted ({info["rpc_calls"]} RPC, {info.get("submit_ms")} ms)',
                         submit_ms=info.get('submit_ms', 0.0), rpc_calls=info['rpc_calls'])
         else:
             self.chunks_rejected += 1
-            self.report(f'CHUNK {seq}: STM32 TỪ CHỐI {code}', last_reject=code, rpc_calls=info['rpc_calls'])
+            self.report(f'CHUNK {seq}: STM32 REJECTED {code}', last_reject=code, rpc_calls=info['rpc_calls'])
         return code, info
 
     def _submit(self, points: np.ndarray, seq: int, obs_id: int) -> tuple[str, dict]:
@@ -286,15 +286,15 @@ class McuGateway:
             self.rpc('ABORT')
         except Exception:  # noqa: BLE001
             return
-        if prev != 'HOLD':                   # báo dashboard khi STM32 thực sự chuyển sang HOLD
-            self.report(f'{why or "Kết thúc lượt"} → gateway ABORT, STM32 HOLD')
+        if prev != 'HOLD':                   # tell the dashboard when the STM32 really goes to HOLD
+            self.report(f'{why or "Episode ended"} → gateway ABORT, STM32 HOLD')
 
     def _fail(self, reason: str, *, abort_sim: bool, abort_mcu: bool):
         if self.error is None:
             self.error = reason
             self.trace(event='gateway_fail', reason=reason)
             if abort_mcu:
-                self.abort(f'Sự cố: {reason[:40]}')
+                self.abort(f'Fault: {reason[:40]}')
             if abort_sim:
                 try:
                     self.link.command('ABORT')
@@ -303,16 +303,16 @@ class McuGateway:
         self._stop.set()
 
     def _pump_loop(self):
-        """Chỉ kéo outbox của MCU (Bridge). Không chờ simulation: STM32 HOLD vì OUTBOX_OVERFLOW chỉ khi chính tiến
-        trình IQ8 ngừng kéo, không phải vì đường USB tới laptop chậm (lỗi gặp trên board 26/11)."""
+        """Only pulls the MCU outbox (Bridge). Never waits for the simulation: the STM32 goes to HOLD with OUTBOX_OVERFLOW only
+        when the IQ8 process itself stops pulling, not because the USB link to the laptop is slow (seen on the board, 26 Nov)."""
         while not self._stop.is_set():
             try:
                 while True:
                     r = self.rpc('PULL')
                     if r[2] == 0:   # MCU HOLD
                         if self.episode_ended is not None or self._stop.is_set():
-                            return  # chính gateway đã ABORT MCU vì lượt kết thúc: không phải sự cố
-                        self.report(f'STM32 TỰ HOLD: {self.mcu_hold_reason}')   # trước khi ABORT sim
+                            return  # the gateway itself aborted the MCU because the episode ended: not a fault
+                        self.report(f'STM32 went to HOLD: {self.mcu_hold_reason}')   # before ABORT to the simulation
                         self._fail(f'MCU HOLD ({self.mcu_hold_reason})', abort_sim=True, abort_mcu=False)
                         return
                     if r[HEADER] == 0:
@@ -332,7 +332,7 @@ class McuGateway:
             self._stop.wait(self.poll_s)
 
     def _forward_loop(self):
-        """Chuyển từng điểm đã kéo về tới simulation (SETPOINT), theo đúng thứ tự."""
+        """Forwards the pulled points to the simulation (SETPOINT), in order."""
         while True:
             with self._cv:
                 while not self._fwd and not self._stop.is_set():
@@ -353,9 +353,9 @@ class McuGateway:
                 return
             self.forward_ms.append((time.monotonic() - pulled_at) * 1000)
             if reply.get('code') == 'EPISODE_ENDED':
-                # Lượt đã SUCCESS/TIMEOUT giữa chunk: dừng MCU, không phải sự cố.
+                # The episode ended (SUCCESS/TIMEOUT) in the middle of a chunk: stop the MCU, not a fault.
                 self.episode_ended = reply.get('status', True)
-                self.abort(f'Lượt {self.episode_ended}')
+                self.abort(f'Episode {self.episode_ended}')
                 self.trace(event='episode_ended', status=self.episode_ended)
                 self._stop.set()
                 return

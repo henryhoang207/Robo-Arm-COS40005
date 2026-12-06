@@ -1,0 +1,34 @@
+[main] ======== App is starting ============================
+[main] [xvla-app] Starting X-VLA LIBERO NPU App (APP_DIR=/app, ort=1.32.0)...
+[main] [0;93m2026-12-03 10:22:01.477239419 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [xvla-app] Stage1A-DaViT loaded in 960.0 ms (xvla_libero_vision_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage1B-BART loaded in 234.9 ms (xvla_libero_bart_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Stage2-DenoiseCore loaded in 492.3 ms (xvla_libero_w8a16_fin3_ctx.onnx, EPs=['QNNExecutionProvider', 'CPUExecutionProvider'])
+[main] [xvla-app] Ready! All 3 Hexagon HTP v75 NPU sessions warmed up (init=1687.2 ms).
+[main] [xvla-app] Web dashboard listening on http://0.0.0.0:8080
+[main] [xvla-app] TCP NPU RPC listening on 0.0.0.0:8766
+[main] [stm32] connected: firmware 10100, state HOLD BOOT
+[main] [smolvla-supervisor] X-VLA is up on :8080; starting SmolVLA on :8767
+[main] [smolvla] Loading SmolVLA ONNX (prefix=/app/models/smolvla/smolvla_prefix, core=/app/models/smolvla/smolvla_w8a16, provider=qnn, qnn=/app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn/libQnnHtp.so)...
+[main] [smolvla] [0;93m2026-12-03 10:22:04.108570355 [W:onnxruntime:, qnn_execution_provider.cc:970 QnnEp] File mapped weights feature is only available on Windows arm64 devices for QNN API versions >= 2.32. Feature will be disabled by default[m
+[main] [smolvla] [0;93m2026-12-03 10:22:04.108699991 [W:onnxruntime:, ep_context_io_dispatch.cc:26 EpContextIoDispatch] EPContext encryption config unavailable (Experimental function OrtEpApi_ReleaseEpContextConfig_SinceV28 is not available in this build); EPContext read/write callbacks will not be used for this session.[m
+[main] [smolvla] [0;93m2026-12-03 10:22:04.112332074 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] [smolvla] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [smolvla] [0;93m2026-12-03 10:22:04.511239626 [W:onnxruntime:, qnn_execution_provider.cc:970 QnnEp] File mapped weights feature is only available on Windows arm64 devices for QNN API versions >= 2.32. Feature will be disabled by default[m
+[main] [smolvla] [0;93m2026-12-03 10:22:04.511323584 [W:onnxruntime:, ep_context_io_dispatch.cc:26 EpContextIoDispatch] EPContext encryption config unavailable (Experimental function OrtEpApi_ReleaseEpContextConfig_SinceV28 is not available in this build); EPContext read/write callbacks will not be used for this session.[m
+[main] [smolvla] [0;93m2026-12-03 10:22:04.808771501 [W:onnxruntime:, qnn_execution_provider.cc:970 QnnEp] File mapped weights feature is only available on Windows arm64 devices for QNN API versions >= 2.32. Feature will be disabled by default[m
+[main] [smolvla] [0;93m2026-12-03 10:22:04.808855720 [W:onnxruntime:, ep_context_io_dispatch.cc:26 EpContextIoDispatch] EPContext encryption config unavailable (Experimental function OrtEpApi_ReleaseEpContextConfig_SinceV28 is not available in this build); EPContext read/write callbacks will not be used for this session.[m
+[main] [smolvla] SmolVLA ready in 1.3 s: {"prefix": "siglip_vision_w8a16_ctx.onnx", "prefix_provider": "QNNExecutionProvider", "core": "denoise_core_w8a16_htp_v2_ctx.onnx", "core_provider": "QNNExecutionProvider", "all_on_npu": true, "image1_hw": [600, 800], "image2_hw": [480, 640], "image_inputs": {"image1": "overhead", "image2": "wrist"}, "euler_steps": 10, "state_norm_source": "/mnt/data8tb/henry/robot-arm-conversion/so101_milestone_b/runs/smolvla_4cube_v5_firm_expert/checkpoints/001000/pretrained_model"}
+[main] [smolvla] Listening on http://0.0.0.0:8767 (/api/status, /api/infer)
+[main] [xvla-app] TCP client connected: ('172.23.0.1', 40468)
+[main] [xvla-app] chunk #1: total=422.8ms (pre=77.1, vis2=86.4, bart=7.9, proj=23.3, core10=228.1)
+[main] [stm32] chunk 1: STM32 ACCEPTED (129.1 ms)
+[main] [stm32] STM32 finished playing 30 points, 0 mismatches, 48.8 ms between points (median)
+[main] [xvla-app] chunk #2: total=343.4ms (pre=13.1, vis2=84.1, bart=6.6, proj=13.0, core10=226.6)
+[main] [stm32] chunk 2: STM32 ACCEPTED (136.6 ms)
+[main] [stm32] STM32 finished playing 30 points, 0 mismatches, 48.2 ms between points (median)
+[main] [xvla-app] chunk #3: total=437.4ms (pre=93.0, vis2=86.4, bart=7.8, proj=23.2, core10=226.8)
+[main] [stm32] chunk 3: STM32 ACCEPTED (129.6 ms)
+[main] [xvla-app] TCP client disconnected: ('172.23.0.1', 40468)
+[main] [stm32] STM32 finished playing 30 points, 0 mismatches, 51.6 ms between points (median)

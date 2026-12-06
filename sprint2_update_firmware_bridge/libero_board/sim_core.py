@@ -94,7 +94,7 @@ class Simulation:
     # ---------- bảng STM32 (chỉ để hiển thị, không ảnh hưởng điều khiển) ----------
 
     def _reset_stm32_panel(self):
-        self._mcu_points: deque = deque(maxlen=301)   # (seq, index, mcu_ms) của các SETPOINT gần nhất
+        self._mcu_points: deque = deque(maxlen=301)   # (seq, index, mcu_ms theo lịch, giờ server nhận)
         self.mcu_status: dict = {}                     # MCU_STATUS mới nhất do gateway gửi
         self.mcu_events: deque = deque(maxlen=8)       # các thay đổi gần nhất: nhận/từ chối chunk, HOLD
 
@@ -117,10 +117,15 @@ class Simulation:
         return {'type': 'ACK', 'command': 'MCU_STATUS', **self._brief()}
 
     def stm32_panel(self) -> dict:
-        """Nhịp phát đo bằng đồng hồ CỦA STM32 (mcu_ms trong mỗi SETPOINT), chỉ giữa các điểm liền nhau của cùng chunk."""
+        """Nhịp lệnh, chỉ giữa các điểm liền nhau của cùng chunk.
+
+        timing: khoảng cách ĐO ĐƯỢC lúc lệnh tới server (đồng hồ laptop; gồm cả Bridge + gateway + USB-C).
+        schedule_ms: lịch đặt sẵn trong firmware. mcu_ms là giờ hẹn phát, KHÔNG phải giờ phát thật, nên hiệu của nó
+        luôn bằng 50 ms theo thiết kế: không được dùng làm bằng chứng về độ đều của nhịp.
+        """
         pts = list(self._mcu_points)
-        gaps = [((b[2] - a[2]) & 0xFFFFFFFF) for a, b in zip(pts, pts[1:]) if b[0] == a[0] and b[1] == a[1] + 1]
-        gaps = gaps[-100:]
+        pairs = [(a, b) for a, b in zip(pts, pts[1:]) if b[0] == a[0] and b[1] == a[1] + 1][-100:]
+        gaps = [round((b[3] - a[3]) * 1000, 1) for a, b in pairs]
         timing = None
         if gaps:
             s = sorted(gaps)
@@ -130,6 +135,7 @@ class Simulation:
         return {'path': self.session_path if self.session_id is not None else None,
                 'source': self.session_mcu if self.session_id is not None else '',
                 'setpoints': self.metrics['setpoints_accepted'], 'timing': timing,
+                'schedule_ms': ((pairs[-1][1][2] - pairs[-1][0][2]) & 0xFFFFFFFF) if pairs else None,
                 'last_mcu_ms': pts[-1][2] if pts else None, 'status': self.mcu_status,
                 'events': list(self.mcu_events)}
 
@@ -260,6 +266,7 @@ class Simulation:
     # ---------- lệnh ----------
 
     def command(self, obj: Any, session_id: str) -> dict:
+        received = time.perf_counter()      # trước khi đợi khoá: giờ lệnh tới nơi
         with self.lock:
             try:
                 if not isinstance(obj, dict):
@@ -277,7 +284,7 @@ class Simulation:
                 if kind == 'SETPOINT':
                     if self.session_path != 'mcu':
                         raise C.ContractError('WRONG_PATH', 'SETPOINT needs a session opened with path "mcu"')
-                    return self._cmd_setpoint(obj)
+                    return self._cmd_setpoint(obj, received)
                 if kind == 'MCU_STATUS':
                     if self.session_path != 'mcu':
                         raise C.ContractError('WRONG_PATH', 'MCU_STATUS needs a session opened with path "mcu"')
@@ -445,7 +452,7 @@ class Simulation:
         return {'type': 'ACK', 'command': 'ACTION_CHUNK', 'sequence_id': chunk.sequence_id,
                 'points': len(chunk.points), 'obs_age_s': round(age, 3), **self._brief()}
 
-    def _cmd_setpoint(self, obj: dict) -> dict:
+    def _cmd_setpoint(self, obj: dict, received: float) -> dict:
         """Một điểm do STM32 phát (đã qua kiểm tra của MCU). Server kiểm tra lại: hai lớp chặn."""
         if self.hold_latched:
             raise C.ContractError('HOLD_LATCHED', f'HOLD ({self.hold_reason}); send RESUME or RESET')
@@ -472,7 +479,7 @@ class Simulation:
         self.last_setpoint = (sp['seq'], sp['index'])
         self.last_setpoint_point = sp['point']
         self.metrics['setpoints_accepted'] += 1
-        self._mcu_points.append((sp['seq'], sp['index'], sp['mcu_ms'] & 0xFFFFFFFF))
+        self._mcu_points.append((sp['seq'], sp['index'], sp['mcu_ms'] & 0xFFFFFFFF, received))
         if sp['index'] == 0:
             self.last_accepted = sp['seq']
             self.metrics['chunks_accepted'] += 1

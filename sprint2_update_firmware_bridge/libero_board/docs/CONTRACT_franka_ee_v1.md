@@ -313,7 +313,7 @@ Sketch đo (`board_bench/bench_app`) được App Lab biên dịch và nạp lê
 | Số lần gọi mỗi giây | **230** | gấp ~5 lần mức cần (≥ 40) |
 | Gửi một chunk 30 điểm vào MCU | **72 ms** (10 lần gọi) | nhỏ so với 1,5 s chạy chunk |
 | Firmware: OPEN / chặn chunk nhảy 30 cm | OPEN code 0 · chunk sai → **13 `STEP_TOO_LARGE`** | đúng như test trên laptop |
-| Firmware: phát điểm | **30/30 điểm đúng thứ tự**, lịch phát cách đúng **50,0 ms** (min = max) | nhịp 20 Hz chính xác trên phần cứng |
+| Firmware: phát điểm | **30/30 điểm đúng thứ tự**, lịch trong firmware cách 50 ms | `mcu_ms` là giờ hẹn phát nên luôn cách 50 ms theo thiết kế, không phải số đo nhịp; nhịp đo được ở dòng dưới |
 | Gateway nhận điểm | khoảng cách median 50,3 ms (45,0–53,3) · trễ sau hạn median **6,4 ms**, max 8,9 ms | outbox 6 điểm (300 ms) dư rất nhiều |
 | IQ8 ngừng kéo 0,8 s | MCU **HOLD, `OUTBOX_OVERFLOW`** | watchdog phía MCU hoạt động trên phần cứng |
 | USB-C (adb reverse) | RTT median 6,4 ms · 250 KB trong **16 ms** (~120 Mbit/s) · 500 KB trong 27 ms | giữ ảnh PNG, không cần JPEG |

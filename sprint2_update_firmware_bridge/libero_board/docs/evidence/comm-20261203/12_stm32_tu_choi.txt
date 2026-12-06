@@ -1,0 +1,16 @@
+2026-12-03 10:32:37 trước: {'chunks_accepted': 3, 'chunks_rejected': 0, 'last_reject': None}
+đầu kẹp khai báo cách đế hơn 3 m -> board_error: STM32 rejected the action chunk: OUT_OF_WORKSPACE (start pose)
+đầu kẹp khai báo lệch xa điểm đầu của quỹ đạo -> board_error: STM32 rejected the action chunk: FIRST_JUMP_TOO_LARGE
+sau: {'chunks_accepted': 3, 'chunks_rejected': 2, 'last_reject': 'FIRST_JUMP_TOO_LARGE'}
+[main] [xvla-app] chunk #3: total=437.4ms (pre=93.0, vis2=86.4, bart=7.8, proj=23.2, core10=226.8)
+[main] [stm32] chunk 3: STM32 ACCEPTED (129.6 ms)
+[main] [xvla-app] TCP client disconnected: ('172.23.0.1', 40468)
+[main] [stm32] STM32 finished playing 30 points, 0 mismatches, 51.6 ms between points (median)
+[main] [xvla-app] TCP client connected: ('172.23.0.1', 41228)
+[main] [xvla-app] chunk #4: total=371.6ms (pre=30.7, vis2=86.1, bart=7.8, proj=22.5, core10=224.5)
+[main] [stm32] chunk 4: STM32 REJECTED OUT_OF_WORKSPACE (start pose) (5.1 ms)
+[main] [xvla-app] TCP error (('172.23.0.1', 41228)): STM32 rejected the action chunk: OUT_OF_WORKSPACE (start pose)
+[main] [xvla-app] TCP client connected: ('172.23.0.1', 41242)
+[main] [xvla-app] chunk #5: total=348.5ms (pre=12.4, vis2=83.1, bart=7.0, proj=21.6, core10=224.4)
+[main] [stm32] chunk 5: STM32 REJECTED FIRST_JUMP_TOO_LARGE (127.6 ms)
+[main] [xvla-app] TCP error (('172.23.0.1', 41242)): STM32 rejected the action chunk: FIRST_JUMP_TOO_LARGE

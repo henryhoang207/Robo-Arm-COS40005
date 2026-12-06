@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "base_pos_m": [-0.66, 0.0, 0.912],
+  "if_rejected": "block",
+  "if_unavailable": "pass"
+}

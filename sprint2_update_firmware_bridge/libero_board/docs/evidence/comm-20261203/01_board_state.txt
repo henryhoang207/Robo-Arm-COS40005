@@ -1,0 +1,31 @@
+# date
+Thu Dec  3 09:29:48 UTC 2026
+# uptime
+ 09:29:48 up  2:05,  1 user,  load average: 0.00, 0.22, 0.29
+# app
+ID                STATUS  NAME                      
+user:vla-npu-dual running VLA NPU (X-VLA + SmolVLA) 
+Arduino App CLI version 0.14.1
+daemon version: 0.14.1
+# files (SHA-256)
+36acbe66581155f6b9d91c3b4c1f7956554e6e4fd1a00cd132298338c71096e1  app.yaml
+08a7dca096828aadc7b30680ec6df87f5886f90909b87b498824fc7e4de02c3b  python/main.py
+483408c4435ebfb17c420bbc8d533c2c5dc2073870bb7c6895628682419e9550  python/smolvla_runner.py
+7c01d519b569ff74d0e8afe0372ef9ca2b5e80b3ebe0e59f790f724455cbccdb  python/smolvla_server.py
+3a615d1c108cb20cbbaf4d3f77aa705d8a8e4a6fe0a98bae6c0d31a50498b5fc  python/xvla_main.py
+a12cfb14675a4b534b19dd51bdd67a8eb8ecc6123bbe86c362f0828356f6fdf4  python/stm32_link/README.md
+951c4a4f6535b23224a6371b5a27e5568808dc800de29ed0240162b75fdb4b0d  python/stm32_link/config.json
+3c3eabb845dd327ef4f1558de723c89c79bfa70e218015305466cd6042ca477e  python/stm32_link/contract.py
+e2ec04bd0a3275f417e1751697c12892ea897c21e6f5d5da3e2616eaf4d2a0a0  python/stm32_link/gate.py
+34223f8c7b6740d899ca3382f0ab9cd5a036c042e3aa774d969daf32b08071da  python/stm32_link/mcu_link.py
+810f074ab0968936bc54ca07cfe2a553bc80c6faadf2fc1c8813c7b59d983e0d  sketch/franka_mcu.cpp
+bd7ed414e66125950014e855970a1dabaaed58bda9a7861df24ea86304eec3d3  sketch/franka_mcu.h
+e4ccd79327a8a888a1c6da3672c8186c7a78b83e4b605f7cc20a08322d754e7b  sketch/sketch.ino
+0d2caa1659a18d2d02e6960b709632ef5f33eb89c40a7854a20db1aa9c36e148  sketch/sketch.yaml
+# firmware build
+-rw-rw-r-- 1 arduino arduino   31176 2026-12-03 08:04:46.291361102 +0000 .cache/sketch/sketch.ino.bin
+-rw-r--r-- 1 arduino arduino   31192 2026-12-03 08:04:46.313361102 +0000 .cache/sketch/sketch.ino.bin-zsk.bin
+-rw-rw-r-- 1 arduino arduino   98036 2026-12-03 08:04:46.285361102 +0000 .cache/sketch/sketch.ino.elf
+-rw-r--r-- 1 arduino arduino   98036 2026-12-03 08:04:46.305361102 +0000 .cache/sketch/sketch.ino.elf-zsk.bin
+-rw-rw-r-- 1 arduino arduino 2954336 2026-12-03 08:04:46.267361102 +0000 .cache/sketch/sketch.ino_debug.elf
+-rw-rw-r-- 1 arduino arduino 2970308 2026-12-03 08:04:46.157361102 +0000 .cache/sketch/sketch.ino_temp.elf

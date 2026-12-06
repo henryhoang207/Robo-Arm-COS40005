@@ -1,0 +1,16 @@
+FRANKA (X-VLA, :8766, qua STM32): 30/30 lượt thành công, 121 chunk
+  STM32: nhận 121, từ chối 0, không kiểm tra 0; chunk có stm32_ms: 121/121
+  Tổng, laptop đo (RTT)              n=121  trung vị   582.7   p95   699.2   nhỏ nhất   493.3   lớn nhất   742.7 ms
+  Model trên IQ8 (NPU + CPU)         n=121  trung vị   361.6   p95   435.2   nhỏ nhất   338.8   lớn nhất   442.5 ms
+  IQ8 <-> STM32 (gửi + kiểm tra)     n=121  trung vị   123.7   p95   140.6   nhỏ nhất   100.0   lớn nhất   145.8 ms
+  Còn lại: USB-C + đóng gói          n=121  trung vị    42.5   p95   166.3   nhỏ nhất    33.5   lớn nhất   223.6 ms
+
+SO-101 (SmolVLA, :8767, không qua STM32): 11/12 lượt thành công, 207 chunk, lỗi HTTP 0
+  fail: seed 11, pick the red cube and put it in the box: EPISODE_TIMEOUT
+  Tổng, laptop đo (RTT)              n=207  trung vị   574.2   p95   702.7   nhỏ nhất   519.9   lớn nhất  2184.2 ms
+  Model trên IQ8 (NPU + CPU)         n=207  trung vị   531.2   p95   645.5   nhỏ nhất   484.0   lớn nhất   711.4 ms
+  Còn lại: USB-C + đóng gói          n=207  trung vị    44.0   p95    67.6   nhỏ nhất    25.5   lớn nhất  1476.2 ms
+
+LOG APP, từ lúc khởi động 08:04 UTC: STM32 nhận 420 chunk, từ chối 4 (đều do kiểm thử có chủ đích), mất kết nối STM32 0
+  STM32 phát hết 420 chunk = 12600 điểm, sai lệch 0; 0 chunk chưa phát hết vì chunk sau tới trước
+  nhịp giữa hai điểm, trung vị của từng chunk: 47.5 .. 52.3 ms, trung vị chung 50.0 ms (đặt 50 ms)

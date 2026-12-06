@@ -43,7 +43,7 @@
   <div class="card stm32" id="stm32">
     <h2><span>STM32H5F5 trên VENTUNO Q</span><span class="badge" id="mcu-path">…</span><span class="badge" id="mcu-state"></span></h2>
     <div class="grid" id="mcu-cells"></div>
-    <div class="k" style="margin-top:10px">Khoảng cách giữa các lệnh STM32 phát ra, đo bằng đồng hồ của chính STM32 (30 lệnh gần nhất; vạch chuẩn = 50 ms ⇔ 20 Hz)</div>
+    <div class="k" style="margin-top:10px">Khoảng cách đo được giữa các lệnh khi tới simulation, gồm cả Bridge và USB-C (30 lệnh gần nhất; mục tiêu 50 ms; đỏ = lệch quá 10 ms)</div>
     <div class="bars" id="mcu-bars"></div>
     <ul class="events" id="mcu-events"></ul>
   </div>
@@ -91,7 +91,8 @@ function drawStm32(m) {
   $('mcu-state').textContent = st.state ? state + (st.hold_reason ? ' · ' + st.hold_reason : '') : '';
   $('mcu-cells').innerHTML = [
     cell('Firmware', st.firmware ? 'franka_mcu ' + st.firmware : '—'),
-    cell('Nhịp phát (đồng hồ STM32)', tm ? `${tm.median_ms} ms · ${tm.rate_hz} Hz` : '—', tm && tm.median_ms === 50 ? 'SUCCESS' : ''),
+    cell('Nhịp lệnh tới simulation (đo)', tm ? `${tm.median_ms} ms · ${tm.rate_hz} Hz` : '—', tm && Math.abs(tm.median_ms - 50) <= 2 ? 'SUCCESS' : ''),
+    cell('Lịch đặt trong STM32', m.schedule_ms ? `${m.schedule_ms} ms` : '—'),
     cell('Dao động nhịp (min–max)', tm ? `${tm.min_ms}–${tm.max_ms} ms` : '—'),
     cell('Lệnh STM32 đã phát tới tay', m.setpoints ?? 0),
     cell('Chunk STM32 nhận / từ chối', `${st.chunks_ok ?? 0} / ${st.chunks_rejected ?? 0}`, (st.chunks_rejected ?? 0) > 0 ? 'HOLD' : ''),
@@ -99,7 +100,7 @@ function drawStm32(m) {
     cell('Nạp 1 chunk vào STM32', st.submit_ms != null ? `${st.submit_ms} ms · ${st.rpc_calls} RPC` : '—'),
   ].join('');
   const rec = (tm && tm.recent_ms) || [];
-  $('mcu-bars').innerHTML = rec.map(g => `<div class="${g === 50 ? '' : 'off'}" title="${g} ms" style="height:${Math.min(100, g / 75 * 100)}%"></div>`).join('');
+  $('mcu-bars').innerHTML = rec.map(g => `<div class="${Math.abs(g - 50) <= 10 ? '' : 'off'}" title="${g} ms" style="height:${Math.min(100, g / 75 * 100)}%"></div>`).join('');
   $('mcu-events').innerHTML = (m.events || []).map(e => `<li>${esc(e.t)} — ${esc(e.event)}</li>`).join('');
 }
 poll();

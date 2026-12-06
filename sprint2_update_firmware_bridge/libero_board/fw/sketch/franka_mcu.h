@@ -1,36 +1,36 @@
-// franka_mcu — lõi firmware STM32H5F5 cho contract franka_ee_v1 (Phase 2).
+// franka_mcu — STM32H5F5 firmware core for the franka_ee_v1 contract (Phase 2).
 //
-// C++17 thuần, không cấp phát động, không phụ thuộc Arduino/Zephyr: cùng một file được
-//   - biên dịch vào sketch App Lab (sketch.ino bọc Bridge/RPC + timer), và
-//   - biên dịch trên laptop (fw/host) để test và làm "MCU giả" cho simulation.
+// Plain C++17, no dynamic allocation, no Arduino/Zephyr dependency. The same file is
+//   - compiled into the App Lab sketch (sketch.ino adds Bridge/RPC + timer), and
+//   - compiled on the laptop (fw/host) for tests and as the "fake MCU" for the simulation.
 //
-// Vai trò: nhận chunk từ IQ8 theo từng gói nhỏ, kiểm tra trọn vẹn (all-or-nothing), xếp hàng đợi 2 chunk,
-// tự giữ nhịp 20 Hz và đặt từng điểm đến hạn vào hộp thư (outbox) để IQ8 kéo ra (PULL) chuyển tới simulation.
-// Mất liên lạc với IQ8 > 2 s, hoặc IQ8 không kéo kịp hộp thư -> HOLD (ngừng phát điểm).
+// Role: receive chunks from the IQ8 in small parts, check them all-or-nothing, queue up to 2 chunks,
+// keep the 20 Hz pace and put each due point in the outbox, from which the IQ8 PULLs it for the simulation.
+// No contact with the IQ8 for > 2 s, or the IQ8 not emptying the outbox in time -> HOLD (no more points).
 //
-// Đơn vị số nguyên trên dây: vị trí micromet (µm), góc microradian (µrad), gripper phần nghìn (-1000..1000).
-// Không có đầu ra motor: đây là bộ giám sát lệnh cho simulation.
+// Integer units on the wire: position in micrometres (µm), angle in microradians (µrad), gripper in thousandths (-1000..1000).
+// No motor output: this is a command supervisor for a simulation.
 #pragma once
 #include <cstddef>
 #include <cstdint>
 
 namespace franka {
 
-constexpr int32_t PROTOCOL_VERSION = 1;          // phần tử đầu của mọi request/response
+constexpr int32_t PROTOCOL_VERSION = 1;          // first element of every request/response
 constexpr int32_t FIRMWARE_VERSION = 10100;      // 1.1.0
 constexpr int ACTION_DIM = 7;                     // x y z rx ry rz gripper
-constexpr int MAX_POINTS = 64;                    // điểm tối đa mỗi chunk
-constexpr int QUEUE_CAPACITY = 2;                 // chunk đang phát + chunk chờ (bộ đệm đôi)
-constexpr int MAX_POINTS_PER_PART = 4;            // giữ mỗi gói Bridge < ~200 byte MessagePack
-constexpr int OUTBOX_CAPACITY = 6;                // điểm đã đến hạn mà IQ8 chưa kéo (0,3 s)
+constexpr int MAX_POINTS = 64;                    // max points per chunk
+constexpr int QUEUE_CAPACITY = 2;                 // playing chunk + waiting chunk (double buffer)
+constexpr int MAX_POINTS_PER_PART = 4;            // keeps each Bridge message < ~200 bytes of MessagePack
+constexpr int OUTBOX_CAPACITY = 6;                // due points not yet pulled by the IQ8 (0.3 s)
 constexpr uint32_t PERIOD_MS = 50;                // 20 Hz
 constexpr uint32_t HEARTBEAT_TIMEOUT_MS = 2000;
-constexpr size_t MAX_REQUEST = 6 + MAX_POINTS_PER_PART * ACTION_DIM;  // 34 số
+constexpr size_t MAX_REQUEST = 6 + MAX_POINTS_PER_PART * ACTION_DIM;  // 34 numbers
 constexpr size_t MAX_RESPONSE = 24;
 
-// Giới hạn — PHẢI khớp contract.DEFAULT_LIMITS (test Python so sánh qua mcu_get_limits()).
+// Limits — MUST match contract.DEFAULT_LIMITS (a Python test compares them through mcu_get_limits()).
 struct Limits {
-  int32_t workspace_min_um[3] = {50000, -600000, -150000};   // hệ gốc robot
+  int32_t workspace_min_um[3] = {50000, -600000, -150000};   // robot base frame
   int32_t workspace_max_um[3] = {900000, 600000, 950000};
   int32_t max_reach_um = 950000;
   int32_t max_step_pos_um = 50000;
@@ -43,23 +43,23 @@ struct Limits {
 
 enum Op : int32_t {
   OP_PROBE = 0,      // [v,0,0]                                  -> + fw_version, uptime_ms, emitted, rejected
-  OP_OPEN = 1,       // [v,1,epoch, base(3 µm), pose(6)]          phiên mới, READY
+  OP_OPEN = 1,       // [v,1,epoch, base(3 µm), pose(6)]          new session, READY
   OP_HEARTBEAT = 2,  // [v,2,epoch]
   OP_BEGIN = 3,      // [v,3,epoch, seq, obs_id, n_points, crc32]
-  OP_PART = 4,       // [v,4,epoch, seq, offset, count, count*7 số]
-  OP_COMMIT = 5,     // [v,5,epoch, seq]                          kiểm tra trọn vẹn rồi xếp hàng
-  OP_PULL = 6,       // [v,6,epoch]                               -> + has, seq, index, last, mcu_ms, 7 số
-  OP_FEEDBACK = 7,   // [v,7,epoch, pose(6)]                      tư thế đo từ simulation
+  OP_PART = 4,       // [v,4,epoch, seq, offset, count, count*7 numbers]
+  OP_COMMIT = 5,     // [v,5,epoch, seq]                          check the whole chunk, then queue it
+  OP_PULL = 6,       // [v,6,epoch]                               -> + has, seq, index, last, mcu_ms, 7 numbers
+  OP_FEEDBACK = 7,   // [v,7,epoch, pose(6)]                      pose measured in the simulation
   OP_ABORT = 8,      // [v,8,epoch]                               -> HOLD
-  OP_RESUME = 9,     // [v,9,epoch]                               HOLD -> READY (hàng đợi rỗng)
+  OP_RESUME = 9,     // [v,9,epoch]                               HOLD -> READY (empty queue)
 };
 
-// Mã trả về: trùng số với contract.REJECT_CODES để log hai đầu đối chiếu được.
+// Return codes: same numbers as contract.REJECT_CODES, so the logs on both sides can be compared.
 enum Code : int32_t {
   OK = 0,
   BAD_MESSAGE = 1,
-  BAD_CONTRACT = 2,        // sai PROTOCOL_VERSION
-  STALE_RUN = 3,           // sai epoch
+  BAD_CONTRACT = 2,        // wrong PROTOCOL_VERSION
+  STALE_RUN = 3,           // wrong epoch
   STALE_SEQUENCE = 5,
   BAD_LENGTH = 7,
   OUT_OF_WORKSPACE = 9,
@@ -76,7 +76,7 @@ enum Code : int32_t {
 enum State : int32_t { HOLD = 0, READY = 1, EXECUTING = 2 };
 enum HoldReason : int32_t { HR_NONE = 0, HR_BOOT = 1, HR_ABORT = 2, HR_HEARTBEAT = 3, HR_OUTBOX_OVERFLOW = 4 };
 
-// Header chung của response: [v, code, state, epoch, hold_reason, accepted_seq, completed_seq, pending, outbox]
+// Common response header: [v, code, state, epoch, hold_reason, accepted_seq, completed_seq, pending, outbox]
 constexpr size_t RESPONSE_HEADER = 9;
 
 struct Point { int32_t v[ACTION_DIM]; };
@@ -97,10 +97,10 @@ class FrankaMcu {
  public:
   explicit FrankaMcu(const Limits& limits = Limits()) : lim_(limits) {}
 
-  // Xử lý một request RPC. Trả số phần tử đã ghi vào resp (>= RESPONSE_HEADER, <= MAX_RESPONSE).
+  // Handles one RPC request. Returns the number of elements written to resp (>= RESPONSE_HEADER, <= MAX_RESPONSE).
   size_t dispatch(const int32_t* req, size_t n, int32_t* resp, uint32_t now_ms);
 
-  // Gọi thường xuyên (mỗi 1–5 ms) từ loop()/timer: watchdog + phát điểm đến hạn vào outbox.
+  // Call often (every 1–5 ms) from loop()/timer: watchdog + moves due points to the outbox.
   void tick(uint32_t now_ms);
 
   State state() const { return state_; }
@@ -109,7 +109,7 @@ class FrankaMcu {
   uint32_t emitted_total() const { return emitted_total_; }
   uint32_t rejected_total() const { return rejected_total_; }
 
-  static uint32_t crc32(const Point* pts, int n);   // IEEE 802.3, little-endian int32 — giống zlib.crc32
+  static uint32_t crc32(const Point* pts, int n);   // IEEE 802.3, little-endian int32 — same as zlib.crc32
 
  private:
   Limits lim_;
@@ -122,17 +122,17 @@ class FrankaMcu {
   uint32_t boot_ms_ = 0;
   bool booted_ = false;
 
-  // lắp ráp chunk đang nhận
+  // chunk being assembled
   Chunk asm_;
   int32_t asm_obs_ = 0;
   int32_t asm_expected_ = 0;
   uint32_t asm_crc_ = 0;
   bool asm_active_ = false;
 
-  // hàng đợi vòng 2 chunk
+  // ring queue of 2 chunks
   Chunk queue_[QUEUE_CAPACITY];
   int q_head_ = 0, q_len_ = 0;
-  int index_ = 0;              // điểm kế tiếp của chunk đầu hàng
+  int index_ = 0;              // next point of the chunk at the head
   uint32_t next_emit_ms_ = 0;
 
   Setpoint outbox_[OUTBOX_CAPACITY];
@@ -151,7 +151,7 @@ class FrankaMcu {
   bool in_workspace(const int32_t* p) const;
 };
 
-// Góc (rad) giữa hai hướng axis-angle cho bằng µrad. Đúng cả khi vector đổi dấu ở ±pi.
+// Angle (rad) between two axis-angle orientations given in µrad. Also correct when the vector flips sign at ±pi.
 float rotation_distance(const int32_t* a_urad, const int32_t* b_urad);
 
 }  // namespace franka

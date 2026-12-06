@@ -1,15 +1,15 @@
-"""franka_ee_v1 — hợp đồng lệnh giữa runner (VENTUNO Q) / STM32 và simulation LIBERO.
+"""franka_ee_v1 — command contract between the runner (VENTUNO Q) / STM32 and the LIBERO simulation.
 
-Thuần Python + NumPy, không phụ thuộc LIBERO: firmware/gateway và test đều dùng chung các quy tắc ở đây.
-Tài liệu đầy đủ: docs/CONTRACT_franka_ee_v1.md.
+Pure Python + NumPy, no LIBERO dependency: the firmware, the gateway and the tests all share these rules.
+Full document: docs/CONTRACT_franka_ee_v1.md.
 
-Đơn vị: mét, giây, radian. Lệnh là tư thế ĐẦU TAY TUYỆT ĐỐI trong hệ toạ độ world của LIBERO:
+Units: metres, seconds, radians. A command is an ABSOLUTE END-EFFECTOR pose in the LIBERO world frame:
     [x, y, z, rx, ry, rz, gripper]
-    - x, y, z: vị trí đầu tay (m), cùng hệ với robot_state.eef_pos.
-    - rx, ry, rz: hướng dạng axis-angle (rad), cùng hệ với robot_state.eef_mat (hệ của bộ điều khiển OSC).
-      KHÔNG dùng eef_quat của observation làm hướng lệnh: nó lệch 90° quanh trục z so với hệ bộ điều khiển.
-    - gripper: [-1, 1]; -1 = mở, +1 = đóng (quy ước LIBERO).
-Mỗi điểm trong chunk là một nhịp điều khiển 1/20 s.
+    - x, y, z: end-effector position (m), same frame as robot_state.eef_pos.
+    - rx, ry, rz: axis-angle orientation (rad), same frame as robot_state.eef_mat (the OSC controller frame).
+      Do NOT use the observation eef_quat as a command: it is rotated 90° about z from the controller frame.
+    - gripper: [-1, 1]; -1 = open, +1 = closed (LIBERO convention).
+Each point of a chunk is one 1/20 s control step.
 """
 from __future__ import annotations
 
@@ -23,52 +23,52 @@ CONTRACT = 'franka_ee_v1'
 ACTION_DIM = 7
 CONTROL_HZ = 20
 DT = 1.0 / CONTROL_HZ
-MAX_POINTS = 64            # tối đa điểm mỗi chunk (X-VLA ra 30)
-MAX_LINE = 65_536          # byte tối đa mỗi dòng JSON trên TCP
+MAX_POINTS = 64            # max points per chunk (X-VLA produces 30)
+MAX_LINE = 65_536          # max bytes per JSON line on TCP
 
-# Mã từ chối. Số dùng cho firmware/Bridge (int8), tên dùng trong JSON.
+# Reject codes. Numbers are used by the firmware/Bridge (int8), names in JSON.
 REJECT_CODES = {
-    'BAD_MESSAGE': 1,           # không phải JSON object / thiếu trường / sai kiểu
-    'BAD_CONTRACT': 2,          # contract khác franka_ee_v1
-    'STALE_RUN': 3,             # run_id không phải lượt hiện tại
-    'STALE_SESSION': 4,         # session_id không phải phiên hiện tại
-    'STALE_SEQUENCE': 5,        # sequence_id không tăng
-    'STALE_OBSERVATION': 6,     # obs_id không thuộc lượt này, hoặc quá cũ
-    'BAD_LENGTH': 7,            # số điểm ngoài 1..MAX_POINTS hoặc điểm không đủ 7 giá trị
+    'BAD_MESSAGE': 1,           # not a JSON object / missing field / wrong type
+    'BAD_CONTRACT': 2,          # contract is not franka_ee_v1
+    'STALE_RUN': 3,             # run_id is not the current episode
+    'STALE_SESSION': 4,         # session_id is not the current session
+    'STALE_SEQUENCE': 5,        # sequence_id did not increase
+    'STALE_OBSERVATION': 6,     # obs_id is not from this episode, or is too old
+    'BAD_LENGTH': 7,            # number of points outside 1..MAX_POINTS, or a point without 7 values
     'NOT_FINITE': 8,            # NaN / Inf
-    'OUT_OF_WORKSPACE': 9,      # vị trí ra ngoài vùng làm việc (tính theo gốc robot)
+    'OUT_OF_WORKSPACE': 9,      # position outside the workspace (relative to the robot base)
     'BAD_ROTATION': 10,         # |axis-angle| > pi + 1e-3
-    'BAD_GRIPPER': 11,          # gripper ngoài [-1, 1]
-    'FIRST_JUMP_TOO_LARGE': 12, # điểm đầu cách tư thế đo hiện tại quá xa
-    'STEP_TOO_LARGE': 13,       # hai điểm liên tiếp cách nhau quá xa
-    'QUEUE_FULL': 14,           # đã có đủ chunk chờ (bộ đệm đôi)
-    'HOLD_LATCHED': 15,         # đang HOLD; cần RESUME hoặc RESET
-    'EPISODE_ENDED': 16,        # lượt đã SUCCESS/TIMEOUT/ABORTED; cần RESET
+    'BAD_GRIPPER': 11,          # gripper outside [-1, 1]
+    'FIRST_JUMP_TOO_LARGE': 12, # first point too far from the current measured pose
+    'STEP_TOO_LARGE': 13,       # two consecutive points too far apart
+    'QUEUE_FULL': 14,           # enough chunks already waiting (double buffer)
+    'HOLD_LATCHED': 15,         # in HOLD; needs RESUME or RESET
+    'EPISODE_ENDED': 16,        # episode is SUCCESS/TIMEOUT/ABORTED; needs RESET
     'NOT_AUTHENTICATED': 17,
-    'BUSY': 18,                 # đã có phiên điều khiển khác
-    # v1.1 — đường lệnh qua STM32 (firmware dùng cùng số)
-    'CHUNK_INCOMPLETE': 19,     # MCU: thiếu gói / gói lệch thứ tự
-    'CRC_MISMATCH': 20,         # MCU: CRC của chunk không khớp
-    'WRONG_PATH': 21,           # gửi ACTION_CHUNK trên phiên "mcu" hoặc SETPOINT trên phiên "direct"
-    'RESETTING': 22,            # Backend đang dựng lại scene; đọc lại trạng thái rồi thử sau
+    'BUSY': 18,                 # another control session exists
+    # v1.1 — command path through the STM32 (same numbers in the firmware)
+    'CHUNK_INCOMPLETE': 19,     # MCU: missing or out-of-order part
+    'CRC_MISMATCH': 20,         # MCU: chunk CRC does not match
+    'WRONG_PATH': 21,           # ACTION_CHUNK on an "mcu" session, or SETPOINT on a "direct" session
+    'RESETTING': 22,            # the backend is rebuilding the scene; read the state again, then retry
 }
 
-PATHS = ('direct', 'mcu')       # direct: runner gửi chunk thẳng; mcu: STM32 phát từng điểm (SETPOINT)
-STREAM_CAPACITY = 2 * MAX_POINTS  # SETPOINT chờ tối đa phía server = 2 chunk (bộ đệm đôi của firmware).
-# Không đặt nhỏ: LIBERO trên laptop chậm hơn thời gian thực (spatial ~63 ms/bước > 50 ms), nên ở lockstep sim
-# chạy chậm hơn nhịp 20 Hz của STM32. Hàng chờ 10 điểm từng làm lượt chạy trên board dừng vì QUEUE_FULL (26/11).
+PATHS = ('direct', 'mcu')       # direct: the runner sends whole chunks; mcu: the STM32 emits point by point (SETPOINT)
+STREAM_CAPACITY = 2 * MAX_POINTS  # max SETPOINTs waiting on the server = 2 chunks (the firmware double buffer).
+# Do not lower it: LIBERO on the laptop is slower than real time (spatial ~63 ms/step > 50 ms), so in lockstep
+# the simulation lags the STM32 20 Hz pace. A 10-point queue once stopped a board run with QUEUE_FULL (26 Nov).
 
 DEFAULT_LIMITS = {
-    # Hộp vùng làm việc theo HỆ GỐC ROBOT (eef_pos - robot_base_pos). Đo 23/11: tư thế ban đầu ở
-    # cả 4 bộ bài là (0.45, -0.01, 0.25..0.28). Tầm với Franka ~0.855 m.
+    # Workspace box in the ROBOT BASE FRAME (eef_pos - robot_base_pos). Measured 23 Nov: the initial pose in
+    # all 4 suites is (0.45, -0.01, 0.25..0.28). Franka reach is ~0.855 m.
     'workspace_min_m': [0.05, -0.60, -0.15],
     'workspace_max_m': [0.90, 0.60, 0.95],
     'max_reach_m': 0.95,
-    'max_step_pos_m': 0.05,       # giữa 2 điểm liên tiếp (= 1.0 m/s ở 20 Hz)
-    'max_step_rot_rad': 0.35,     # giữa 2 điểm liên tiếp (= 7 rad/s)
-    'max_first_pos_m': 0.15,      # điểm đầu so với tư thế đo lúc nhận chunk
+    'max_step_pos_m': 0.05,       # between 2 consecutive points (= 1.0 m/s at 20 Hz)
+    'max_step_rot_rad': 0.35,     # between 2 consecutive points (= 7 rad/s)
+    'max_first_pos_m': 0.15,      # first point against the pose measured when the chunk arrives
     'max_first_rot_rad': 0.80,
-    'max_obs_age_s': 15.0,        # tuổi tối đa của observation (thời gian SIM) mà chunk dựa vào
+    'max_obs_age_s': 15.0,        # max age of the observation (SIM time) the chunk is based on
 }
 
 
@@ -93,7 +93,7 @@ class Chunk:
     label: str = ''
 
 
-# ---------- hình học ----------
+# ---------- geometry ----------
 
 def axis_angle_to_matrix(v) -> np.ndarray:
     v = np.asarray(v, dtype=np.float64)
@@ -112,7 +112,7 @@ def matrix_to_axis_angle(R) -> np.ndarray:
     if angle < 1e-9:
         return np.zeros(3)
     if math.pi - angle < 1e-4:
-        # gần pi: lấy trục từ phần đối xứng
+        # near pi: take the axis from the symmetric part
         M = (R + np.eye(3)) / 2
         i = int(np.argmax(np.diag(M)))
         axis = M[:, i] / math.sqrt(max(M[i, i], 1e-12))
@@ -122,13 +122,13 @@ def matrix_to_axis_angle(R) -> np.ndarray:
 
 
 def rotation_distance(a, b) -> float:
-    """Góc (rad) giữa hai hướng axis-angle; đúng cả khi vector nhảy qua ±pi."""
+    """Angle (rad) between two axis-angle orientations; also correct when the vector jumps across ±pi."""
     Ra, Rb = axis_angle_to_matrix(a), axis_angle_to_matrix(b)
     cos = max(-1.0, min(1.0, (np.trace(Ra.T @ Rb) - 1) / 2))
     return math.acos(cos)
 
 
-# ---------- kiểm tra ----------
+# ---------- checks ----------
 
 def _int(obj, key, lo, hi, code='BAD_MESSAGE'):
     value = obj.get(key)
@@ -149,7 +149,7 @@ def check_context(obj: Any, run_id: str, session_id: str) -> None:
 
 
 def parse_chunk(obj: dict, *, last_sequence: int) -> Chunk:
-    """Kiểm tra cú pháp + từng điểm độc lập (không cần trạng thái robot)."""
+    """Checks the syntax and each point on its own (no robot state needed)."""
     seq = _int(obj, 'sequence_id', 0, 2**32 - 1)
     if seq <= last_sequence:
         raise ContractError('STALE_SEQUENCE', f'sequence_id {seq} must be > {last_sequence}')
@@ -176,9 +176,9 @@ def parse_chunk(obj: dict, *, last_sequence: int) -> Chunk:
 
 
 def parse_setpoint(obj: dict, *, last: tuple[int, int]) -> dict:
-    """SETPOINT (v1.1): một điểm do STM32 phát ra, gateway trên IQ8 chuyển tới simulation.
+    """SETPOINT (v1.1): one point emitted by the STM32 and forwarded to the simulation by the IQ8 gateway.
 
-    Thứ tự bắt buộc: cùng sequence_id thì index tăng đúng 1; sequence_id mới thì bắt đầu từ index 0.
+    Required order: same sequence_id -> index increases by exactly 1; new sequence_id -> starts at index 0.
     """
     seq = _int(obj, 'sequence_id', 0, 2**32 - 1)
     index = _int(obj, 'index', 0, MAX_POINTS - 1)
@@ -210,7 +210,7 @@ def parse_setpoint(obj: dict, *, last: tuple[int, int]) -> dict:
 
 
 def check_point(point: np.ndarray, *, base_pos, prev_pos, prev_rot, limits: dict, first: bool) -> None:
-    """Kiểm tra một điểm: vùng làm việc + bước so với điểm trước (điểm đầu chunk dùng giới hạn 'first')."""
+    """Checks one point: workspace + step from the previous point (the first point of a chunk uses the 'first' limits)."""
     rel = point[:3] - np.asarray(base_pos, dtype=np.float64)
     if (np.any(rel < np.asarray(limits['workspace_min_m'])) or np.any(rel > np.asarray(limits['workspace_max_m']))
             or np.linalg.norm(rel) > limits['max_reach_m']):
@@ -224,8 +224,8 @@ def check_point(point: np.ndarray, *, base_pos, prev_pos, prev_rot, limits: dict
 
 
 def check_motion(points: np.ndarray, *, base_pos, start_pos, start_rot, limits: dict) -> None:
-    """Kiểm tra vùng làm việc + bước nhảy. start_* là tư thế bắt đầu của chunk
-    (tư thế đo hiện tại, hoặc điểm cuối của chunk đang chờ trước nó)."""
+    """Checks the workspace and the step sizes. start_* is the pose the chunk starts from
+    (the current measured pose, or the last point of the chunk waiting before it)."""
     base = np.asarray(base_pos, dtype=np.float64)
     rel = points[:, :3] - base
     lo, hi = np.asarray(limits['workspace_min_m']), np.asarray(limits['workspace_max_m'])

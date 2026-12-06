@@ -165,10 +165,12 @@ class McuPathE2E(unittest.TestCase):
         # bảng STM32 trên dashboard: nhịp đo bằng đồng hồ của firmware, trạng thái do gateway báo
         panel = self.sim.snapshot()['stm32']
         self.assertEqual((panel['path'], panel['source'], panel['setpoints']), ('mcu', 'emulated', 30))
-        self.assertEqual((panel['timing']['median_ms'], panel['timing']['min_ms'], panel['timing']['max_ms']),
-                         (50, 50, 50))
+        self.assertEqual(panel['schedule_ms'], 50)                        # lịch trong firmware, không phải số đo
+        self.assertEqual(panel['timing']['n'], 27)                        # 3 chunk x 9 khoảng, không tính khe giữa chunk
+        self.assertAlmostEqual(panel['timing']['median_ms'], 50, delta=5) # đo lúc lệnh tới server
+        self.assertGreater(len(set(panel['timing']['recent_ms'])), 1)     # số đo thật có dao động
         self.assertEqual((panel['status']['firmware'], panel['status']['chunks_ok']), (10100, 3))
-        self.assertTrue(panel['events'][0]['event'].startswith('CHUNK 2: STM32 nhận'))
+        self.assertTrue(panel['events'][0]['event'].startswith('CHUNK 2: STM32 accepted'))
         # điểm sim đã chạy = điểm runner gửi (sai số lượng tử hoá µm)
         np.testing.assert_allclose(self.sim.backend.backend.actions[-1][:3], policy(obs)[-1][:3], atol=0.03)
 
@@ -183,7 +185,7 @@ class McuPathE2E(unittest.TestCase):
         self.assertEqual((s['step'], s['metrics']['setpoints_accepted'], s['status']), (0, 0, 'READY'))
         st = s['stm32']['status']
         self.assertEqual((st['last_reject'], st['chunks_rejected']), ('STEP_TOO_LARGE', 1))
-        self.assertIn('TỪ CHỐI STEP_TOO_LARGE', s['stm32']['events'][0]['event'])
+        self.assertIn('REJECTED STEP_TOO_LARGE', s['stm32']['events'][0]['event'])
 
     def test_mcu_freeze_aborts_simulation(self):
         obs = self.link.observation('jpeg')

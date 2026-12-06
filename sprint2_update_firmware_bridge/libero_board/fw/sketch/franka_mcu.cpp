@@ -135,9 +135,9 @@ void FrankaMcu::tick(uint32_t now) {
     return;
   }
   if (state_ != EXECUTING) return;
-  // Phát mọi điểm đã đến hạn (int32 trừ để chịu được vòng quay uptime).
+  // Emit every due point (int32 subtraction survives uptime wrap-around).
   while (state_ == EXECUTING && int32_t(now - next_emit_ms_) >= 0) {
-    if (o_len_ >= OUTBOX_CAPACITY) {   // IQ8 không kéo kịp: không được để lệnh trễ dồn lại
+    if (o_len_ >= OUTBOX_CAPACITY) {   // the IQ8 is not pulling fast enough: late commands must not pile up
       enter_hold(HR_OUTBOX_OVERFLOW);
       return;
     }
@@ -146,7 +146,7 @@ void FrankaMcu::tick(uint32_t now) {
     s.seq = c.seq;
     s.index = index_;
     s.last = (index_ == c.n - 1) ? 1 : 0;
-    s.mcu_ms = next_emit_ms_;          // thời điểm đến hạn theo lịch 20 Hz (trễ thực tế <= chu kỳ tick)
+    s.mcu_ms = next_emit_ms_;          // due time on the 20 Hz schedule (real delay <= tick period)
     s.p = c.pts[index_];
     ++o_len_;
     ++emitted_total_;
@@ -156,7 +156,7 @@ void FrankaMcu::tick(uint32_t now) {
       q_head_ = (q_head_ + 1) % QUEUE_CAPACITY;
       --q_len_;
       index_ = 0;
-      if (q_len_ == 0) state_ = READY;   // chunk sau (nếu có) nối liền, không nghỉ nhịp
+      if (q_len_ == 0) state_ = READY;   // the next chunk (if any) follows with no gap
     }
   }
 }
@@ -183,7 +183,7 @@ size_t FrankaMcu::dispatch(const int32_t* req, size_t n, int32_t* resp, uint32_t
 
   if (op == OP_OPEN) {
     if (n != 12 || req[2] <= 0) return fail(BAD_MESSAGE);
-    if (req[2] == epoch_) return fail(STALE_RUN);       // không dùng lại epoch cũ
+    if (req[2] == epoch_) return fail(STALE_RUN);       // an old epoch is never reused
     int32_t base[3] = {req[3], req[4], req[5]};
     int32_t pose[6];
     std::memcpy(pose, req + 6, sizeof(pose));
@@ -209,7 +209,7 @@ size_t FrankaMcu::dispatch(const int32_t* req, size_t n, int32_t* resp, uint32_t
   switch (op) {
     case OP_HEARTBEAT:
       if (n != 3) return fail(BAD_MESSAGE);
-      last_contact_ms_ = now;   // heartbeat muộn không bỏ HOLD
+      last_contact_ms_ = now;   // a late heartbeat does not clear HOLD
       return header(resp, OK);
 
     case OP_ABORT:
@@ -245,7 +245,7 @@ size_t FrankaMcu::dispatch(const int32_t* req, size_t n, int32_t* resp, uint32_t
       const Setpoint& s = outbox_[o_head_];
       o_head_ = (o_head_ + 1) % OUTBOX_CAPACITY;
       --o_len_;
-      resp[8] = o_len_;   // header phản ánh outbox sau khi lấy
+      resp[8] = o_len_;   // the header shows the outbox after this pull
       resp[k++] = 1;
       resp[k++] = s.seq;
       resp[k++] = s.index;
@@ -278,7 +278,7 @@ size_t FrankaMcu::dispatch(const int32_t* req, size_t n, int32_t* resp, uint32_t
       if (!asm_active_ || seq != asm_.seq) return fail(STALE_SEQUENCE);
       if (count < 1 || count > MAX_POINTS_PER_PART || n != size_t(6 + count * ACTION_DIM) ||
           offset != asm_.n || offset + count > asm_expected_) {
-        asm_active_ = false;               // gói lệch thứ tự: bỏ cả chunk, IQ8 phải gửi lại từ BEGIN
+        asm_active_ = false;               // out-of-order part: drop the whole chunk, the IQ8 must resend from BEGIN
         return fail(CHUNK_INCOMPLETE);
       }
       for (int i = 0; i < count; ++i)
@@ -307,7 +307,7 @@ size_t FrankaMcu::dispatch(const int32_t* req, size_t n, int32_t* resp, uint32_t
       if (state_ == READY) {
         state_ = EXECUTING;
         index_ = 0;
-        next_emit_ms_ = now;            // điểm đầu phát ở tick kế tiếp
+        next_emit_ms_ = now;            // the first point is emitted on the next tick
       }
       last_contact_ms_ = now;
       return header(resp, OK);

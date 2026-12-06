@@ -26,7 +26,7 @@ Ngay dưới hai camera, khung viền xanh **"STM32H5F5 trên VENTUNO Q"**:
 |---|---|---|
 | Badge xanh "Lệnh đang đi qua STM32" / đỏ "Gửi thẳng — KHÔNG qua STM32" | đường lệnh của lượt đang chạy | "mọi lệnh tới tay đều do STM32 phát ra" |
 | Badge trạng thái `READY` / `EXECUTING` / `HOLD · lý do` | trạng thái máy trạng thái trong firmware | "đây là firmware đang chạy, đổi trạng thái theo thời gian thực" |
-| **Nhịp phát (đồng hồ STM32): 50 ms · 20 Hz** + 30 vạch đều | khoảng cách giữa các lệnh, đo bằng **đồng hồ của chính STM32** (`mcu_ms`) | "nhịp 20 Hz do chip STM32 giữ, không phải laptop; vạch đỏ nếu lệch" |
+| **Nhịp lệnh tới simulation (đo)** + 30 vạch; **Lịch đặt trong STM32: 50 ms** | khoảng cách đo lúc lệnh tới laptop, gồm cả trễ Bridge và USB-C; lịch 50 ms là giá trị đặt sẵn trong firmware, không phải số đo | "STM32 phát lệnh theo lịch 50 ms; đây là nhịp đo được ở đầu nhận". Vạch đỏ = lệch quá 10 ms |
 | Chunk STM32 nhận / từ chối, lần từ chối gần nhất | kết quả kiểm tra của firmware | khi chèn lỗi: "STM32 từ chối: STEP_TOO_LARGE" |
 | Nạp 1 chunk vào STM32 | thời gian + số lần gọi RPC qua Bridge (~100 ms, 10 RPC) | "chunk 30 điểm đi qua Bridge/RPC trong 10 gói" |
 | Nhật ký sự kiện | PROBE firmware 10100 → OPEN → CHUNK n nhận/từ chối → HOLD | đọc to dòng mới nhất (in đậm) |

@@ -43,7 +43,7 @@ App Lab biên dịch và nạp sketch đo `board_bench/bench_app` (chứa chính
 `std::vector<int32_t>`, RouterBridge 0.4.4). Kết quả (`docs/evidence/board-bench-20261126-023543/`):
 
 - OPEN đúng; chunk nhảy 30 cm bị chặn với mã 13 `STEP_TOO_LARGE`.
-- 30/30 điểm đúng thứ tự, lịch phát cách đúng 50,0 ms; IQ8 nhận điểm trễ median 6,4 ms, max 8,9 ms sau hạn.
+- 30/30 điểm đúng thứ tự (lịch đặt 50 ms); IQ8 nhận các điểm cách nhau median 50,3 ms (45,0–53,3), trễ median 6,4 ms, max 8,9 ms sau hạn.
 - IQ8 ngừng kéo 0,8 s → MCU HOLD `OUTBOX_OVERFLOW`.
 - Gói Bridge tối đa 41 số int32 (48 bị từ chối) → giữ 4 điểm/PART; một lần gọi RPC ~3,7 ms; 230 lần gọi/giây.
 

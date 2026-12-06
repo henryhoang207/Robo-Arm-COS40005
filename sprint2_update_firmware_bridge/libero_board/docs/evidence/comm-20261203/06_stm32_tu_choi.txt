@@ -1,0 +1,4 @@
+2026-12-03 09:56:09 trước: {'chunks_accepted': 420, 'chunks_rejected': 2, 'last_reject': 'FIRST_JUMP_TOO_LARGE'}
+đầu kẹp khai báo cách đế hơn 3 m -> board_error: STM32 rejected the action chunk: OUT_OF_WORKSPACE (start pose)
+đầu kẹp khai báo lệch xa điểm đầu của quỹ đạo -> board_error: STM32 rejected the action chunk: FIRST_JUMP_TOO_LARGE
+sau: {'chunks_accepted': 420, 'chunks_rejected': 4, 'last_reject': 'FIRST_JUMP_TOO_LARGE'}

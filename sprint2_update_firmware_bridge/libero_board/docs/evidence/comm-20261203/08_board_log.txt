@@ -1,0 +1,47 @@
+[main] [xvla-app] chunk #428: total=427.0ms (pre=85.1, vis2=84.4, bart=7.2, proj=23.3, core10=227.0)
+[main] [stm32] chunk 428: STM32 NHẬN (123.2 ms)
+[main] [stm32] STM32 đã phát xong 30 điểm, sai lệch 0, nhịp giữa hai điểm 50.7 ms (trung vị)
+[main] [xvla-app] chunk #429: total=431.2ms (pre=89.2, vis2=85.2, bart=5.9, proj=22.1, core10=228.7)
+[main] [stm32] chunk 429: STM32 NHẬN (107.6 ms)
+[main] [stm32] STM32 đã phát xong 30 điểm, sai lệch 0, nhịp giữa hai điểm 50.6 ms (trung vị)
+[main] [xvla-app] chunk #430: total=359.9ms (pre=19.5, vis2=83.4, bart=5.9, proj=22.0, core10=229.1)
+[main] [stm32] chunk 430: STM32 NHẬN (129.4 ms)
+[main] [xvla-app] TCP client disconnected: ('172.23.0.1', 53312)
+[main] [stm32] STM32 đã phát xong 30 điểm, sai lệch 0, nhịp giữa hai điểm 50.4 ms (trung vị)
+[main] [xvla-app] TCP client connected: ('172.23.0.1', 40092)
+[main] [xvla-app] chunk #431: total=348.7ms (pre=18.9, vis2=84.1, bart=6.2, proj=13.1, core10=226.5)
+[main] [stm32] chunk 431: STM32 NHẬN (121.0 ms)
+[main] [stm32] STM32 đã phát xong 30 điểm, sai lệch 0, nhịp giữa hai điểm 48.8 ms (trung vị)
+[main] [xvla-app] chunk #432: total=498.6ms (pre=102.4, vis2=86.8, bart=9.0, proj=72.4, core10=228.1)
+[main] [stm32] chunk 432: STM32 NHẬN (116.1 ms)
+[main] [stm32] STM32 đã phát xong 30 điểm, sai lệch 0, nhịp giữa hai điểm 51.5 ms (trung vị)
+[main] [xvla-app] chunk #433: total=355.2ms (pre=17.1, vis2=84.2, bart=6.0, proj=18.1, core10=229.8)
+[main] [stm32] chunk 433: STM32 NHẬN (121.3 ms)
+[main] [stm32] STM32 đã phát xong 30 điểm, sai lệch 0, nhịp giữa hai điểm 50.3 ms (trung vị)
+[main] [xvla-app] TCP client disconnected: ('172.23.0.1', 40092)
+[main] [smolvla_server] Proactively recycling QNN worker after 45 chunks...
+[main] [smolvla] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+[main] [smolvla] [0;93m2026-12-03 10:00:48.706914956 [W:onnxruntime:, qnn_execution_provider.cc:970 QnnEp] File mapped weights feature is only available on Windows arm64 devices for QNN API versions >= 2.32. Feature will be disabled by default[m
+[main] [smolvla] [0;93m2026-12-03 10:00:48.707050113 [W:onnxruntime:, ep_context_io_dispatch.cc:26 EpContextIoDispatch] EPContext encryption config unavailable (Experimental function OrtEpApi_ReleaseEpContextConfig_SinceV28 is not available in this build); EPContext read/write callbacks will not be used for this session.[m
+[main] [smolvla] [0;93m2026-12-03 10:00:48.709651623 [W:onnxruntime:Default, qnn_backend_manager.cc:352 operator()] Setting ADSP_LIBRARY_PATH = /app/.cache/.venv/lib/python3.13/site-packages/onnxruntime_qnn[m
+[main] [smolvla] /local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+[main] [smolvla] [0;93m2026-12-03 10:00:49.064027977 [W:onnxruntime:, qnn_execution_provider.cc:970 QnnEp] File mapped weights feature is only available on Windows arm64 devices for QNN API versions >= 2.32. Feature will be disabled by default[m
+[main] [smolvla] [0;93m2026-12-03 10:00:49.064132665 [W:onnxruntime:, ep_context_io_dispatch.cc:26 EpContextIoDispatch] EPContext encryption config unavailable (Experimental function OrtEpApi_ReleaseEpContextConfig_SinceV28 is not available in this build); EPContext read/write callbacks will not be used for this session.[m
+[main] [smolvla] [0;93m2026-12-03 10:00:49.348162196 [W:onnxruntime:, qnn_execution_provider.cc:970 QnnEp] File mapped weights feature is only available on Windows arm64 devices for QNN API versions >= 2.32. Feature will be disabled by default[m
+[main] [smolvla] [0;93m2026-12-03 10:00:49.348238446 [W:onnxruntime:, ep_context_io_dispatch.cc:26 EpContextIoDispatch] EPContext encryption config unavailable (Experimental function OrtEpApi_ReleaseEpContextConfig_SinceV28 is not available in this build); EPContext read/write callbacks will not be used for this session.[m
+[main] [smolvla-app] chunk #586: total=735.1ms (pre=198.1, prefix=211.1, core10=325.5, post=0.4) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #587: total=518.1ms (pre=24.0, prefix=209.7, core10=284.2, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #588: total=553.7ms (pre=36.3, prefix=209.8, core10=307.3, post=0.3) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #589: total=530.4ms (pre=30.3, prefix=209.6, core10=290.2, post=0.3) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #590: total=503.3ms (pre=34.9, prefix=209.1, core10=259.2, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #591: total=567.2ms (pre=76.1, prefix=208.2, core10=282.7, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #592: total=569.8ms (pre=74.5, prefix=210.1, core10=285.0, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #593: total=522.3ms (pre=38.6, prefix=209.0, core10=274.4, post=0.3) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #594: total=594.0ms (pre=71.7, prefix=209.3, core10=312.8, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #595: total=528.1ms (pre=34.6, prefix=209.4, core10=283.8, post=0.3) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #596: total=588.2ms (pre=72.2, prefix=209.3, core10=306.6, post=0.1) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #597: total=539.9ms (pre=35.7, prefix=209.4, core10=294.6, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #598: total=559.4ms (pre=74.0, prefix=209.5, core10=275.8, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #599: total=591.4ms (pre=75.1, prefix=208.5, core10=307.6, post=0.1) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #600: total=532.2ms (pre=39.0, prefix=209.1, core10=284.0, post=0.2) task='pick the green cube and put it in the box'
+[main] [smolvla-app] chunk #601: total=703.5ms (pre=72.6, prefix=208.4, core10=422.3, post=0.2) task='pick the green cube and put it in the box'
